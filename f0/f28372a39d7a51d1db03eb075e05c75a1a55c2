@@ -1,0 +1,28 @@
+docs/functional/specs/07-investments.md
+  s_48714c9fbaf95c::t_13036253b39d6b 5,211
+src/components/investments/InvestmentsScreen.tsx
+  s_48714c9fbaf95c::t_13036253b39d6b 78,100,1065,1068
+src/i18n/lang/en.ts
+  s_48714c9fbaf95c::t_13036253b39d6b 760,763,766
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "f0f28372a39d7a51d1db03eb075e05c75a1a55c2",
+  "prompts": {},
+  "humans": {
+    "h_08e8a5184a38af": {
+      "author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_48714c9fbaf95c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4ac96555-335d-4eb9-adf5-d0edce8530ae",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  }
+}
