@@ -1,0 +1,32 @@
+src/i18n/lang/en.ts
+  s_48714c9fbaf95c::t_3bbc1bf051d0b3 856-857
+src/logic/investments/Dividends.ts
+  s_48714c9fbaf95c::t_3bbc1bf051d0b3 153
+docs/functional/specs/07-investments.md
+  s_48714c9fbaf95c::t_3bbc1bf051d0b3 15,19
+src/components/investments/HoldingDetailPanel.tsx
+  s_48714c9fbaf95c::t_3bbc1bf051d0b3 6,17,168
+tests/components/InvestmentsScreen.test.tsx
+  s_48714c9fbaf95c::t_3bbc1bf051d0b3 775-776
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "63b1431aea9248fd1c5ce75be994e06cc41f633b",
+  "prompts": {},
+  "humans": {
+    "h_08e8a5184a38af": {
+      "author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_48714c9fbaf95c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4ac96555-335d-4eb9-adf5-d0edce8530ae",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  }
+}
