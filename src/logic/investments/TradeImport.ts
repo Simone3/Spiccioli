@@ -7,7 +7,7 @@ import { readAmount, readImportDate, readImportFigure, type ImportFormat } from 
 import type { Cents, Dividend, IsoDate, LedgerId, Millionths, Security, TenThousandths, Trade, TradeKind } from 'src/types/LedgerTypes';
 
 /**
- * A broker's export turned into the rows the trade recap ticks and writes ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-trades)).
+ * A broker's export turned into the rows the trade recap ticks and writes ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-from-a-broker)).
  *
  * **An imported trade is validated exactly as a typed one.** The rules here are the trade rules of the form and nothing more — a
  * date that is a real day and not a future one, a quantity and a unit price above zero and within their places, fees and taxes
@@ -521,7 +521,7 @@ export const tradeImportSecurityPrefill = (row: TradeImportRow): TradeImportSecu
  *
  * **Trades are written in date order, and in the order the export has them within a day**, taking consecutive sequence values.
  * An export is commonly newest first, and the order within a day is the one thing it says that nothing else does
- * ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-trades)). **Dividends the same way, on their own count.**
+ * ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-from-a-broker)). **Dividends the same way, on their own count.**
  * @param options The rows, which of them are ticked, and what the file already holds.
  * @returns The records to write.
  */

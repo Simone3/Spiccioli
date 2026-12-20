@@ -4,7 +4,7 @@ const zlib = require('node:zlib');
 const { projectRoot } = require('./electron-bundle');
 
 // Writes one sample export per template the Bulk import screen ships — and, since a broker's movements list is one file read by two
-// imports, the Directa and Trade Republic ones carry the trades *Import trades…* reads out of them too.
+// imports, the Directa and Trade Republic ones carry the trades *Import from broker…* reads out of them too.
 //
 // They are here rather than committed as binaries for the reason "write-sample-ledger.js" is here, and for one more: a real export is
 // somebody's spending, and a fixture written in source is a fixture that carries none of it. **Each one is the shape of that bank's export

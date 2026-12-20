@@ -32,7 +32,7 @@ import type { ImportFileRefusal } from 'src/types/ImportIpcTypes';
 import type { LedgerId, Security } from 'src/types/LedgerTypes';
 
 /**
- * *Import trades…* from beginning to end ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-trades)): the
+ * *Import from broker…* from beginning to end ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-from-a-broker)): the
  * account and the template, the file, the recap, and the security form a row with no security opens.
  *
  * **Nothing is written until the recap's *Import* is pressed**, and then everything is written in one step — the trades, the

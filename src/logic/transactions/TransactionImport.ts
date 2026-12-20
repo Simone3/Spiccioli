@@ -163,7 +163,7 @@ const padded = (value: string): string => {
  * **Every part must be a real one and nothing is ever rolled over**: a thirty-first of February is marked rather than carried
  * into March, and so are a month outside 1 – 12 and a day of zero.
  *
- * **It is exported because the trade import reads its dates by it** ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-trades)),
+ * **It is exported because the trade import reads its dates by it** ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-from-a-broker)),
  * and a second grammar for a date would be a second place for the two imports to disagree.
  * @param text The column, trimmed.
  * @param dateFormat Which order the three parts are in.

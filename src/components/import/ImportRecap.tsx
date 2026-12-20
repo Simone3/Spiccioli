@@ -5,7 +5,7 @@ import { DataTable, type DataTableColumn } from 'src/components/common/DataTable
 import { useTranslator } from 'src/i18n/TranslationContext';
 
 /**
- * The panel an import states what it would write in, before anything is ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-trades),
+ * The panel an import states what it would write in, before anything is ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-from-a-broker),
  * [§8.1](../../../docs/functional/specs/08-salaries.md#81-payslips)).
  *
  * **It is a list and not a form.** Every row states the record it would write and carries a tick, the two selectors set the whole

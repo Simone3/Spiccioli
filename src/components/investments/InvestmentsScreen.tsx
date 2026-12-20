@@ -86,7 +86,7 @@ import type { Account, Dividend, IsoDate, LedgerId, Price, Security, TenThousand
  * file does not hold; the Securities tab creates one on its own and is where every correction afterwards is made, the price
  * history included.
  *
- * **A broker's export is read from any of the three record tabs and writes every kind.** *Import trades…* does the same thing on
+ * **A broker's export is read from any of the three record tabs and writes every kind.** *Import from broker…* does the same thing on
  * Purchases, on Sales and on Dividends, and lands back on the tab it was opened from, filtered to the account and the days it
  * wrote.
  *
@@ -99,7 +99,7 @@ import type { Account, Dividend, IsoDate, LedgerId, Price, Security, TenThousand
 
 type InvestmentsTab = 'holdings' | 'securities' | 'purchases' | 'sales' | 'dividends';
 
-// The tab *Import trades…* was pressed on, by the kind of record it lists
+// The tab *Import from broker…* was pressed on, by the kind of record it lists
 type ImportOrigin = TradeKind | 'dividend';
 
 // The dividend a form is open on. An undefined dividend is one being recorded.
@@ -149,7 +149,7 @@ export const InvestmentsScreen = (): ReactElement => {
 	const [ notice, setNotice ] = useState<string | undefined>(undefined);
 	const [ isUpdatingPrices, setIsUpdatingPrices ] = useState(false);
 
-	// The tab *Import trades…* was pressed on, which is where the import lands when it has written, or undefined while none is open
+	// The tab *Import from broker…* was pressed on, which is where the import lands when it has written, or undefined while none is open
 	const [ importingFrom, setImportingFrom ] = useState<ImportOrigin | undefined>(undefined);
 
 	const today = DateUtils.toStandardYearMonthDay(DateUtils.startOfToday());

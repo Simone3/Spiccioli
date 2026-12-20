@@ -14,7 +14,7 @@ import type { ImportSource } from 'src/types/ImportIpcTypes';
 import type { TradeKind } from 'src/types/LedgerTypes';
 
 /**
- * What a broker template is, and what applying one to a grid does ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-trades)).
+ * What a broker template is, and what applying one to a grid does ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-from-a-broker)).
  *
  * **A template states the shape of an export and never works it out**, exactly as a bank template does
  * ([`ImportTemplate.ts`](ImportTemplate.ts)), and it is built from the same parts: where the rows begin, which column is which,
@@ -77,7 +77,7 @@ export interface TradeImportDividend {
  * The currency a row is stated in, for an export that carries more than one.
  *
  * **Anything but what is listed marks the row**, an empty cell included: a price in dollars written into a trade would be wrong by
- * the exchange rate and invisible to every check ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-trades)).
+ * the exchange rate and invisible to every check ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-from-a-broker)).
  */
 export interface TradeImportCurrency {
 	column: ImportColumn;

@@ -953,11 +953,11 @@ export const EN_TRANSLATIONS = {
 			noBrokerageAccount: 'There is no brokerage account yet. Add one on Accounts, and this form will offer it.'
 		},
 
-		// A broker's export read into trades: the account and the template first, the file second, and a recap before anything is written
+		// A broker's export read into trades and dividends: the account and the template first, the file second, and a recap before anything is written
 		import: {
-			action: 'Import trades…',
+			action: 'Import from broker…',
 			reading: 'Reading…',
-			title: 'Import trades',
+			title: 'Import from a broker',
 			templateNote: 'Pick a template for your broker’s export. Purchases, sales and dividends are read from the same file.',
 			templateSearchPlaceholder: 'Type a broker name',
 			account: 'Account',
@@ -971,7 +971,7 @@ export const EN_TRANSLATIONS = {
 			},
 			recap: {
 
-				// Not "Import trades", which is the panel this one opens from: a title says which of the two is up
+				// Not "Import from a broker", which is the panel this one opens from: a title says which of the two is up
 				title: 'What this export holds',
 				subtitle: '{account} · {template} · {fileName}',
 				notice: 'Nothing is written until you import. Purchases, sales and dividends are written together, each landing on its own tab.',

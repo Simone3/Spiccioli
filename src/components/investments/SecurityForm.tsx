@@ -20,7 +20,7 @@ import type { Security } from 'src/types/LedgerTypes';
  * with it. That is what makes this the tab a mistyped ISIN, a renamed instrument, a wrong exchange or a blended bond rate is put
  * right on, rather than something to be avoided once trades exist.
  *
- * **It is also where the trade import creates the security a row needs** ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-trades)),
+ * **It is also where the trade import creates the security a row needs** ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-from-a-broker)),
  * opened on what the row carried. The security is the recap's until the import is written, so its ISIN is unique against the
  * ones the recap has created as well as against the file.
  */

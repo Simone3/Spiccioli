@@ -13,7 +13,7 @@ import type { DateFormat } from 'src/types/PreferencesTypes';
 import type { LedgerId, Security } from 'src/types/LedgerTypes';
 
 /**
- * The recap a broker's export opens before anything is written ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-trades)).
+ * The recap a broker's export opens before anything is written ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-from-a-broker)).
  *
  * **It is a list and not a form.** Every row states the trade or the dividend it would write — the day, the kind, the security,
  * the figures and the total, which on a dividend is its net — and the one thing that can be done to a row besides ticking it is **creating the security it needs**, on the

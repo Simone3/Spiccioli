@@ -656,9 +656,9 @@ describe('importing trades from a broker\'s export', () => {
 			}
 		});
 		await userEvent.click(screen.getByRole('tab', { name: 'Sales · 0' }));
-		await userEvent.click(screen.getByRole('button', { name: 'Import trades…' }));
+		await userEvent.click(screen.getByRole('button', { name: 'Import from broker…' }));
 
-		const chooser = screen.getByRole('dialog', { name: 'Import trades' });
+		const chooser = screen.getByRole('dialog', { name: 'Import from a broker' });
 
 		await userEvent.click(within(chooser).getByRole('button', { name: 'Trade Republic CSV' }));
 
@@ -715,9 +715,9 @@ describe('importing trades from a broker\'s export', () => {
 			}
 		});
 		await userEvent.click(screen.getByRole('tab', { name: 'Purchases · 1' }));
-		await userEvent.click(screen.getByRole('button', { name: 'Import trades…' }));
+		await userEvent.click(screen.getByRole('button', { name: 'Import from broker…' }));
 
-		const chooser = screen.getByRole('dialog', { name: 'Import trades' });
+		const chooser = screen.getByRole('dialog', { name: 'Import from a broker' });
 
 		await userEvent.selectOptions(within(chooser).getByRole('combobox', { name: 'Account' }), 'dossier');
 		await userEvent.click(within(chooser).getByRole('button', { name: 'Directa Excel' }));
@@ -735,7 +735,7 @@ describe('the Dividends tab', () => {
 
 		expect(screen.getByText('No dividend has been recorded yet.')).toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Add dividend' })).toBeEnabled();
-		expect(screen.getByRole('button', { name: 'Import trades…' })).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Import from broker…' })).toBeInTheDocument();
 	});
 
 	test('records a dividend with its net shown live, refuses taxes above the gross, and states it in the holding', async() => {

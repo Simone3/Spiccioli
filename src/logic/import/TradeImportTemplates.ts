@@ -1,8 +1,8 @@
 import type { TradeImportTemplate } from 'src/logic/import/TradeImportTemplate';
 
 /**
- * The broker templates the application ships, which are the whole of what *Import trades…* offers
- * ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-trades)).
+ * The broker templates the application ships, which are the whole of what *Import from broker…* offers
+ * ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-from-a-broker)).
  *
  * **A template is code and not configuration** ([§15](../../../docs/functional/specs/15-out-of-scope.md)), for the reason the
  * bank templates beside it are: a mapping the user can write is a mapping that can point *Quantity* at the settlement amount, and
