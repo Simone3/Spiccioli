@@ -1,5 +1,5 @@
 /**
- * The eleven stored entities of the functional analysis, the closed sets their enum fields take, and the document that holds them.
+ * The twelve stored entities of the functional analysis, the closed sets their enum fields take, and the document that holds them.
  *
  * Two rules run through every type here and neither has an exception.
  *
@@ -106,7 +106,9 @@ export const CATEGORY_ROLES = [
 	'value-adjustment',
 	'bank-fees',
 	'wealth-tax',
-	'interest-and-dividends'
+	'interest',
+	'dividends',
+	'bonuses'
 ] as const;
 
 export type CategoryRole = typeof CATEGORY_ROLES[number];
@@ -198,6 +200,28 @@ export interface Trade {
 	insertionSeq: number;
 }
 
+// What a security paid out on one position. It moves no quantity and is not a trade: nothing that reads trades reads it.
+export interface Dividend {
+	id: LedgerId;
+	securityId: LedgerId;
+
+	// Always a "brokerage" account: the one the security is held in, the cash having arrived on a cash account beside it
+	accountId: LedgerId;
+
+	// The day it was paid, never the ex-date
+	date: IsoDate;
+
+	// Gross, before anything was withheld, and always positive
+	amount: Cents;
+
+	// Everything withheld before the cash was credited, never more than the gross. There is no fees field: a charge is a transaction.
+	taxes: Cents;
+	notes: string;
+
+	// Monotonic among dividends, counted apart from transactions and trades
+	insertionSeq: number;
+}
+
 export interface Contract {
 	id: LedgerId;
 	name: string;
@@ -260,7 +284,7 @@ export interface Rule {
 }
 
 /**
- * The whole file: the eleven stored entities and the schema version that says which shape they are in.
+ * The whole file: the twelve stored entities and the schema version that says which shape they are in.
  * "schemaVersion" is written first so that a person opening the file in an editor reads it before anything else.
  */
 export interface LedgerDocument {
@@ -271,6 +295,7 @@ export interface LedgerDocument {
 	prices: Price[];
 	transactions: Transaction[];
 	trades: Trade[];
+	dividends: Dividend[];
 	contracts: Contract[];
 	contractYears: ContractYear[];
 	payslips: Payslip[];
@@ -286,6 +311,7 @@ export const LEDGER_ENTITY_KEYS = [
 	'prices',
 	'transactions',
 	'trades',
+	'dividends',
 	'contracts',
 	'contractYears',
 	'payslips',

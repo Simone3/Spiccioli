@@ -35,8 +35,8 @@ import type { LedgerId, Security } from 'src/types/LedgerTypes';
  * *Import trades…* from beginning to end ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-trades)): the
  * account and the template, the file, the recap, and the security form a row with no security opens.
  *
- * **Nothing is written until the recap's *Import* is pressed**, and then everything is written in one step — the trades and the
- * securities the recap created for them, so the file never holds a trade pointing at nothing, and never a security created for a
+ * **Nothing is written until the recap's *Import* is pressed**, and then everything is written in one step — the trades, the
+ * dividends and the securities the recap created for them, so the file never holds a trade pointing at nothing, and never a security created for a
  * row that was left unticked.
  *
  * **A security created here belongs to the recap until then.** Every row is read again against it the moment it is created, so a
@@ -94,6 +94,7 @@ export const TradeImportFlow = ({ onWrite, onRefused, onClose }: TradeImportFlow
 			accountId: from.accountId,
 			securities: document?.securities ?? [],
 			trades: document?.trades ?? [],
+			dividends: document?.dividends ?? [],
 			created: withCreated,
 			today
 		});
@@ -271,7 +272,7 @@ export const TradeImportFlow = ({ onWrite, onRefused, onClose }: TradeImportFlow
 				onCreateSecurity={setCreatingFor}
 				onCancel={onClose}
 				onSave={() => {
-					onWrite(buildImportedTrades({ rows, ticked, accountId: read.accountId, trades: document?.trades ?? [], created }), read.accountId);
+					onWrite(buildImportedTrades({ rows, ticked, accountId: read.accountId, trades: document?.trades ?? [], dividends: document?.dividends ?? [], created }), read.accountId);
 				}}/>
 
 			{creatingFor && (

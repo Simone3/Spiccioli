@@ -3,6 +3,7 @@ import type {
 	Category,
 	Contract,
 	ContractYear,
+	Dividend,
 	Institution,
 	LedgerDocument,
 	Payslip,
@@ -102,6 +103,19 @@ const writeTrade = (trade: Trade): unknown => {
 	};
 };
 
+const writeDividend = (dividend: Dividend): unknown => {
+	return {
+		id: dividend.id,
+		securityId: dividend.securityId,
+		accountId: dividend.accountId,
+		date: dividend.date,
+		amount: dividend.amount,
+		taxes: dividend.taxes,
+		notes: dividend.notes,
+		insertionSeq: dividend.insertionSeq
+	};
+};
+
 const writeContract = (contract: Contract): unknown => {
 	return {
 		id: contract.id,
@@ -175,6 +189,7 @@ export const writeLedgerDocument = (document: LedgerDocument): string => {
 		prices: document.prices.map(writePrice),
 		transactions: document.transactions.map(writeTransaction),
 		trades: document.trades.map(writeTrade),
+		dividends: document.dividends.map(writeDividend),
 		contracts: document.contracts.map(writeContract),
 		contractYears: document.contractYears.map(writeContractYear),
 		payslips: document.payslips.map(writePayslip),

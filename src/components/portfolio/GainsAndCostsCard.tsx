@@ -4,7 +4,7 @@ import { APP_ROUTES } from 'src/components/shell/AppRoutes';
 import { useFormatter } from 'src/contexts/PreferencesContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
 import { MONEY_SCALES, narrowFromWorkingScale } from 'src/logic/money/Money';
-import { GAINS_AND_COSTS_ROLES, type GainsAndCosts } from 'src/logic/portfolio/GainsAndCosts';
+import { GAINS_AND_COSTS_LINES, type GainsAndCosts } from 'src/logic/portfolio/GainsAndCosts';
 
 /**
  * What the portfolio has gained and lost by being kept in banks and funds instead of as cash: five lifetime figures and their
@@ -47,11 +47,11 @@ export const GainsAndCostsCard = ({ gains }: GainsAndCostsCardProps): ReactEleme
 		<section className='portfolio-screen-card'>
 			<h2 className='portfolio-screen-card-title'>{t('portfolio.gains.title')}</h2>
 			<dl className='portfolio-screen-figures'>
-				{GAINS_AND_COSTS_ROLES.map((role) => {
+				{GAINS_AND_COSTS_LINES.map((line) => {
 					return (
-						<div key={role} className='portfolio-screen-figure'>
-							<dt>{t(`portfolio.gains.roles.${role}`)}</dt>
-							<dd>{signedAmount(gains.roleTotals[role])}</dd>
+						<div key={line} className='portfolio-screen-figure'>
+							<dt>{t(`portfolio.gains.lines.${line}`)}</dt>
+							<dd>{signedAmount(gains.lineTotals[line])}</dd>
 						</div>
 					);
 				})}

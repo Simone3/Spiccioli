@@ -14,7 +14,7 @@ The format of a `.spiccioli` file, documented well enough for a script to write 
 
 - **One file, one JSON document**, UTF-8, read whole and written whole. There is no second file, no sidecar and no index.
 - **The extension is `.spiccioli`.** The backup folder beside it takes the file's name without that extension, plus `-backups` ([§12](../functional/specs/12-storage.md)).
-- **The top level is an object with exactly twelve keys**: `schemaVersion` and one array per stored entity. `schemaVersion` is written first.
+- **The top level is an object with exactly thirteen keys**: `schemaVersion` and one array per stored entity. `schemaVersion` is written first.
 - **The application writes it indented with tabs and ends it with a newline.** A script need not: any JSON the reader accepts is a file the application opens, and the next save rewrites it in the application's own layout.
 
 ```
@@ -26,6 +26,7 @@ The format of a `.spiccioli` file, documented well enough for a script to write 
 	"prices":        [ … ],
 	"transactions":  [ … ],
 	"trades":        [ … ],
+	"dividends":     [ … ],
 	"contracts":     [ … ],
 	"contractYears": [ … ],
 	"payslips":      [ … ],
@@ -139,6 +140,21 @@ Every field of every entity, in the order the application writes them. `→` mar
 | `notes` | string | |
 | `insertionSeq` | integer | Monotonic **among trades**, counted separately from transactions |
 
+### `dividends`
+
+| Key | Type | Notes |
+| --- | --- | --- |
+| `id` | string | |
+| `securityId` | string → `securities` | |
+| `accountId` | string → `accounts` | Always a `brokerage` account |
+| `date` | date | The day it was paid, which is the day the bank credited it — never the ex-date |
+| `amount` | integer, cents | **The gross**, before anything was withheld. Above `0` |
+| `taxes` | integer, cents | Withheld before it reached the account. `0` or more, and **never more than `amount`** |
+| `notes` | string | |
+| `insertionSeq` | integer | Monotonic **among dividends**, counted separately from trades and transactions |
+
+**The net — what the bank credited — is `amount − taxes` and is not stored.** There is no `fees` field: a dividend carries none ([§2](../functional/specs/02-domain-model.md)).
+
 ### `contracts`
 
 | Key | Type | Notes |
@@ -190,7 +206,7 @@ Every field of every entity, in the order the application writes them. `→` mar
 | `id` | string | One of the twenty-nine above |
 | `name` | string | Wording. The application seeds it from its own translation bundle |
 | `type` | enum | `income` · `expense` · `investment` · `divestment` · `internal` · `revaluation` |
-| `role` | enum · null | `salary` · `pension-contribution` · `securities-purchase` · `securities-sale` · `internal-transfer` · `value-adjustment` · `bank-fees` · `wealth-tax` · `interest-and-dividends`. **`null` on most categories** |
+| `role` | enum · null | `salary` · `pension-contribution` · `securities-purchase` · `securities-sale` · `internal-transfer` · `value-adjustment` · `bank-fees` · `wealth-tax` · `interest` · `dividends` · `bonuses`. **`null` on most categories** |
 | `receiptTracked` | boolean | |
 | `order` | integer | The report's row order, 1 – 29 |
 
@@ -219,7 +235,7 @@ Every field of every entity, in the order the application writes them. `→` mar
 
 | Step | What changed | What becomes of the old data |
 | --- | --- | --- |
-| **1 → 2** (`UpgradeToSchemaVersion2.ts`) | `interest-dividends-and-bonuses` is retired and split into `interest`, `dividends` and `bonuses-and-cashback`, all three `income` with the role `interest-and-dividends`; every category after them moves two places down the report order | Every transaction and every rule that pointed at the retired id points at `bonuses-and-cashback`, whatever its `categorySource`. The kept categories keep their names and take the schema 2 `order`; the three new ones take theirs from the translation bundle |
+| **1 → 2** (`UpgradeToSchemaVersion2.ts`) | `interest-dividends-and-bonuses` is retired and split into `interest`, `dividends` and `bonuses-and-cashback`, all three `income`, carrying the roles `interest`, `dividends` and `bonuses`, which replace the role the retired category carried; every category after them moves two places down the report order. **The `dividends` entity is added**, after `trades` | Every transaction and every rule that pointed at the retired id points at `bonuses-and-cashback`, whatever its `categorySource`. The kept categories keep their names and take the schema 2 `order`; the three new ones take theirs from the translation bundle. **The `dividends` array starts empty** — a schema 1 file recorded none |
 
 **A step carries its own copy of what its version looks like** — the order it renumbers to, the ids it adds — rather than reading the seed, because the seed is whatever the latest version writes and a step has to keep doing what it did when a later one is added. It also **declares the categories it retires**, so the upgrade dialog can name each one, where its rows go and how many there are before anything is written.
 
@@ -334,6 +350,7 @@ Small enough to read and complete enough to open. Three of the twenty-nine categ
 			"insertionSeq": 1
 		}
 	],
+	"dividends": [],
 	"contracts": [],
 	"contractYears": [],
 	"payslips": [],
@@ -380,7 +397,7 @@ Reading the figures back: the current account opened with **€ 2.500,00**, the 
 
 | | |
 | --- | --- |
-| The types | `src/types/LedgerTypes.ts` — the eleven entities and every closed set above |
+| The types | `src/types/LedgerTypes.ts` — the twelve entities and every closed set above |
 | The reader | `src/logic/ledger/LedgerReader.ts`, over the field helpers of `LedgerFields.ts`. [§9.5](#95-what-makes-a-file-not-understood) is its refusal list, in `LedgerRefusal.ts` |
 | The writer | `src/logic/ledger/LedgerWriter.ts` — the key order above is its key order |
 | The seed | `src/logic/ledger/SeededCategories.ts` — the twenty-nine ids, with the names taken from the translation bundle |
@@ -395,7 +412,7 @@ npm run write-sample-ledger            # writes dist/sample-ledger.spiccioli
 npm run write-sample-ledger -- /tmp/x.spiccioli
 ```
 
-`scripts/write-sample-ledger.js` is the worked example of [§9.6](#96-a-worked-example) at full size: every one of the eleven entities populated, all twenty-nine categories, a pension fund with its exit tax, a transaction no rule claims, a sale with the tax the broker withheld. **It imports nothing from `src`** — it was written by reading the tables above, which is the position whoever writes the migration script is in — so what it proves is that those tables are enough.
+`scripts/write-sample-ledger.js` is the worked example of [§9.6](#96-a-worked-example) at full size: every one of the twelve entities populated, all twenty-nine categories, a pension fund with its exit tax, a transaction no rule claims, a sale with the tax the broker withheld, a dividend with the tax withheld from it. **It imports nothing from `src`** — it was written by reading the tables above, which is the position whoever writes the migration script is in — so what it proves is that those tables are enough.
 
 `tests/logic/FileFormat.test.ts` is what keeps it proving it: it runs the script, reads the file it wrote through `readLedgerDocument`, writes the result back out through `writeLedgerDocument` and reads it again, and checks that the automatic rows honour the invariant of [§9.3](#93-the-entities). It puts the worked example above through the same reader, and it holds the category list of [§9.3](#93-the-entities) to the ids the code actually seeds.
 

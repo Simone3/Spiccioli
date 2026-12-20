@@ -294,10 +294,10 @@ describe('gains and costs', () => {
 
 		const gains = deriveGainsAndCosts({ document, walk: walkPositions(document.trades) });
 
-		// Two categories carry the bank-fees role and three the interest-and-dividends one, and each line sums all of them
-		expect(gains.roleTotals['bank-fees']).toBe(-2000);
-		expect(gains.roleTotals['wealth-tax']).toBe(-3450);
-		expect(gains.roleTotals['interest-and-dividends']).toBe(11500);
+		// Two categories carry the bank-fees role, and the interest, dividends and bonuses roles share one line, which sums all three
+		expect(gains.lineTotals['bank-fees']).toBe(-2000);
+		expect(gains.lineTotals['wealth-tax']).toBe(-3450);
+		expect(gains.lineTotals['interest-dividends-and-bonuses']).toBe(11500);
 		expect(cents(gains.total)).toBe(6050);
 	});
 

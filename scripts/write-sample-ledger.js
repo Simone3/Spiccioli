@@ -24,9 +24,9 @@ const CATEGORIES = [
 	{ id: 'reimbursement', name: 'Reimbursement', type: 'income', role: null, receiptTracked: false, order: 3 },
 	{ id: 'gift-received', name: 'Gift received', type: 'income', role: null, receiptTracked: false, order: 4 },
 	{ id: 'other-income', name: 'Other income', type: 'income', role: null, receiptTracked: false, order: 5 },
-	{ id: 'interest', name: 'Interest', type: 'income', role: 'interest-and-dividends', receiptTracked: false, order: 6 },
-	{ id: 'dividends', name: 'Dividends', type: 'income', role: 'interest-and-dividends', receiptTracked: false, order: 7 },
-	{ id: 'bonuses-and-cashback', name: 'Bonuses & cashback', type: 'income', role: 'interest-and-dividends', receiptTracked: false, order: 8 },
+	{ id: 'interest', name: 'Interest', type: 'income', role: 'interest', receiptTracked: false, order: 6 },
+	{ id: 'dividends', name: 'Dividends', type: 'income', role: 'dividends', receiptTracked: false, order: 7 },
+	{ id: 'bonuses-and-cashback', name: 'Bonuses & cashback', type: 'income', role: 'bonuses', receiptTracked: false, order: 8 },
 	{ id: 'voucher-top-up', name: 'Voucher top-up', type: 'income', role: null, receiptTracked: false, order: 9 },
 	{ id: 'restaurants-and-bars', name: 'Restaurants & bars', type: 'expense', role: null, receiptTracked: false, order: 10 },
 	{ id: 'groceries', name: 'Groceries', type: 'expense', role: null, receiptTracked: false, order: 11 },
@@ -314,6 +314,21 @@ const buildSampleLedger = () => {
 				taxes: 728,
 				notes: '',
 				insertionSeq: 3
+			}
+		],
+
+		// Always on a brokerage account, against a security the file holds. "amount" is the gross and "taxes" what was withheld from it,
+		// never more than the gross; the net the bank credited is derived, and "insertionSeq" counts among dividends alone.
+		dividends: [
+			{
+				id: 'dividend-1',
+				securityId: BOND_ETF,
+				accountId: BROKERAGE,
+				date: '2026-08-06',
+				amount: 4200,
+				taxes: 525,
+				notes: '',
+				insertionSeq: 1
 			}
 		],
 

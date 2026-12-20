@@ -4,7 +4,7 @@ import { createLedgerId, nextInsertionSeq } from 'src/logic/ledger/LedgerDocumen
 import { tradeGrossWorking } from 'src/logic/investments/Trades';
 import { divideAtWorkingScale, MONEY_SCALES, narrowFromWorkingScale, widenToWorkingScale } from 'src/logic/money/Money';
 import { readAmount, readImportDate, readImportFigure, type ImportFormat } from 'src/logic/transactions/TransactionImport';
-import type { Cents, IsoDate, LedgerId, Millionths, Security, TenThousandths, Trade } from 'src/types/LedgerTypes';
+import type { Cents, Dividend, IsoDate, LedgerId, Millionths, Security, TenThousandths, Trade, TradeKind } from 'src/types/LedgerTypes';
 
 /**
  * A broker's export turned into the rows the trade recap ticks and writes ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-trades)).
@@ -29,6 +29,10 @@ import type { Cents, IsoDate, LedgerId, Millionths, Security, TenThousandths, Tr
  *
  * **A duplicate is flagged and never refused**, and the rows of one export are never compared with each other: two fills of one
  * order at one price on one day are two trades.
+ *
+ * **A row may be a dividend**, where the template names the rows that are ([§7.7]). It is read by the same rules where they
+ * apply — the date, the currency, the security, the taxes — and by its own where they do not: a gross above zero, and taxes no
+ * greater than it. It reads no quantity, no price and no fee, and it is written as a dividend on its own sequence.
  */
 
 // The two figures an export may leave out, which a row then writes as zeros
@@ -39,7 +43,7 @@ export type TradeImportZeroed = 'fees' | 'taxes';
  * the cell held — the recap shows the cell itself, beside it.
  */
 export type TradeImportRefusal = {
-	reason: 'date' | 'futureDate' | 'currency' | 'securityMissing' | 'quantity' | 'unitPrice' | 'total' | 'fees' | 'taxes';
+	reason: 'date' | 'futureDate' | 'currency' | 'securityMissing' | 'quantity' | 'unitPrice' | 'total' | 'fees' | 'taxes' | 'amount';
 } | {
 
 	// A ticker that names more than one security, which only an ISIN can tell apart
@@ -47,8 +51,9 @@ export type TradeImportRefusal = {
 	count: number;
 };
 
-// A row read: the trade's own figures, at the scales the file stores them in
-export interface TradeImportValues {
+// A trade row read: the trade's own figures, at the scales the file stores them in
+export interface TradeImportTradeValues {
+	kind: TradeKind;
 	date: IsoDate;
 	quantity: Millionths;
 	unitPrice: TenThousandths;
@@ -64,6 +69,19 @@ export interface TradeImportValues {
 	 */
 	roundedFrom: Cents | undefined;
 }
+
+// A dividend row read: the gross and the tax withheld from it, which is the whole of what a dividend carries besides its day
+export interface TradeImportDividendValues {
+	kind: 'dividend';
+	date: IsoDate;
+	amount: Cents;
+	taxes: Cents;
+
+	// Only the taxes can be left out, a dividend having no fee
+	zeroed: readonly TradeImportZeroed[];
+}
+
+export type TradeImportValues = TradeImportTradeValues | TradeImportDividendValues;
 
 /**
  * One row of the recap.
@@ -87,7 +105,7 @@ export type TradeImportRow = {
 	values: TradeImportValues;
 	securityId: LedgerId;
 
-	// Whether the file already holds this trade, which unticks the row and does not refuse it
+	// Whether the file already holds this trade or dividend, which unticks the row and does not refuse it
 	duplicate: boolean;
 
 	// Whether the security was matched by its ISIN under a ticker other than the one the export printed
@@ -119,6 +137,7 @@ export interface TradeImportOptions {
 	// What the file holds, which is what a row is matched against and what a duplicate is one of
 	securities: readonly Security[];
 	trades: readonly Trade[];
+	dividends: readonly Dividend[];
 
 	// What the recap has created so far
 	created: readonly CreatedSecurity[];
@@ -134,16 +153,18 @@ export interface TradeImportWriteOptions {
 
 	accountId: LedgerId;
 
-	// Every trade in the file, which is what the sequence of the first written trade is taken past
+	// Every trade and dividend in the file, which is what the sequence of the first written one of each is taken past
 	trades: readonly Trade[];
+	dividends: readonly Dividend[];
 
 	created: readonly CreatedSecurity[];
 }
 
 export interface TradeImportWrite {
 	trades: Trade[];
+	dividends: Dividend[];
 
-	// The securities the recap created that a written trade points at, and no others
+	// The securities the recap created that a written trade or dividend points at, and no others
 	securities: Security[];
 }
 
@@ -235,12 +256,14 @@ const readOptionalAmount = (texts: readonly string[], written: TradeImportFigure
  * @param cells The row.
  * @param quantity The quantity, already read.
  * @param reading What the template says its cells are.
+ * @param kind Whether the row is a purchase or a sale, which is which way its total points.
  * @returns The price and the total it may not reproduce, or why there is no price.
  */
 const readUnitPrice = (
 	cells: TradeImportCells,
 	quantity: Millionths,
-	reading: TradeImportReading
+	reading: TradeImportReading,
+	kind: TradeKind
 ): { unitPrice: TenThousandths; roundedFrom: Cents | undefined } | { refusal: TradeImportRefusal } => {
 	if(reading.price === 'unit') {
 		const unitPrice = readImportFigure(cells.price, reading.format, MONEY_SCALES.rate);
@@ -254,7 +277,7 @@ const readUnitPrice = (
 		return { refusal: { reason: 'total' } };
 	}
 
-	const total = cells.kind === 'purchase' ? -signed : signed;
+	const total = kind === 'purchase' ? -signed : signed;
 	const perUnit = divideAtWorkingScale(widenToWorkingScale(total, MONEY_SCALES.amount), widenToWorkingScale(quantity, MONEY_SCALES.quantity));
 	const unitPrice = narrowFromWorkingScale(perUnit, MONEY_SCALES.rate);
 
@@ -263,9 +286,47 @@ const readUnitPrice = (
 		return { refusal: { reason: 'total' } };
 	}
 
-	const reproduced = narrowFromWorkingScale(tradeGrossWorking({ kind: cells.kind, quantity, unitPrice, fees: 0, taxes: 0 }), MONEY_SCALES.amount);
+	const reproduced = narrowFromWorkingScale(tradeGrossWorking({ kind, quantity, unitPrice, fees: 0, taxes: 0 }), MONEY_SCALES.amount);
 
 	return { unitPrice, roundedFrom: reproduced === total ? undefined : total };
+};
+
+/**
+ * Reads the figures of a dividend row, once what every row is read for has been: the taxes, then the gross they came off.
+ * @param cells The row.
+ * @param reading What the template says its cells are.
+ * @param date The day, already read.
+ * @returns The figures, or why the row cannot be written.
+ */
+const readDividendValues = (
+	cells: TradeImportCells,
+	reading: TradeImportReading,
+	date: IsoDate
+): { values: TradeImportDividendValues } | { refusal: TradeImportRefusal } => {
+	const taxes = readOptionalAmount(cells.taxes, reading.taxes, reading.format);
+
+	if(taxes === undefined) {
+		return { refusal: { reason: 'taxes' } };
+	}
+
+	const stated = readAmount(cells.amount, reading.format);
+
+	if(stated === undefined) {
+		return { refusal: { reason: 'amount' } };
+	}
+
+	// What was credited is what was left once the taxes were withheld, so the gross is the two together
+	const amount = reading.dividendAmount === 'credited' ? stated + taxes : stated;
+
+	if(amount <= 0) {
+		return { refusal: { reason: 'amount' } };
+	}
+
+	if(taxes > amount) {
+		return { refusal: { reason: 'taxes' } };
+	}
+
+	return { values: { kind: 'dividend', date, amount, taxes, zeroed: cells.taxes.length === 0 ? [ 'taxes' ] : [] } };
 };
 
 /**
@@ -296,13 +357,18 @@ const readValues = (cells: TradeImportCells, options: TradeImportOptions): { val
 		return { refusal: { reason: 'securityMissing' } };
 	}
 
+	if(cells.kind === 'dividend') {
+		return readDividendValues(cells, reading, date);
+	}
+
+	const { kind } = cells;
 	const quantity = readImportFigure(cells.quantity, reading.format, MONEY_SCALES.quantity);
 
 	if(quantity === undefined || quantity <= 0) {
 		return { refusal: { reason: 'quantity' } };
 	}
 
-	const price = readUnitPrice(cells, quantity, reading);
+	const price = readUnitPrice(cells, quantity, reading, kind);
 
 	if('refusal' in price) {
 		return price;
@@ -315,7 +381,7 @@ const readValues = (cells: TradeImportCells, options: TradeImportOptions): { val
 	}
 
 	// A purchase carries no tax and never reads one, whatever the column says
-	const isSale = cells.kind === 'sale';
+	const isSale = kind === 'sale';
 	const taxes = isSale ? readOptionalAmount(cells.taxes, reading.taxes, reading.format) : 0;
 
 	if(taxes === undefined) {
@@ -327,7 +393,7 @@ const readValues = (cells: TradeImportCells, options: TradeImportOptions): { val
 		...isSale && cells.taxes.length === 0 ? [ 'taxes' as const ] : []
 	];
 
-	return { values: { date, quantity, unitPrice: price.unitPrice, fees, taxes, zeroed, roundedFrom: price.roundedFrom } };
+	return { values: { kind, date, quantity, unitPrice: price.unitPrice, fees, taxes, zeroed, roundedFrom: price.roundedFrom } };
 };
 
 /**
@@ -337,6 +403,31 @@ const readValues = (cells: TradeImportCells, options: TradeImportOptions): { val
  */
 const duplicateKey = (trade: Pick<Trade, 'accountId' | 'securityId' | 'kind' | 'date' | 'quantity' | 'unitPrice'>): string => {
 	return JSON.stringify([ trade.accountId, trade.securityId, trade.kind, trade.date, trade.quantity, trade.unitPrice ]);
+};
+
+/**
+ * The four fields a dividend is found by, as one key: the account, the security, the day and the gross.
+ * @param dividend The dividend, or what a row would write.
+ * @returns The key.
+ */
+const dividendDuplicateKey = (dividend: Pick<Dividend, 'accountId' | 'securityId' | 'date' | 'amount'>): string => {
+	return JSON.stringify([ dividend.accountId, dividend.securityId, 'dividend', dividend.date, dividend.amount ]);
+};
+
+/**
+ * Whether the file already holds what a row would write.
+ * @param values What the row read.
+ * @param accountId The account the export goes into.
+ * @param securityId The security the row matched.
+ * @param alreadyThere The keys of what the file holds.
+ * @returns Whether the row is a duplicate.
+ */
+const isDuplicate = (values: TradeImportValues, accountId: LedgerId, securityId: LedgerId, alreadyThere: ReadonlySet<string>): boolean => {
+	if(values.kind === 'dividend') {
+		return alreadyThere.has(dividendDuplicateKey({ accountId, securityId, date: values.date, amount: values.amount }));
+	}
+
+	return alreadyThere.has(duplicateKey({ ...values, accountId, securityId }));
 };
 
 /**
@@ -353,7 +444,7 @@ export const buildTradeImportRows = (options: TradeImportOptions): readonly Trad
 			return entry.security;
 		})
 	];
-	const alreadyThere = new Set(options.trades.map(duplicateKey));
+	const alreadyThere = new Set([ ...options.trades.map(duplicateKey), ...options.dividends.map(dividendDuplicateKey) ]);
 
 	return options.cells.map((cells): TradeImportRow => {
 		const key = String(cells.line);
@@ -385,14 +476,14 @@ export const buildTradeImportRows = (options: TradeImportOptions): readonly Trad
 			outcome: 'read',
 			values: read.values,
 			securityId,
-			duplicate: alreadyThere.has(duplicateKey({ ...read.values, accountId: options.accountId, securityId, kind: cells.kind })),
+			duplicate: isDuplicate(read.values, options.accountId, securityId, alreadyThere),
 			tickerDiffers: cells.ticker !== '' && !isSameName(cells.ticker, match.security.ticker)
 		};
 	});
 };
 
 /**
- * Whether a row would write a trade, which is what a tick box is offered for.
+ * Whether a row would write a trade or a dividend, which is what a tick box is offered for.
  * @param row The row.
  * @returns Whether it can be written.
  */
@@ -426,11 +517,11 @@ export const tradeImportSecurityPrefill = (row: TradeImportRow): TradeImportSecu
 };
 
 /**
- * What the ticked rows are written as: the trades, and the securities the recap created that they point at.
+ * What the ticked rows are written as: the trades, the dividends, and the securities the recap created that they point at.
  *
  * **Trades are written in date order, and in the order the export has them within a day**, taking consecutive sequence values.
  * An export is commonly newest first, and the order within a day is the one thing it says that nothing else does
- * ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-trades)).
+ * ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-trades)). **Dividends the same way, on their own count.**
  * @param options The rows, which of them are ticked, and what the file already holds.
  * @returns The records to write.
  */
@@ -444,28 +535,51 @@ export const buildImportedTrades = (options: TradeImportWriteOptions): TradeImpo
 
 		return first.cells.line - second.cells.line;
 	});
-	const firstSeq = nextInsertionSeq(options.trades);
-	const trades = writing.map((row, position): Trade => {
-		return {
+	const trades: Trade[] = [];
+	const dividends: Dividend[] = [];
+	const firstTradeSeq = nextInsertionSeq(options.trades);
+	const firstDividendSeq = nextInsertionSeq(options.dividends);
+
+	for(const row of writing) {
+		const { values } = row;
+
+		if(values.kind === 'dividend') {
+			dividends.push({
+				id: createLedgerId(),
+				securityId: row.securityId,
+				accountId: options.accountId,
+				date: values.date,
+				amount: values.amount,
+				taxes: values.taxes,
+				notes: '',
+				insertionSeq: firstDividendSeq + dividends.length
+			});
+
+			continue;
+		}
+
+		trades.push({
 			id: createLedgerId(),
-			kind: row.cells.kind,
+			kind: values.kind,
 			securityId: row.securityId,
 			accountId: options.accountId,
-			date: row.values.date,
-			quantity: row.values.quantity,
-			unitPrice: row.values.unitPrice,
-			fees: row.values.fees,
-			taxes: row.values.taxes,
+			date: values.date,
+			quantity: values.quantity,
+			unitPrice: values.unitPrice,
+			fees: values.fees,
+			taxes: values.taxes,
 			notes: '',
-			insertionSeq: firstSeq + position
-		};
-	});
-	const used = new Set(trades.map((trade) => {
-		return trade.securityId;
+			insertionSeq: firstTradeSeq + trades.length
+		});
+	}
+
+	const used = new Set([ ...trades, ...dividends ].map((record) => {
+		return record.securityId;
 	}));
 
 	return {
 		trades,
+		dividends,
 		securities: options.created.map((entry) => {
 			return entry.security;
 		}).filter((security) => {
@@ -475,17 +589,17 @@ export const buildImportedTrades = (options: TradeImportWriteOptions): TradeImpo
 };
 
 /**
- * The days the written trades run between, which is the period the tab the import lands on is filtered to.
- * @param trades What was written.
+ * The days the written records run between, which is the period the tab the import lands on is filtered to.
+ * @param records What was written, trades and dividends alike.
  * @returns The first and the last day, or undefined where nothing was.
  */
-export const importedTradePeriod = (trades: readonly Trade[]): TradeImportPeriod | undefined => {
-	if(trades.length === 0) {
+export const importedTradePeriod = (records: readonly { date: IsoDate }[]): TradeImportPeriod | undefined => {
+	if(records.length === 0) {
 		return undefined;
 	}
 
-	const dates = trades.map((trade) => {
-		return trade.date;
+	const dates = records.map((record) => {
+		return record.date;
 	}).sort();
 
 	return { fromDate: dates[0], toDate: dates[dates.length - 1] };

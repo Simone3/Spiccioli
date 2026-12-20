@@ -112,7 +112,7 @@ describe('the upgrade path', () => {
 	});
 });
 
-// A file as schema 1 wrote it: the one combined category at 6 and everything after it two places higher than schema 2 has it
+// A file as schema 1 wrote it: the one combined category at 6, everything after it two places higher than schema 2 has it, and no dividends
 const makeSchema1Document = (mutate: (raw: Record<string, unknown>) => void = () => {
 	return undefined;
 }): Record<string, unknown> => {
@@ -135,6 +135,7 @@ const makeSchema1Document = (mutate: (raw: Record<string, unknown>) => void = ()
 
 		raw.schemaVersion = 1;
 		raw.categories = categories;
+		delete raw.dividends;
 		mutate(raw);
 	});
 };
@@ -154,7 +155,7 @@ describe('the upgrade to schema 2', () => {
 		});
 	};
 
-	test('splits the combined category into the three the seed now writes, in its order', () => {
+	test('splits the combined category into the three the seed now writes, in its order and with its roles', () => {
 		const result = upgradeLedgerDocument({ rawDocument: schema1Document(), fromSchemaVersion: 1, translator });
 
 		expect(result.outcome).toBe('upgraded');
@@ -163,6 +164,12 @@ describe('the upgrade to schema 2', () => {
 			expect(result.document.schemaVersion).toBe(2);
 			expect(result.document.categories).toEqual(createSeededCategories(translator));
 		}
+	});
+
+	test('adds the dividends, empty, a schema 1 file having recorded none', () => {
+		const result = upgradeLedgerDocument({ rawDocument: schema1Document(), fromSchemaVersion: 1, translator });
+
+		expect(result.outcome === 'upgraded' && result.document.dividends).toEqual([]);
 	});
 
 	test('moves every transaction and rule that pointed at it to bonuses and cashback, manual ones included', () => {

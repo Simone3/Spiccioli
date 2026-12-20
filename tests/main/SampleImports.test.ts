@@ -119,12 +119,15 @@ describe('every shipped template against its own export', () => {
 		]);
 	});
 
-	test('Trade Republic: ISO dates, six decimal places, and a description carrying the delimiter', () => {
+	test('Trade Republic: ISO dates, six decimal places, a description carrying the delimiter, and the tax taken off', () => {
 		expect(readWith(templateFor('trade-republic'))).toEqual([
 			{ date: '2026-09-10', description: 'SpotifyIT', amount: -1199 },
 			{ date: '2026-09-08', description: 'Rimborso "spese" , settembre', amount: 15000 },
 			{ date: '2026-09-02', description: 'Savings plan execution', amount: -366 },
-			{ date: '2026-08-28', description: 'Sell trade US0378331005 Apple Inc.', amount: 40658 }
+
+			// What reached the account: the gross less the tax withheld from it, and never less the fee
+			{ date: '2026-09-01', description: 'Cash Dividend for ISIN US67066G1040', amount: 14 },
+			{ date: '2026-08-28', description: 'Sell trade US0378331005 Apple Inc.', amount: 40758 }
 		]);
 	});
 });
@@ -168,6 +171,7 @@ const readTradesWith = (id: string, securities: readonly Security[]): { rows: re
 			accountId: 'broker',
 			securities,
 			trades: [],
+			dividends: [],
 			created: [],
 			today: '2026-09-24'
 		})
@@ -217,6 +221,11 @@ describe('every shipped broker template against its own export', () => {
 			values: { date: '2026-09-02', quantity: 11398, unitPrice: 3211000, fees: 0, zeroed: [ 'fees' ] }
 		});
 		expect(rows[1]).toMatchObject({
+			outcome: 'newSecurity',
+			cells: { kind: 'dividend', isin: 'US67066G1040', name: 'NVIDIA', quantity: '', price: '' },
+			values: { kind: 'dividend', date: '2026-09-01', amount: 22, taxes: 8, zeroed: [] }
+		});
+		expect(rows[2]).toMatchObject({
 			outcome: 'newSecurity',
 			cells: { isin: 'US0378331005', ticker: '', name: 'Apple Inc.' },
 			values: { quantity: 2000000, unitPrice: 2055000, fees: 100, taxes: 342, zeroed: [] }

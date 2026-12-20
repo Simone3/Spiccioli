@@ -32,6 +32,7 @@ import {
 	type Category,
 	type Contract,
 	type ContractYear,
+	type Dividend,
 	type Institution,
 	type LedgerDocument,
 	type LedgerId,
@@ -83,6 +84,8 @@ const TRANSACTION_KEYS = [ 'id', 'accountId', 'date', 'description', 'amount', '
 
 const TRADE_KEYS = [ 'id', 'kind', 'securityId', 'accountId', 'date', 'quantity', 'unitPrice', 'fees', 'taxes', 'notes', 'insertionSeq' ] as const;
 
+const DIVIDEND_KEYS = [ 'id', 'securityId', 'accountId', 'date', 'amount', 'taxes', 'notes', 'insertionSeq' ] as const;
+
 const CONTRACT_KEYS = [ 'id', 'name', 'monthsPerYear', 'hoursPerDay', 'startDate', 'endDate', 'notes' ] as const;
 
 const CONTRACT_YEAR_KEYS = [ 'contractId', 'year', 'workingDays' ] as const;
@@ -117,6 +120,7 @@ const ENTITY_KEYS: Record<string, readonly string[]> = {
 	prices: PRICE_KEYS,
 	transactions: TRANSACTION_KEYS,
 	trades: TRADE_KEYS,
+	dividends: DIVIDEND_KEYS,
 	contracts: CONTRACT_KEYS,
 	contractYears: CONTRACT_YEAR_KEYS,
 	payslips: PAYSLIP_KEYS,
@@ -249,6 +253,19 @@ const readTrade = (record: Record<string, unknown>, context: LedgerFieldContext)
 	};
 };
 
+const readDividend = (record: Record<string, unknown>, context: LedgerFieldContext): Dividend => {
+	return {
+		id: readIdentifier(record, 'id', context),
+		securityId: readIdentifier(record, 'securityId', context),
+		accountId: readIdentifier(record, 'accountId', context),
+		date: readDate(record, 'date', context),
+		amount: readInteger(record, 'amount', context),
+		taxes: readInteger(record, 'taxes', context),
+		notes: readText(record, 'notes', context),
+		insertionSeq: readInteger(record, 'insertionSeq', context)
+	};
+};
+
 const readContract = (record: Record<string, unknown>, context: LedgerFieldContext): Contract => {
 	return {
 		id: readIdentifier(record, 'id', context),
@@ -370,6 +387,9 @@ const validateReferences = (document: LedgerDocument): void => {
 	collectIdentities('trades', document.trades.map((trade) => {
 		return trade.id;
 	}));
+	collectIdentities('dividends', document.dividends.map((dividend) => {
+		return dividend.id;
+	}));
 	collectIdentities('payslips', document.payslips.map((payslip) => {
 		return payslip.id;
 	}));
@@ -404,6 +424,12 @@ const validateReferences = (document: LedgerDocument): void => {
 
 		requireReference(securityIds, trade.securityId, context, 'securityId');
 		requireReference(accountIds, trade.accountId, context, 'accountId');
+	});
+	document.dividends.forEach((dividend, index) => {
+		const context: LedgerFieldContext = { entity: 'dividends', position: index + 1, recordId: dividend.id };
+
+		requireReference(securityIds, dividend.securityId, context, 'securityId');
+		requireReference(accountIds, dividend.accountId, context, 'accountId');
 	});
 	document.contractYears.forEach((contractYear, index) => {
 		const context: LedgerFieldContext = {
@@ -460,6 +486,7 @@ export const validateLedgerDocument = (rawDocument: unknown): LedgerDocument => 
 		prices: readEntity(record, 'prices', readPrice),
 		transactions: readEntity(record, 'transactions', readTransaction),
 		trades: readEntity(record, 'trades', readTrade),
+		dividends: readEntity(record, 'dividends', readDividend),
 		contracts: readEntity(record, 'contracts', readContract),
 		contractYears: readEntity(record, 'contractYears', readContractYear),
 		payslips: readEntity(record, 'payslips', readPayslip),

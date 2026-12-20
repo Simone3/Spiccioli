@@ -42,17 +42,35 @@ export const TRADE_IMPORT_TEMPLATE_IDS = [ 'directa', 'trade-republic' ] as cons
 
 export type TradeImportTemplateId = typeof TRADE_IMPORT_TEMPLATE_IDS[number];
 
+// What a row of the recap is: one of the two kinds of trade, or a dividend
+export type TradeImportKind = TradeKind | 'dividend';
+
 /**
  * Which rows are trades, and which kind each is.
  *
  * **The two lists are closed and are matched whole**, trimmed and case-folded. **A row whose cell is in neither is not a trade**
- * — a dividend, a coupon, a custody fee, a transfer — and is left out and counted, never marked: the rows an export carries
- * besides its trades are the bulk of it, and a recap listing them would bury what it was opened for.
+ * — a coupon, a custody fee, a transfer, or a dividend on a template that names none — and is left out and counted, never
+ * marked: the rows an export carries besides its trades are the bulk of it, and a recap listing them would bury what it was
+ * opened for.
  */
 export interface TradeImportDirection {
 	column: ImportColumn;
 	purchase: string[];
 	sale: string[];
+}
+
+/**
+ * Which rows are dividends, and where their figure is ([§7.7]).
+ *
+ * **The list is closed and matched whole**, like the direction column's two. A template that has none leaves its dividends out
+ * with every other unnamed row — which is where an export no dividend has yet been seen in stands, its label not being guessed.
+ * **The amount is the gross or what was credited**, and the template says which: where it is what was credited, the gross is
+ * that plus the taxes. **A dividend reads no quantity, no price and no fee**: it has none of the three.
+ */
+export interface TradeImportDividend {
+	values: string[];
+	amount: ImportColumn;
+	amountIs: 'gross' | 'credited';
 }
 
 /**
@@ -120,6 +138,9 @@ export interface TradeImportTemplate {
 
 	direction: TradeImportDirection;
 
+	// The rows that are dividends, where the template reads any
+	dividend?: TradeImportDividend;
+
 	/**
 	 * What identifies the security. **A row needs one of the two**, and a template reads whichever its export prints — both, where
 	 * it prints both, the ISIN being what a row is matched by first.
@@ -162,6 +183,9 @@ export interface TradeImportReading {
 
 	// Undefined where the template reads no currency, every row then being EUR
 	acceptedCurrencies: readonly string[] | undefined;
+
+	// What a dividend row's amount is, which only matters to a template that reads dividends
+	dividendAmount: TradeImportDividend['amountIs'];
 }
 
 /**
@@ -176,15 +200,18 @@ export interface TradeImportCells {
 	// The row of the sheet the cells came off, counting from one, which is what the recap calls a row and how the export is found again
 	line: number;
 
-	kind: TradeKind;
+	kind: TradeImportKind;
 	date: string;
 	isin: string;
 	ticker: string;
 	name: string;
 	quantity: string;
 
-	// The unit price or the total, whichever the template says the export prints
+	// The unit price or the total, whichever the template says the export prints. Empty on a dividend, which has neither.
 	price: string;
+
+	// A dividend's figure, gross or credited as the template says. Empty on a trade.
+	amount: string;
 
 	fees: readonly string[];
 	taxes: readonly string[];
@@ -196,7 +223,7 @@ export interface TradeImportCells {
 export type ApplyTradeImportTemplateResult = {
 	outcome: 'rows';
 
-	// The rows the direction column names, in the order the export has them
+	// The rows the direction column names as trades or dividends, in the order the export has them
 	rows: readonly TradeImportCells[];
 
 	// How many rows it names as neither, and how many attached rows found no trade: the one thing the recap says about either
@@ -222,7 +249,8 @@ export const tradeImportReadingOf = (template: TradeImportTemplate): TradeImport
 		price: template.price.by,
 		fees: signOf(template.fees),
 		taxes: signOf(template.taxes),
-		acceptedCurrencies: template.currency?.accepted
+		acceptedCurrencies: template.currency?.accepted,
+		dividendAmount: template.dividend?.amountIs ?? 'gross'
 	};
 };
 
@@ -236,17 +264,21 @@ const isOneOf = (values: readonly string[], cell: string): boolean => {
 };
 
 /**
- * Says which kind of trade a row is, if it is one.
- * @param direction What the template says about the column.
+ * Says which kind of record a row is, if it is one.
+ * @param template What the template says about the column.
  * @param cell What the column holds on this row.
- * @returns The kind, or undefined where the row is not a trade.
+ * @returns The kind, or undefined where the row is neither a trade nor a dividend.
  */
-const kindOf = (direction: TradeImportDirection, cell: string): TradeKind | undefined => {
-	if(isOneOf(direction.purchase, cell)) {
+const kindOf = (template: TradeImportTemplate, cell: string): TradeImportKind | undefined => {
+	if(isOneOf(template.direction.purchase, cell)) {
 		return 'purchase';
 	}
 
-	return isOneOf(direction.sale, cell) ? 'sale' : undefined;
+	if(isOneOf(template.direction.sale, cell)) {
+		return 'sale';
+	}
+
+	return template.dividend && isOneOf(template.dividend.values, cell) ? 'dividend' : undefined;
 };
 
 // A row the template says belongs to a trade printed elsewhere: which order, which of the two figures, and the figure
@@ -287,7 +319,8 @@ export const applyTradeImportTemplate = (rows: readonly string[][], template: Tr
 		{ column: template.taxes?.column, label: 'taxes' },
 		{ column: template.attached?.reference, label: 'reference' },
 		{ column: template.attached?.amount, label: 'amount' },
-		{ column: template.currency?.column, label: 'currency' }
+		{ column: template.currency?.column, label: 'currency' },
+		{ column: template.dividend?.amount, label: 'amount' }
 	];
 
 	for(const entry of named) {
@@ -362,7 +395,7 @@ export const applyTradeImportTemplate = (rows: readonly string[][], template: Tr
 
 		sawRow = true;
 
-		const kind = kindOf(template.direction, cellOf(row, template.direction.column));
+		const kind = kindOf(template, cellOf(row, template.direction.column));
 
 		if(kind === undefined) {
 			const attachment = attachmentOf(row);
@@ -377,6 +410,9 @@ export const applyTradeImportTemplate = (rows: readonly string[][], template: Tr
 			continue;
 		}
 
+		// A dividend has no quantity, no price and no fee, so it reads none of them whatever the columns hold
+		const isDividend = kind === 'dividend';
+
 		trades.push({
 			line: lines[position],
 			kind,
@@ -384,9 +420,10 @@ export const applyTradeImportTemplate = (rows: readonly string[][], template: Tr
 			isin: cellOf(row, template.isin),
 			ticker: cellOf(row, template.ticker),
 			name: cellOf(row, template.name),
-			quantity: cellOf(row, template.quantity),
-			price: cellOf(row, template.price.column),
-			fees: figureOf(row, template.fees),
+			quantity: isDividend ? '' : cellOf(row, template.quantity),
+			price: isDividend ? '' : cellOf(row, template.price.column),
+			amount: isDividend ? cellOf(row, template.dividend?.amount) : '',
+			fees: isDividend ? [] : figureOf(row, template.fees),
 			taxes: figureOf(row, template.taxes),
 			currency: cellOf(row, template.currency?.column)
 		});
@@ -397,11 +434,12 @@ export const applyTradeImportTemplate = (rows: readonly string[][], template: Tr
 		return { outcome: 'refused', refusal: { reason: 'no-rows' } };
 	}
 
-	// Each attached row goes to the first trade of its order, an order filled in two executions carrying its commission once
+	// Each attached row goes to the first trade or dividend of its order, an order filled in two executions carrying its commission once
 	for(const attachment of attachments) {
 		const owner = attachment.reference === '' ? undefined : trades[references.indexOf(attachment.reference)];
 
-		if(owner) {
+		// A dividend carries no fee, so a commission row on its reference has nowhere to go and is counted with the rest
+		if(owner && !(owner.kind === 'dividend' && attachment.figure === 'fees')) {
 			owner[attachment.figure].push(attachment.amount);
 		}
 		else {

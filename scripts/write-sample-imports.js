@@ -254,10 +254,17 @@ const TRADE_REPUBLIC = {
 			'33c29c64-e670-9h73-0vfs-hf604ed403g0', '', '', '', ''
 		],
 
-		// A sale, with the fee and the tax written as the money that left the account
+		// A dividend: the gross in euros, converted from the dollars it was paid in, and the tax withheld from it as a debit
+		[
+			'2026-09-01T17:46:16.554880Z', '2026-09-01', 'DEFAULT', 'CASH', 'DIVIDEND', 'STOCK', 'NVIDIA', 'US67066G1040',
+			'1.0000000000', '', '0.220000', '', '-0.08', 'EUR', '0.25', 'USD', '0.880669', 'Cash Dividend for ISIN US67066G1040',
+			'55e49e86-0892-1j95-2xhu-jh826gf625i2', '', '', '', ''
+		],
+
+		// A sale: the gross execution, with the fee and the tax written beside it as the money that left the account
 		[
 			'2026-08-28T14:30:00.000000Z', '2026-08-28', 'DEFAULT', 'TRADING', 'SELL', 'STOCK', 'Apple Inc.',
-			'US0378331005', '2.0000000000', '205.5000000000', '406.580000', '-1.000000', '-3.420000', 'EUR', '', '', '',
+			'US0378331005', '2.0000000000', '205.5000000000', '411.000000', '-1.000000', '-3.420000', 'EUR', '', '', '',
 			'Sell trade US0378331005 Apple Inc.', '44d39d75-f781-0i84-1wgt-ig715fe514h1', '', '', '', ''
 		]
 	]

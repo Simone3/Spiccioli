@@ -1,4 +1,4 @@
-import { makeFullDocument, makePrice, makeSecurity, makeTrade } from '../testUtils';
+import { makeDividend, makeFullDocument, makePrice, makeSecurity, makeTrade } from '../testUtils';
 import {
 	clearPriceHistory,
 	countSecurityUsage,
@@ -48,16 +48,17 @@ describe('the securities ordering', () => {
 });
 
 describe('what points at a security', () => {
-	test('counts its trades and its prices apart', () => {
+	test('counts its trades, its dividends and its prices apart', () => {
 		const document = {
 			...makeFullDocument(),
 			securities: [ swda, vwce ],
 			trades: [ makeTrade({ id: 'a', securityId: 'swda' }), makeTrade({ id: 'b', securityId: 'swda' }) ],
+			dividends: [ makeDividend({ securityId: 'vwce' }) ],
 			prices: [ makePrice({ securityId: 'swda', date: '2026-08-08' }), makePrice({ securityId: 'vwce', date: '2026-08-08' }) ]
 		};
 
-		expect(countSecurityUsage(document).get('swda')).toEqual({ trades: 2, prices: 1 });
-		expect(countSecurityUsage(document).get('vwce')).toEqual({ trades: 0, prices: 1 });
+		expect(countSecurityUsage(document).get('swda')).toEqual({ trades: 2, dividends: 0, prices: 1 });
+		expect(countSecurityUsage(document).get('vwce')).toEqual({ trades: 0, dividends: 1, prices: 1 });
 	});
 });
 

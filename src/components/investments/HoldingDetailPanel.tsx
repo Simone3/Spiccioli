@@ -3,6 +3,7 @@ import { AppButton } from 'src/components/common/AppButton';
 import { useFormatter, usePreferences } from 'src/contexts/PreferencesContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
 import { formatAccountName } from 'src/logic/accounts/Accounts';
+import type { PositionDividends } from 'src/logic/investments/Dividends';
 import type { Holding } from 'src/logic/investments/Holdings';
 import { isPriceStale } from 'src/logic/investments/Securities';
 import { MONEY_SCALES, narrowFromWorkingScale } from 'src/logic/money/Money';
@@ -13,8 +14,10 @@ import type { Account, Institution, LedgerId, Security, TenThousandths } from 's
  *
  * The panel is in two halves and the order is the point. **The upper half is what has happened** — what is held, the lots it
  * came from, what was sold, the weighted average, what was invested including fees, the purchase fees inside that figure, the
- * price the position is valued at with the day it is as of, and the annualised return, which belongs here rather than below
- * because it is a statement about the position's history and not about liquidating it.
+ * price the position is valued at with the day it is as of, the dividends it was paid with the tax withheld from them, and the
+ * annualised return, which belongs here rather than below because it is a statement about the position's history and not about
+ * liquidating it. **The dividends are stated because the return counts them and the gain does not**, and nothing else on the
+ * panel would say where the difference came from.
  *
  * **The purchase-fee line is labelled by what it means on the position in front of the reader.** The fees are amortised into the
  * average cost across the quantity purchased, so a sale carries off its share of them: on a position nothing has been sold out of
@@ -41,6 +44,9 @@ export interface HoldingDetailPanelProps {
 
 	// The annualised return of this position, or undefined where there is none to state
 	annualisedReturn: TenThousandths | undefined;
+
+	// What the position was paid, or undefined where it was paid nothing
+	dividends: PositionDividends | undefined;
 
 	onClose: () => void;
 }
@@ -69,6 +75,7 @@ const DetailFigure = ({ label, children }: { label: string; children: ReactNode 
  * @param props.account The brokerage account it sits in.
  * @param props.institutions The institutions, by id.
  * @param props.annualisedReturn What the money in this position has earned per year.
+ * @param props.dividends What the position was paid in dividends.
  * @param props.onClose What closing the panel does.
  * @returns The panel.
  */
@@ -78,6 +85,7 @@ export const HoldingDetailPanel = ({
 	account,
 	institutions,
 	annualisedReturn,
+	dividends,
 	onClose
 }: HoldingDetailPanelProps): ReactElement => {
 	const translator = useTranslator();
@@ -154,6 +162,11 @@ export const HoldingDetailPanel = ({
 						formatter.unitPrice(holding.price)}
 				</DetailFigure>
 				<DetailFigure label={t('holdings.detail.lastPriced')}>{lastPriced()}</DetailFigure>
+				<DetailFigure label={t('holdings.detail.dividends')}>
+					{dividends === undefined ?
+						<span className='investments-screen-quiet'>{t('holdings.detail.dividendsNone')}</span> :
+						t('holdings.detail.dividendsFigure', { gross: formatter.amount(dividends.amount), taxes: formatter.amount(dividends.taxes) })}
+				</DetailFigure>
 				<DetailFigure label={t('holdings.detail.annualisedReturn')}>
 					{annualisedReturn === undefined ?
 						<span className='investments-screen-quiet'>{t('table.undefined')}</span> :

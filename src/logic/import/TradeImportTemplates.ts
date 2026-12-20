@@ -23,6 +23,9 @@ import type { TradeImportTemplate } from 'src/logic/import/TradeImportTemplate';
  * the quantity. The amounts are always stated in euros, whatever the instrument is listed in, so no currency is read.
  *
  * **Other withholdings belong in the tax list** as they turn up — the one known is the one an ETF sale carries.
+ *
+ * **It names no dividends.** No export with one in it has been seen, and the label Directa prints for one is not guessed: its
+ * dividends are left out and counted like any unnamed row until one shows what it is called.
  */
 const DIRECTA: TradeImportTemplate = {
 	id: 'directa',
@@ -51,6 +54,9 @@ const DIRECTA: TradeImportTemplate = {
  * **The plainest of the shapes**: one row per trade, the unit price and the quantity printed on it, the fee and the tax on it too —
  * as money leaving the account, which is how the rest of the file writes a debit. `symbol` is the ISIN and there is no ticker at
  * all, and every figure is written to ten decimal places of which the ones past the file's own are zeros.
+ *
+ * **A dividend is a `DIVIDEND` row**, its `amount` the gross in euros and its `tax` what was withheld: `0.22` with `-0.08` of tax
+ * is a dividend of € 0,22 of which € 0,14 reached the account.
  */
 const TRADE_REPUBLIC: TradeImportTemplate = {
 	id: 'trade-republic',
@@ -58,6 +64,7 @@ const TRADE_REPUBLIC: TradeImportTemplate = {
 	header: { by: 'labels', labels: [ 'date', 'type', 'symbol', 'shares', 'price' ] },
 	date: { column: { by: 'header', label: 'date' }, cell: 'text' },
 	direction: { column: { by: 'header', label: 'type' }, purchase: [ 'BUY' ], sale: [ 'SELL' ] },
+	dividend: { values: [ 'DIVIDEND' ], amount: { by: 'header', label: 'amount' }, amountIs: 'gross' },
 	isin: { by: 'header', label: 'symbol' },
 	name: { by: 'header', label: 'name' },
 	quantity: { by: 'header', label: 'shares' },

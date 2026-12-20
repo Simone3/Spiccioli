@@ -26,10 +26,10 @@ const openChecks = async(document: LedgerDocument): Promise<void> => {
 };
 
 describe('the Checks screen', () => {
-	test('draws all fourteen and says every one of them passed on a file with nothing in it', async() => {
+	test('draws all fifteen and says every one of them passed on a file with nothing in it', async() => {
 		await openChecks(makeSeededDocument());
 
-		expect(await screen.findByText('14 checks · all passing')).toBeInTheDocument();
+		expect(await screen.findByText('15 checks · all passing')).toBeInTheDocument();
 		expect(screen.getByText('Internal transfers balance out')).toBeInTheDocument();
 		expect(screen.getByText('No receipt has been pending too long')).toBeInTheDocument();
 
@@ -46,7 +46,7 @@ describe('the Checks screen', () => {
 			]
 		}));
 
-		expect(await screen.findByText('14 checks · 13 passing · 1 failing')).toBeInTheDocument();
+		expect(await screen.findByText('15 checks · 14 passing · 1 failing')).toBeInTheDocument();
 
 		// One failing check over two uncategorised rows: the badge counts the checks, never the records they name between them
 		expect(screen.getByRole('link', { name: /^Checks/ })).toHaveTextContent('Checks1');

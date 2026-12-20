@@ -48,7 +48,7 @@ interface InstitutionDraft {
 	institution: Institution | undefined;
 }
 
-const NO_USAGE: AccountUsage = { transactions: 0, trades: 0 };
+const NO_USAGE: AccountUsage = { transactions: 0, trades: 0, dividends: 0 };
 
 /**
  * The Accounts screen.
@@ -156,7 +156,7 @@ export const AccountsScreen = (): ReactElement => {
 		setInstitutionDraft(undefined);
 	};
 
-	// A cash account is blocked by its transactions and a brokerage one by its trades, and the refusal says which and how many
+	// A cash account is blocked by its transactions and a brokerage one by its trades and its dividends, and the refusal says which and how many
 	const requestAccountDeletion = (account: Account): void => {
 		const counts = usage.get(account.id) ?? NO_USAGE;
 		const name = formatAccountName(account, institutionsById, translator);
@@ -169,6 +169,12 @@ export const AccountsScreen = (): ReactElement => {
 
 		if(counts.trades > 0) {
 			setRefusal(t('accounts.deleteBlockedByTrades', { name, count: counts.trades }));
+
+			return;
+		}
+
+		if(counts.dividends > 0) {
+			setRefusal(t('accounts.deleteBlockedByDividends', { name, count: counts.dividends }));
 
 			return;
 		}

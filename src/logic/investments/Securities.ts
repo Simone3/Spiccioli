@@ -21,6 +21,7 @@ import type { IsoDate, LedgerDocument, LedgerId, Price, Security } from 'src/typ
 // How many records point at a security. Only the trades decide whether it can be deleted; the prices go with it.
 export interface SecurityUsage {
 	trades: number;
+	dividends: number;
 	prices: number;
 }
 
@@ -57,7 +58,7 @@ export const indexSecurities = (securities: readonly Security[]): Map<LedgerId, 
 };
 
 /**
- * Counts what points at each security: its trades, which block a deletion, and its prices, which do not.
+ * Counts what points at each security: its trades and its dividends, which block a deletion, and its prices, which do not.
  * @param document The ledger.
  * @returns One entry per security, including the securities nothing points at.
  */
@@ -65,7 +66,7 @@ export const countSecurityUsage = (document: LedgerDocument): Map<LedgerId, Secu
 	const usage = new Map<LedgerId, SecurityUsage>();
 
 	for(const security of document.securities) {
-		usage.set(security.id, { trades: 0, prices: 0 });
+		usage.set(security.id, { trades: 0, dividends: 0, prices: 0 });
 	}
 
 	for(const trade of document.trades) {
@@ -73,6 +74,14 @@ export const countSecurityUsage = (document: LedgerDocument): Map<LedgerId, Secu
 
 		if(entry) {
 			entry.trades += 1;
+		}
+	}
+
+	for(const dividend of document.dividends) {
+		const entry = usage.get(dividend.securityId);
+
+		if(entry) {
+			entry.dividends += 1;
 		}
 	}
 

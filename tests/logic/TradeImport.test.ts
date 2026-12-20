@@ -1,4 +1,4 @@
-import { makeSecurity, makeTrade } from '../testUtils';
+import { makeDividend, makeSecurity, makeTrade } from '../testUtils';
 import type { TradeImportCells, TradeImportReading } from 'src/logic/import/TradeImportTemplate';
 import {
 	buildImportedTrades,
@@ -23,7 +23,8 @@ const READING: TradeImportReading = {
 	price: 'unit',
 	fees: 'positive',
 	taxes: 'positive',
-	acceptedCurrencies: undefined
+	acceptedCurrencies: undefined,
+	dividendAmount: 'gross'
 };
 
 // An export that prints what the execution moved instead of a unit price, and its commission and withholding as debits
@@ -43,6 +44,7 @@ const cellsOf = (overrides: Partial<TradeImportCells> = {}): TradeImportCells =>
 		name: 'iShares Core MSCI World',
 		quantity: '10',
 		price: '98,50',
+		amount: '',
 		fees: [ '2,95' ],
 		taxes: [],
 		currency: '',
@@ -57,6 +59,7 @@ const build = (cells: readonly TradeImportCells[], overrides: Partial<TradeImpor
 		accountId: 'broker',
 		securities: [ SWDA ],
 		trades: [],
+		dividends: [],
 		created: [],
 		today: TODAY,
 		...overrides
@@ -222,6 +225,7 @@ describe('writing the ticked rows', () => {
 			ticked: new Set([ '2', '3', '4' ]),
 			accountId: 'broker',
 			trades: [ makeTrade({ insertionSeq: 7 }) ],
+			dividends: [],
 			created: []
 		});
 
@@ -244,11 +248,76 @@ describe('writing the ticked rows', () => {
 			cellsOf({ line: 3, isin: 'IE00BKM4GZ66', ticker: 'EIMI' }),
 			cellsOf({ line: 4, quantity: '0' })
 		], { created });
-		const written = buildImportedTrades({ rows, ticked: new Set([ '2', '4' ]), accountId: 'broker', trades: [], created });
+		const written = buildImportedTrades({ rows, ticked: new Set([ '2', '4' ]), accountId: 'broker', trades: [], dividends: [], created });
 
 		expect(written.trades.map((trade) => {
 			return trade.securityId;
 		})).toEqual([ 'vwce' ]);
 		expect(written.securities).toEqual([ vwce ]);
+	});
+});
+
+describe('a dividend row', () => {
+	const dividendCells = (overrides: Partial<TradeImportCells> = {}): TradeImportCells => {
+		return cellsOf({ kind: 'dividend', quantity: '', price: '', amount: '0,22', fees: [], taxes: [ '0,08' ], ...overrides });
+	};
+
+	test('reads the gross and the tax withheld from it, and nothing a trade has', () => {
+		expect(one(dividendCells())).toMatchObject({
+			outcome: 'read',
+			securityId: 'swda',
+			duplicate: false,
+			values: { kind: 'dividend', date: '2026-01-15', amount: 22, taxes: 8, zeroed: [] }
+		});
+	});
+
+	test('takes a tax that is not printed as a zero and says so', () => {
+		expect(one(dividendCells({ taxes: [] }))).toMatchObject({ values: { taxes: 0, zeroed: [ 'taxes' ] } });
+	});
+
+	test('adds the taxes back where the template prints what was credited', () => {
+		expect(one(dividendCells({ amount: '0,14' }), { reading: { ...READING, dividendAmount: 'credited' } })).toMatchObject({
+			values: { amount: 22, taxes: 8 }
+		});
+	});
+
+	test('marks a gross that is not above zero, and taxes greater than it', () => {
+		expect(one(dividendCells({ amount: '0' }))).toMatchObject({ outcome: 'refused', refusal: { reason: 'amount' } });
+		expect(one(dividendCells({ amount: 'n/a' }))).toMatchObject({ outcome: 'refused', refusal: { reason: 'amount' } });
+		expect(one(dividendCells({ taxes: [ '0,30' ] }))).toMatchObject({ outcome: 'refused', refusal: { reason: 'taxes' } });
+	});
+
+	test('is a duplicate of a dividend on the same account, security, day and gross', () => {
+		const existing = makeDividend({ securityId: 'swda', accountId: 'broker', date: '2026-01-15', amount: 22, taxes: 0 });
+
+		expect(one(dividendCells(), { dividends: [ existing ] })).toMatchObject({ outcome: 'read', duplicate: true });
+		expect(one(dividendCells({ amount: '0,23' }), { dividends: [ existing ] })).toMatchObject({ duplicate: false });
+	});
+
+	test('is written as a dividend, on its own sequence and beside the trades of the same export', () => {
+		const rows = build([
+			cellsOf({ line: 2, date: '20/01/2026' }),
+			dividendCells({ line: 3, date: '18/01/2026' }),
+			dividendCells({ line: 4, date: '10/01/2026' })
+		]);
+		const written = buildImportedTrades({
+			rows,
+			ticked: new Set([ '2', '3', '4' ]),
+			accountId: 'broker',
+			trades: [ makeTrade({ insertionSeq: 7 }) ],
+			dividends: [ makeDividend({ insertionSeq: 3 }) ],
+			created: []
+		});
+
+		expect(written.trades.map((trade) => {
+			return [ trade.date, trade.insertionSeq ];
+		})).toEqual([ [ '2026-01-20', 8 ] ]);
+		expect(written.dividends.map((dividend) => {
+			return [ dividend.date, dividend.securityId, dividend.accountId, dividend.amount, dividend.taxes, dividend.insertionSeq ];
+		})).toEqual([
+			[ '2026-01-10', 'swda', 'broker', 22, 8, 4 ],
+			[ '2026-01-18', 'swda', 'broker', 22, 8, 5 ]
+		]);
+		expect(importedTradePeriod([ ...written.trades, ...written.dividends ])).toEqual({ fromDate: '2026-01-10', toDate: '2026-01-20' });
 	});
 });

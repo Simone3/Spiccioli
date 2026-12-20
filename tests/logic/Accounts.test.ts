@@ -76,7 +76,7 @@ describe('the accounts ordering', () => {
 });
 
 describe('what points at an account', () => {
-	test('counts the transactions and the trades of every account, including the ones nothing points at', () => {
+	test('counts the transactions, the trades and the dividends of every account, including the ones nothing points at', () => {
 		const document = makeFullDocument();
 		const usage = countAccountUsage({
 			...document,
@@ -84,8 +84,8 @@ describe('what points at an account', () => {
 			trades: [ makeTrade() ]
 		});
 
-		expect(usage.get('account-1')).toEqual({ transactions: 2, trades: 0 });
-		expect(usage.get('account-2')).toEqual({ transactions: 0, trades: 1 });
+		expect(usage.get('account-1')).toEqual({ transactions: 2, trades: 0, dividends: 0 });
+		expect(usage.get('account-2')).toEqual({ transactions: 0, trades: 1, dividends: 1 });
 	});
 
 	test('counts the accounts of every institution, closed ones included', () => {

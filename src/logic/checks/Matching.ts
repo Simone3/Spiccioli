@@ -1,6 +1,7 @@
 import { addDaysToIsoDate, daysBetweenIsoDates, firstDayOfMonth, lastDayOfNextMonth } from 'src/logic/checks/CheckDates';
 import { compareNames, formatAccountName, indexInstitutions } from 'src/logic/accounts/Accounts';
 import { categoryIdsWithRole } from 'src/logic/categories/Categories';
+import { dividendNet, sortDividends } from 'src/logic/investments/Dividends';
 import { sortTrades, tradeSettlement } from 'src/logic/investments/Trades';
 import { formatMonthOfYear, formatPayslipPeriod } from 'src/logic/salaries/Payslips';
 import { sortTransactions } from 'src/logic/transactions/Transactions';
@@ -9,6 +10,7 @@ import type {
 	Category,
 	Cents,
 	Contract,
+	Dividend,
 	IsoDate,
 	LedgerDocument,
 	LedgerId,
@@ -20,17 +22,17 @@ import type {
 import type { Preferences } from 'src/types/PreferencesTypes';
 
 /**
- * The five pairings of [§11.6], and the one walk all of them are made of.
+ * The six pairings of [§11.6], and the one walk all of them are made of.
  *
  * **Nothing here is stored.** Matching is recomputed from the file every time, and the pairs it produces are what the *Matched*
- * columns name and what checks 1, 4, 5, 6 and 7 report the leftovers of.
+ * columns name and what checks 1, 4, 5, 6, 7 and 15 report the leftovers of.
  *
  * **No matcher compares absolute values.** Each pairing states whether its two figures are equal or exactly opposite and
  * compares them as they stand: opposite for a transfer's two legs and for a purchase against its trade, equal for a sale, a
- * salary payment and a pension credit.
+ * dividend, a salary payment and a pension credit.
  *
  * **Every one of them is one-to-one and every one of them states its order.** The side being matched *from* is walked in the
- * ascending ordering of its own records — `date ASC, insertionSeq ASC, id ASC` for transactions and trades, year then month then label
+ * ascending ordering of its own records — `date ASC, insertionSeq ASC, id ASC` for transactions, trades and dividends, year then month then label
  * for payslips — and each record claims the **nearest-dated** free counterpart that satisfies the conditions, ties broken
  * by that counterpart's `insertionSeq` and then its `id`. Nothing is left to iteration order, so the same file pairs the same
  * way on every machine.
@@ -39,7 +41,8 @@ import type { Preferences } from 'src/types/PreferencesTypes';
  * search that follows the same rule, so one displacement runs down a chain. What comes out is therefore the greatest number of
  * pairs the conditions admit, and a record is reported by its check only when there was no counterpart it could have had.
  *
- * **Every window but the transfer's runs forwards only**: money leaves before it arrives, a trade is executed before it settles,
+ * **Every window but the transfer's runs forwards only**: money leaves before it arrives, a trade is executed before it settles, a
+ * broker books a dividend before the bank credits it,
  * and a month's pay is earned before it is paid, so the leading record opens the window and the bank's record of it falls inside.
  * **The transfer window reaches backwards as well**, by a preference of its own, because neither leg is the event: both are one
  * bank's record of it, and two banks date one movement differently.
@@ -134,6 +137,16 @@ export interface TradeMatching {
 	unmatchedTransactions: Transaction[];
 }
 
+/** The dividends against the bank transactions that credited them. */
+export interface DividendMatching {
+	transactionByDividend: Map<LedgerId, LedgerId>;
+	dividendByTransaction: Map<LedgerId, LedgerId>;
+
+	// Both sides, each in the ordering of the screen it lives on
+	unmatchedDividends: Dividend[];
+	unmatchedTransactions: Transaction[];
+}
+
 /** The payslips against the salary payments that paid them. */
 export interface SalaryMatching {
 	transactionByPayslip: Map<LedgerId, LedgerId>;
@@ -180,11 +193,12 @@ export interface PensionMatching {
 	unmatchedTransactions: Transaction[];
 }
 
-/** Everything the five matchers derived, which is what the checks report on and what the *Matched* columns name. */
+/** Everything the six matchers derived, which is what the checks report on and what the *Matched* columns name. */
 export interface DerivedMatching {
 	transfers: TransferMatching;
 	purchases: TradeMatching;
 	sales: TradeMatching;
+	dividends: DividendMatching;
 	salaries: SalaryMatching;
 	pension: PensionMatching;
 }
@@ -620,6 +634,67 @@ export const matchTradesToTransactions = (document: LedgerDocument, kind: TradeK
 };
 
 /**
+ * Pairs the dividends against the bank transactions that credited them: the trade pairing, with a dividend in the trade's place.
+ *
+ * **The dividend leads**, the broker booking it before the bank credits it, so the window runs forwards from its date by the
+ * trade window. **What is compared is the net**, the bank crediting what was left once the tax was withheld, and both sides are
+ * positive. The dividend sits in a brokerage account and the money in a cash one, so the pairing keys off the institution they
+ * share, exactly as a trade's does.
+ * @param document The ledger.
+ * @param windowDays How many days after the dividend the transaction may be dated. Zero is same day only.
+ * @returns The pairs, and what is left on either side.
+ */
+export const matchDividendsToTransactions = (document: LedgerDocument, windowDays: number): DividendMatching => {
+	const dividends = sortDividends(document.dividends);
+	const transactions = transactionsInRole(document, 'dividends');
+	const accounts = new Map(document.accounts.map((account) => {
+		return [ account.id, account ];
+	}));
+	const transactionsById = new Map(transactions.map((transaction) => {
+		return [ transaction.id, transaction ];
+	}));
+
+	const institutionOf = (accountId: LedgerId): LedgerId | null => {
+		return accounts.get(accountId)?.institutionId ?? null;
+	};
+
+	const { matches, unmatchedClaims, unmatchedCandidateIds } = runOneToOneMatching<Dividend>({
+		claims: dividends,
+		candidates: transactions.map(toCandidate),
+		keyOf: (dividend) => {
+			return dividend.id;
+		},
+		amountOf: (dividend) => {
+			return dividendNet(dividend);
+		},
+		windowOf: (dividend) => {
+			return { fromDate: dividend.date, toDate: addDaysToIsoDate(dividend.date, windowDays) };
+		},
+		accepts: (dividend, candidate) => {
+			const transaction = transactionsById.get(candidate.id);
+			const institutionId = institutionOf(dividend.accountId);
+
+			return institutionId !== null && transaction !== undefined && institutionOf(transaction.accountId) === institutionId;
+		}
+	});
+
+	const dividendByTransaction = new Map<LedgerId, LedgerId>();
+
+	for(const [ dividendId, transactionId ] of matches) {
+		dividendByTransaction.set(transactionId, dividendId);
+	}
+
+	return {
+		transactionByDividend: matches,
+		dividendByTransaction,
+		unmatchedDividends: unmatchedClaims,
+		unmatchedTransactions: transactions.filter((transaction) => {
+			return unmatchedCandidateIds.has(transaction.id);
+		})
+	};
+};
+
+/**
  * Orders the payslips the way both payslip walks reach them: year, then month, then label with the unlabelled one first, then
  * the contract's name.
  *
@@ -852,11 +927,11 @@ export const matchPensionContributions = (document: LedgerDocument, months: numb
 };
 
 /**
- * Runs all five pairings over a file.
+ * Runs all six pairings over a file.
  * @param options What is being matched.
  * @param options.document The ledger.
  * @param options.preferences The two windows, which are preferences.
- * @returns Everything the five matchers derived.
+ * @returns Everything the six matchers derived.
  */
 export const deriveMatching = ({ document, preferences }: MatchingOptions): DerivedMatching => {
 	return {
@@ -866,6 +941,7 @@ export const deriveMatching = ({ document, preferences }: MatchingOptions): Deri
 		}),
 		purchases: matchTradesToTransactions(document, 'purchase', preferences.tradeMatchWindowDays),
 		sales: matchTradesToTransactions(document, 'sale', preferences.tradeMatchWindowDays),
+		dividends: matchDividendsToTransactions(document, preferences.tradeMatchWindowDays),
 		salaries: matchPayslipsToSalaries(document),
 		pension: matchPensionContributions(document, preferences.pensionContributionMonths)
 	};
@@ -881,13 +957,14 @@ export interface MatchedNamesOptions {
 
 /**
  * What the *Matched* column of [§5.1] names on each transaction, which is the counterpart of **every** kind of pairing there is:
- * the counterpart account for a paired internal transfer, the security for a trade-matched securities transaction, the payslip
+ * the counterpart account for a paired internal transfer, the security for a trade-matched securities transaction and for a
+ * dividend-matched one, the payslip
  * — its month and its label — for a salary payment, and the contribution period — its months — for a pension credit.
  *
  * A transaction with no entry here is one nothing paired with, and its cell reads an em dash.
  * @param options What was matched, and the wording it is written with.
  * @param options.document The ledger.
- * @param options.matching The five pairings.
+ * @param options.matching The six pairings.
  * @param options.translator The wording.
  * @returns One entry per paired transaction.
  */
@@ -904,6 +981,9 @@ export const describeMatchedTransactions = ({ document, matching, translator }: 
 	}));
 	const trades = new Map(document.trades.map((trade) => {
 		return [ trade.id, trade ];
+	}));
+	const dividends = new Map(document.dividends.map((dividend) => {
+		return [ dividend.id, dividend ];
 	}));
 
 	const names = new Map<LedgerId, string>();
@@ -928,6 +1008,15 @@ export const describeMatchedTransactions = ({ document, matching, translator }: 
 		}
 	}
 
+	for(const [ transactionId, dividendId ] of matching.dividends.dividendByTransaction) {
+		const dividend = dividends.get(dividendId);
+		const ticker = dividend ? securities.get(dividend.securityId) : undefined;
+
+		if(ticker !== undefined) {
+			names.set(transactionId, ticker);
+		}
+	}
+
 	for(const [ transactionId, payslip ] of matching.salaries.payslipByTransaction) {
 		names.set(transactionId, formatPayslipPeriod(payslip, translator));
 	}
@@ -943,7 +1032,7 @@ export const describeMatchedTransactions = ({ document, matching, translator }: 
  * The date of the bank transaction each trade was paired with, which is what the *Matched* column of [§7.2] shows.
  * A trade with no entry here is what checks 6 and 7 report, and its cell reads an em dash.
  * @param document The ledger.
- * @param matching The five pairings.
+ * @param matching The six pairings.
  * @returns One stored day per paired trade.
  */
 export const matchedTradeDates = (document: LedgerDocument, matching: DerivedMatching): Map<LedgerId, IsoDate> => {
@@ -960,6 +1049,31 @@ export const matchedTradeDates = (document: LedgerDocument, matching: DerivedMat
 			if(date !== undefined) {
 				dates.set(tradeId, date);
 			}
+		}
+	}
+
+	return dates;
+};
+
+/**
+ * The date of the bank transaction each dividend was paired with, which is what the *Matched* column of [§7.8] shows.
+ * A dividend with no entry here is what check 15 reports, and its cell reads an em dash.
+ * @param document The ledger.
+ * @param matching The six pairings.
+ * @returns One stored day per paired dividend.
+ */
+export const matchedDividendDates = (document: LedgerDocument, matching: DerivedMatching): Map<LedgerId, IsoDate> => {
+	const transactions = new Map(document.transactions.map((transaction) => {
+		return [ transaction.id, transaction.date ];
+	}));
+
+	const dates = new Map<LedgerId, IsoDate>();
+
+	for(const [ dividendId, transactionId ] of matching.dividends.transactionByDividend) {
+		const date = transactions.get(transactionId);
+
+		if(date !== undefined) {
+			dates.set(dividendId, date);
 		}
 	}
 

@@ -104,6 +104,14 @@ export type ImportSign = {
 export type ImportAmount = {
 	kind: 'signed';
 	column: ImportColumn;
+
+	/**
+	 * Columns printing what was withheld from the amount before it reached the account, written as money out, which an export
+	 * puts beside the figure of the movement rather than taking off it ([§5.7]). Each is read by the box's own parser and the
+	 * figures are added, so what goes into the box is **what actually reached the account**. An empty cell is nothing withheld;
+	 * a cell that cannot be read, or that points the other way, goes into the box beside the amount, for the preview to mark.
+	 */
+	withheld?: ImportColumn[];
 } | {
 	kind: 'debitCredit';
 
@@ -340,6 +348,44 @@ const readSign = (sign: ImportSign, row: readonly string[], positionOf: (column:
 };
 
 /**
+ * Takes what an export prints as withheld off the figure beside it, which is what a signed amount with withheld columns does.
+ *
+ * **The amount goes into the box exactly as the export wrote it wherever nothing was withheld**, so a row with empty withheld
+ * cells reads as it always did. **Anything that cannot be read goes in untouched beside it** — the amount, or a withheld cell
+ * that is not a figure or is not money out — and the preview marks the row and shows what the export said.
+ * @param amountCell What the amount column holds.
+ * @param withheldCells What each withheld column holds.
+ * @param format What the template says its export's figures look like.
+ * @returns What goes into the amount column of the box.
+ */
+const lessWithheld = (amountCell: string, withheldCells: readonly string[], format: ImportFormat): string => {
+	const amountCellText = cleanImportCell(amountCell);
+	const present = withheldCells.map(cleanImportCell).filter((cell) => {
+		return cell !== '';
+	});
+
+	if(present.length === 0) {
+		return amountCellText;
+	}
+
+	const amount = readAmount(amountCellText, format);
+	const withheld = present.map((cell) => {
+		return readAmount(cell, format);
+	});
+	const unreadable = amount === undefined || withheld.some((figure) => {
+		return figure === undefined || figure > 0;
+	});
+
+	if(unreadable) {
+		return [ amountCellText, ...present ].join(' ');
+	}
+
+	return amountText(withheld.reduce((running: number, figure) => {
+		return running + (figure ?? 0);
+	}, amount), format);
+};
+
+/**
  * Multiplies the count and the unit price a single cell states, and writes the product out for the box.
  *
  * **The cell goes into the box untouched wherever anything about it is not plain** — it does not match the pattern, the price
@@ -481,7 +527,12 @@ export const applyImportTemplate = (rows: readonly string[][], template: ImportT
 	const { dataRows, headerRow } = located;
 	const amountColumns = (): { column: ImportColumn; label: string }[] => {
 		if(template.amount.kind === 'signed') {
-			return [ { column: template.amount.column, label: 'amount' } ];
+			return [
+				{ column: template.amount.column, label: 'amount' },
+				...(template.amount.withheld ?? []).map((column) => {
+					return { column, label: 'withheld' };
+				})
+			];
 		}
 
 		if(template.amount.kind === 'debitCredit') {
@@ -534,7 +585,11 @@ export const applyImportTemplate = (rows: readonly string[][], template: ImportT
 	 */
 	const amountOf = (row: readonly string[]): string => {
 		if(template.amount.kind === 'signed') {
-			return cleanImportCell(importCellAt(row, positionOf(template.amount.column)));
+			const withheld = (template.amount.withheld ?? []).map((column) => {
+				return importCellAt(row, positionOf(column));
+			});
+
+			return lessWithheld(importCellAt(row, positionOf(template.amount.column)), withheld, template.format);
 		}
 
 		if(template.amount.kind === 'debitCredit') {

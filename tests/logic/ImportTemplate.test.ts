@@ -214,3 +214,37 @@ describe('a count and a unit price in one cell', () => {
 		expect(oneRow('Ricarica', '3 da tre euro')).toBe('3 da tre euro');
 	});
 });
+
+describe('a signed amount with what was withheld beside it', () => {
+	const WITHHOLDING: ImportTemplate = {
+		id: 'trade-republic',
+		source: { kind: 'csv', delimiter: ',', encoding: 'utf-8' },
+		header: { by: 'labels', labels: [ 'date', 'amount', 'tax' ] },
+		date: { column: { by: 'header', label: 'date' }, cell: 'text' },
+		description: { columns: [ { by: 'header', label: 'description' } ], separator: ' ' },
+		amount: { kind: 'signed', column: { by: 'header', label: 'amount' }, withheld: [ { by: 'header', label: 'tax' } ] },
+		format: { dateFormat: 'YYYY-MM-DD', decimalSeparator: 'dot', thousandsSeparator: 'none' },
+		stopAtBlankRow: false
+	};
+
+	const amountOf = (amount: string, tax: string): string => {
+		return textOf([
+			[ 'date', 'description', 'amount', 'tax' ],
+			[ '2026-10-01', 'Cash Dividend', amount, tax ]
+		], WITHHOLDING).split('\t')[2];
+	};
+
+	test('takes it off, so the box carries what reached the account', () => {
+		expect(amountOf('0.220000', '-0.08')).toBe('0.14');
+		expect(amountOf('411.000000', '-3.420000')).toBe('407.58');
+	});
+
+	test('leaves the amount exactly as the export wrote it where nothing was withheld', () => {
+		expect(amountOf('-11.990000', '')).toBe('-11.990000');
+	});
+
+	test('writes both cells into the box where one cannot be read or is not money out, for the preview to mark', () => {
+		expect(amountOf('0.220000', 'n/a')).toBe('0.220000 n/a');
+		expect(amountOf('0.220000', '0.08')).toBe('0.220000 0.08');
+	});
+});

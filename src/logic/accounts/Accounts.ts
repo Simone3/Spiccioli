@@ -20,6 +20,7 @@ import type { Account, AccountType, Institution, LedgerDocument, LedgerId } from
 export interface AccountUsage {
 	transactions: number;
 	trades: number;
+	dividends: number;
 }
 
 // One account, as a picker offers it: closed accounts are carried, marked and after the open ones
@@ -138,7 +139,7 @@ export const formatAccountName = (
 };
 
 /**
- * Counts what points at each account: its transactions and its trades.
+ * Counts what points at each account: its transactions, its trades and its dividends.
  * @param document The ledger.
  * @returns One entry per account, including the accounts nothing points at.
  */
@@ -146,7 +147,7 @@ export const countAccountUsage = (document: LedgerDocument): Map<LedgerId, Accou
 	const usage = new Map<LedgerId, AccountUsage>();
 
 	for(const account of document.accounts) {
-		usage.set(account.id, { transactions: 0, trades: 0 });
+		usage.set(account.id, { transactions: 0, trades: 0, dividends: 0 });
 	}
 
 	for(const transaction of document.transactions) {
@@ -162,6 +163,14 @@ export const countAccountUsage = (document: LedgerDocument): Map<LedgerId, Accou
 
 		if(entry) {
 			entry.trades += 1;
+		}
+	}
+
+	for(const dividend of document.dividends) {
+		const entry = usage.get(dividend.accountId);
+
+		if(entry) {
+			entry.dividends += 1;
 		}
 	}
 

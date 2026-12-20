@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	makeAccount,
 	makeContract,
+	makeDividend,
 	makeInstitution,
 	makePayslip,
 	makePrice,
@@ -19,8 +20,8 @@ import type { LedgerDocument } from 'src/types/LedgerTypes';
 import type { Preferences } from 'src/types/PreferencesTypes';
 
 /**
- * The fourteen checks. A check is exercised through the whole run rather than on its own, because what the specification fixes is
- * as much about the other thirteen staying quiet as about the one that fires.
+ * The fifteen checks. A check is exercised through the whole run rather than on its own, because what the specification fixes is
+ * as much about the other fourteen staying quiet as about the one that fires.
  *
  * **Today is passed in**, so every age here is a fact about the file rather than about the day the suite runs.
  */
@@ -63,7 +64,7 @@ const failingIds = (results: readonly CheckResult[]): CheckId[] => {
 };
 
 describe('the run as a whole', () => {
-	it('returns all fourteen, in the order of the specification, on a file with nothing in it', () => {
+	it('returns all fifteen, in the order of the specification, on a file with nothing in it', () => {
 		const results = run({});
 
 		expect(results.map((result) => {
@@ -353,6 +354,29 @@ describe('checks 8 and 9 — a position that went below zero', () => {
 		expect(check(results, 'noNegativeHolding').passed).toBe(true);
 		expect(check(results, 'noSaleBeforePurchase').passed).toBe(true);
 	});
+
+	it('names a dividend paid before anything was bought, beside the sales, and leaves check 8 alone', () => {
+		const results = run({
+			...oversold,
+			trades: [ makeTrade({ id: 'buy', date: '2026-01-05' }) ],
+			dividends: [
+				makeDividend({ id: 'early', date: '2026-01-04' }),
+				makeDividend({ id: 'same-day', date: '2026-01-05', insertionSeq: 2 })
+			]
+		});
+		const result = check(results, 'noSaleBeforePurchase');
+
+		expect(result.passed).toBe(false);
+		expect(result.reach).toBe('0 sales · 2 dividends');
+		expect(result.sides[0].total).toBe(1);
+		expect(result.sides[0].entries[0].link).toEqual({
+			screen: 'dividends',
+			securityId: 'security-1',
+			accountId: 'account-2',
+			date: '2026-01-04'
+		});
+		expect(check(results, 'noNegativeHolding').passed).toBe(true);
+	});
 });
 
 describe('check 10 — pension fund revalued recently', () => {
@@ -454,6 +478,52 @@ describe('check 12 — records fall within their account’s life', () => {
 		expect(side.entries[0].text).toContain('the account opened on 01/01/2026');
 		expect(side.entries[1].text).toContain('the account closed on 30/06/2026');
 		expect(side.entries[2].link.screen).toBe('trades');
+	});
+
+	it('names a dividend dated before its account opened, after the trades', () => {
+		const results = run({
+			institutions: [ makeInstitution() ],
+			accounts: [ makeAccount({ id: 'account-2', name: 'Titoli', type: 'brokerage', openingBalance: 0, openingDate: '2026-01-01' }) ],
+			securities: [ makeSecurity() ],
+			trades: [ makeTrade({ date: '2025-12-01' }) ],
+			dividends: [ makeDividend({ date: '2025-12-15' }) ]
+		});
+
+		const [ side ] = check(results, 'recordsWithinAccountLife').sides;
+
+		expect(side.total).toBe(2);
+		expect(side.entries[1].link.screen).toBe('dividends');
+		expect(check(results, 'recordsWithinAccountLife').reach).toBe('0 transactions · 1 trades · 1 dividends');
+	});
+});
+
+describe('check 15 — dividend transactions match dividends', () => {
+	const records = {
+		institutions: [ makeInstitution() ],
+		accounts: [ makeAccount(), makeAccount({ id: 'account-2', name: 'Titoli', type: 'brokerage', openingBalance: 0 }) ],
+		securities: [ makeSecurity() ],
+		trades: [ makeTrade({ date: '2026-01-05' }) ]
+	};
+
+	// € 22,00 gross with € 8,00 withheld: the bank credits € 14,00
+	const credit = makeTransaction({ id: 'credit', date: '2026-09-16', amount: 1400, categoryId: 'dividends', description: 'Cash Dividend' });
+
+	it('passes where the bank credited the net within the window', () => {
+		const results = run({ ...records, dividends: [ makeDividend() ], transactions: [ credit ] });
+
+		expect(check(results, 'dividendsMatch').passed).toBe(true);
+		expect(check(results, 'dividendsMatch').reach).toBe('1 dividend');
+	});
+
+	it('names both sides where the bank row carries the gross rather than the net', () => {
+		const results = run({ ...records, dividends: [ makeDividend() ], transactions: [ { ...credit, amount: 2200 } ] });
+		const result = check(results, 'dividendsMatch');
+
+		expect(result.passed).toBe(false);
+		expect(result.sides.map((side) => {
+			return [ side.key, side.total ];
+		})).toEqual([ [ 'transactions', 1 ], [ 'dividends', 1 ] ]);
+		expect(result.sides[1].entries[0].text).toContain('€ 14,00 after tax');
 	});
 });
 

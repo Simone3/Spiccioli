@@ -37,6 +37,7 @@ export const LEDGER_ENTITY_NAME_KEYS: Record<LedgerEntityKey, SpiccioliTranslati
 	prices: 'refusal.entity.prices',
 	transactions: 'refusal.entity.transactions',
 	trades: 'refusal.entity.trades',
+	dividends: 'refusal.entity.dividends',
 	contracts: 'refusal.entity.contracts',
 	contractYears: 'refusal.entity.contractYears',
 	payslips: 'refusal.entity.payslips',
@@ -44,7 +45,7 @@ export const LEDGER_ENTITY_NAME_KEYS: Record<LedgerEntityKey, SpiccioliTranslati
 	rules: 'refusal.entity.rules'
 };
 
-// The same eleven named one at a time, because a refusal is raised on one record
+// The same twelve named one at a time, because a refusal is raised on one record
 const LEDGER_ENTITY_SINGULAR_KEYS: Record<LedgerEntityKey, SpiccioliTranslationKey> = {
 	institutions: 'refusal.entitySingular.institutions',
 	accounts: 'refusal.entitySingular.accounts',
@@ -52,6 +53,7 @@ const LEDGER_ENTITY_SINGULAR_KEYS: Record<LedgerEntityKey, SpiccioliTranslationK
 	prices: 'refusal.entitySingular.prices',
 	transactions: 'refusal.entitySingular.transactions',
 	trades: 'refusal.entitySingular.trades',
+	dividends: 'refusal.entitySingular.dividends',
 	contracts: 'refusal.entitySingular.contracts',
 	contractYears: 'refusal.entitySingular.contractYears',
 	payslips: 'refusal.entitySingular.payslips',

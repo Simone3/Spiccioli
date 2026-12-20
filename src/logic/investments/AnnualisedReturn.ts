@@ -1,9 +1,10 @@
 import { DateUtils } from 'src/framework/utils/DateUtils';
+import { countedDividendsByPosition } from 'src/logic/investments/Dividends';
 import { positionKey, type Holding, type PositionWalk } from 'src/logic/investments/Holdings';
 import { indexLatestPrices } from 'src/logic/investments/Securities';
 import { tradeGrossWorking, type WorkingAmount } from 'src/logic/investments/Trades';
 import { MONEY_SCALES, multiplyQuantityByRateScale, roundHalfAwayFromZero, widenToWorkingScale } from 'src/logic/money/Money';
-import type { IsoDate, LedgerDocument, TenThousandths, Trade } from 'src/types/LedgerTypes';
+import type { Dividend, IsoDate, LedgerDocument, TenThousandths, Trade } from 'src/types/LedgerTypes';
 
 /**
  * The one figure in the application that says how *well* the investments have done rather than by how much.
@@ -12,8 +13,12 @@ import type { IsoDate, LedgerDocument, TenThousandths, Trade } from 'src/types/L
  * out or until today, reproduces exactly what is held now. A plain gain percentage is a ratio of two amounts with no time in it,
  * and on a position built by twenty purchases across eight years it is comparable with nothing at all.
  *
+ * **It is a total return**: every dividend a position was paid is a flow of it, which is what makes a distributing fund comparable
+ * with an accumulating one whose dividends are in its price. It is the one investment figure that counts them, gain being price
+ * only.
+ *
  * **It is gross**: no capital-gains tax on either side, neither the hypothetical one nor the tax a broker actually withheld, which
- * is why a sale's flow adds that tax back. Commissions are in it on both sides, a commission being money that never went to work.
+ * is why a sale's flow adds that tax back — and a dividend's flow is its gross for the same reason. Commissions are in it on both sides, a commission being money that never went to work.
  *
  * **The bracket, the halving count and the arithmetic are all specified rather than chosen here.** An iteration with an unstated
  * bracket, an unstated stopping rule or an unstated arithmetic is a figure two machines can disagree about, and naming the
@@ -80,16 +85,22 @@ const presentValueAt = (flows: readonly CashFlow[], earliest: IsoDate, rate: num
 };
 
 /**
- * Builds the flows one position produces: a purchase going out, a sale coming in with its tax added back, and what is still held
- * coming in today.
+ * Builds the flows one position produces: a purchase going out, a sale coming in with its tax added back, a dividend coming in at
+ * its gross, and what is still held coming in today.
  *
- * **A position sold in full contributes no terminal flow at all**, its sales being the whole of what came back.
+ * **A position sold in full contributes no terminal flow at all**, its sales and its dividends being the whole of what came back.
  * @param trades The position's trades.
  * @param terminalValue What the open part of the position is worth today, at the working scale.
  * @param today The day the terminal flow falls on.
- * @returns The flows, in the order the trades were walked in.
+ * @param dividends The position's dividends the return counts, which are all of them but those check 9 names.
+ * @returns The flows: the trades in the order they were walked in, then the dividends, then the terminal one.
  */
-export const buildCashFlows = (trades: readonly Trade[], terminalValue: WorkingAmount, today: IsoDate): CashFlow[] => {
+export const buildCashFlows = (
+	trades: readonly Trade[],
+	terminalValue: WorkingAmount,
+	today: IsoDate,
+	dividends: readonly Dividend[] = []
+): CashFlow[] => {
 	const flows: CashFlow[] = trades.map((trade) => {
 		const fees = widenToWorkingScale(trade.fees, MONEY_SCALES.amount);
 		const gross = tradeGrossWorking(trade);
@@ -99,6 +110,10 @@ export const buildCashFlows = (trades: readonly Trade[], terminalValue: WorkingA
 			amount: trade.kind === 'purchase' ? -(gross + fees) : gross - fees
 		};
 	});
+
+	for(const dividend of dividends) {
+		flows.push({ date: dividend.date, amount: widenToWorkingScale(dividend.amount, MONEY_SCALES.amount) });
+	}
 
 	if(terminalValue !== 0) {
 		flows.push({ date: today, amount: terminalValue });
@@ -176,7 +191,8 @@ export const annualisedReturn = (flows: readonly CashFlow[]): TenThousandths | u
 };
 
 /**
- * The annualised return of one holding, which is every trade in that position plus what it is worth today.
+ * The annualised return of one holding, which is every trade in that position, every dividend it was paid, and what it is worth
+ * today.
  *
  * **A holding whose security has no price at all reads *undefined* rather than a rate**, and this is the one place the cost
  * fallback of [§11.3] is refused. The holding is carried at its cost everywhere else, and a terminal flow at cost solves
@@ -186,12 +202,14 @@ export const annualisedReturn = (flows: readonly CashFlow[]): TenThousandths | u
  * @param holding The holding.
  * @param walk The positions as the walk left them.
  * @param today Today, as the file writes a day.
+ * @param dividends The holding's dividends the return counts, as `countedDividendsByPosition` gives them.
  * @returns The rate as a fraction in ten-thousandths, or undefined where there is none to state.
  */
 export const holdingAnnualisedReturn = (
 	holding: Holding,
 	walk: PositionWalk,
-	today: IsoDate
+	today: IsoDate,
+	dividends: readonly Dividend[] = []
 ): TenThousandths | undefined => {
 	const position = walk.positions.get(positionKey(holding.securityId, holding.accountId));
 
@@ -200,19 +218,20 @@ export const holdingAnnualisedReturn = (
 		return undefined;
 	}
 
-	return annualisedReturn(buildCashFlows(position.trades, holding.marketValue, today));
+	return annualisedReturn(buildCashFlows(position.trades, holding.marketValue, today, dividends));
 };
 
 /**
- * The portfolio-wide annualised return: **every trade in the file**, positions since sold in full included — those being exactly
+ * The portfolio-wide annualised return: **every trade and every dividend in the file**, positions since sold in full included — those being exactly
  * the ones a lifetime performance figure must not drop — against the value of everything still open.
  *
  * **Two kinds of (security, account) are left out entirely, and the figure says how many**: an oversold one, which derives no
  * holding and so has no terminal value at all, and one whose security has no Price record at all, which has no *measured* one —
  * the cost it is carried at everywhere else being a fallback, and a rate the one figure that may not rest on it. **Left out means
- * every flow in that position and not merely its terminal one** — dropping the terminal flow alone would leave the purchases
+ * every flow in that position and not merely its terminal one**, its dividends included — dropping the terminal flow alone would leave the purchases
  * behind and report a position that returned nothing, which is a rate arrived at by omission rather than by arithmetic. A holding
- * whose price is merely stale is not left out.
+ * whose price is merely stale is not left out. **A dividend check 9 names is no flow at all**, there having been no position for
+ * it to be the return of.
  * @param document The ledger.
  * @param walk The positions as the walk left them.
  * @param today Today, as the file writes a day.
@@ -220,6 +239,7 @@ export const holdingAnnualisedReturn = (
  */
 export const portfolioAnnualisedReturn = (document: LedgerDocument, walk: PositionWalk, today: IsoDate): PortfolioReturn => {
 	const latestPrices = indexLatestPrices(document.prices);
+	const dividends = countedDividendsByPosition(document.dividends, document.trades);
 	const flows: CashFlow[] = [];
 	let omitted = 0;
 
@@ -234,7 +254,7 @@ export const portfolioAnnualisedReturn = (document: LedgerDocument, walk: Positi
 
 		const terminalValue = position.quantity > 0 ? multiplyQuantityByRateScale(position.quantity, latest.value) : 0;
 
-		flows.push(...buildCashFlows(position.trades, terminalValue, today));
+		flows.push(...buildCashFlows(position.trades, terminalValue, today, dividends.get(positionKey(position.securityId, position.accountId))));
 	}
 
 	return { rate: annualisedReturn(flows), omitted };

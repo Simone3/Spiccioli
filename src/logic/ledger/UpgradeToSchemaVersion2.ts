@@ -1,9 +1,15 @@
 import type { LedgerCategoryRetirement, LedgerUpgradeStep } from 'src/logic/ledger/LedgerUpgrade';
 import type { SpiccioliTranslationKey } from 'src/i18n/Translations';
-import type { LedgerId } from 'src/types/LedgerTypes';
+import type { CategoryRole, LedgerId } from 'src/types/LedgerTypes';
 
 /**
- * Schema 1 to schema 2: *Interest, dividends & bonuses* is split into *Interest*, *Dividends* and *Bonuses & cashback*.
+ * Schema 1 to schema 2: *Interest, dividends & bonuses* is split into *Interest*, *Dividends* and *Bonuses & cashback*, and
+ * the file gains the dividend records it had no room for.
+ *
+ * **Each of the three carries a role of its own** — `interest`, `dividends` and `bonuses` — where the retired category carried
+ * one role, `interest-and-dividends`, that schema 2 no longer has. `dividends` is the one a check reads: check 15 pairs every
+ * transaction under it with a dividend record. **The file arrives with no dividend records at all**, an empty `dividends` list
+ * being the only thing schema 1 could have held.
  *
  * **Everything that pointed at the retired category moves to *Bonuses & cashback***, transactions and rules alike and whatever
  * their category source, and the two other categories arrive empty: the file cannot say which of its rows were interest and
@@ -25,13 +31,14 @@ const RETIREMENT: LedgerCategoryRetirement = {
 interface AddedCategory {
 	id: LedgerId;
 	nameKey: SpiccioliTranslationKey;
+	role: CategoryRole;
 }
 
-// The three that take the retired one's place, all of them income carrying the role the retired one carried
+// The three that take the retired one's place, all of them income and each carrying a role of its own
 const ADDED_CATEGORIES: readonly AddedCategory[] = [
-	{ id: 'interest', nameKey: 'categories.interest' },
-	{ id: 'dividends', nameKey: 'categories.dividends' },
-	{ id: 'bonuses-and-cashback', nameKey: 'categories.bonusesAndCashback' }
+	{ id: 'interest', nameKey: 'categories.interest', role: 'interest' },
+	{ id: 'dividends', nameKey: 'categories.dividends', role: 'dividends' },
+	{ id: 'bonuses-and-cashback', nameKey: 'categories.bonusesAndCashback', role: 'bonuses' }
 ];
 
 // The report order of schema 2, which every category the file keeps is renumbered to
@@ -139,7 +146,7 @@ export const UPGRADE_TO_SCHEMA_VERSION_2: LedgerUpgradeStep = {
 				id: added.id,
 				name: translator.t(added.nameKey),
 				type: 'income',
-				role: 'interest-and-dividends',
+				role: added.role,
 				receiptTracked: false,
 				order: SCHEMA_2_ORDER[added.id]
 			});
@@ -162,7 +169,11 @@ export const UPGRADE_TO_SCHEMA_VERSION_2: LedgerUpgradeStep = {
 				schemaVersion: 2,
 				categories: Array.isArray(rawDocument.categories) ? kept : rawDocument.categories,
 				transactions: transactions.records,
-				rules: rules.records
+				rules: rules.records,
+
+				// Schema 1 has no dividend records to carry. A file that somehow holds the key keeps what it holds, for the
+				// validation after the upgrade to judge rather than for this step to throw away.
+				dividends: 'dividends' in rawDocument ? rawDocument.dividends : []
 			},
 			counts: {
 				transactionsRecategorised: transactions.moved,

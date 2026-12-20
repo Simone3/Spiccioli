@@ -76,7 +76,7 @@ describe('the sample the script writes', () => {
 		expect(document.schemaVersion).toBe(LEDGER_SCHEMA_VERSION);
 	});
 
-	test('populates every one of the eleven entities', () => {
+	test('populates every one of the twelve entities', () => {
 		const document = readOrFail(sampleContents);
 
 		LEDGER_ENTITY_KEYS.forEach((entity) => {

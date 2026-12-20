@@ -51,7 +51,7 @@ export const AccountsTable = ({ accounts, institutions, usage, summary, onEdit, 
 	const notApplicable = <span className='accounts-screen-not-applicable'>{t('table.notApplicable')}</span>;
 
 	const countOf = (account: Account): AccountUsage => {
-		return usage.get(account.id) ?? { transactions: 0, trades: 0 };
+		return usage.get(account.id) ?? { transactions: 0, trades: 0, dividends: 0 };
 	};
 
 	const columns: readonly DataTableColumn<Account>[] = [
@@ -167,9 +167,10 @@ export const AccountsTable = ({ accounts, institutions, usage, summary, onEdit, 
 
 		return {
 			transactions: running.transactions + counts.transactions,
-			trades: running.trades + counts.trades
+			trades: running.trades + counts.trades,
+			dividends: running.dividends + counts.dividends
 		};
-	}, { transactions: 0, trades: 0 });
+	}, { transactions: 0, trades: 0, dividends: 0 });
 
 	const footer = t('accounts.footer', {
 		summary,

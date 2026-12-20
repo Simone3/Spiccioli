@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	makeAccount,
 	makeContract,
+	makeDividend,
 	makeInstitution,
 	makePayslip,
 	makeSeededDocument,
@@ -13,6 +14,8 @@ import {
 	deriveMatching,
 	describeMatchedTransactions,
 	groupPayslipsIntoPeriods,
+	matchDividendsToTransactions,
+	matchedDividendDates,
 	matchedTradeDates,
 	matchInternalTransfers,
 	matchPayslipsToSalaries,
@@ -29,7 +32,7 @@ import { DEFAULT_PREFERENCES } from 'src/logic/preferences/Preferences';
 import type { LedgerDocument, Payslip, Trade, Transaction } from 'src/types/LedgerTypes';
 
 /**
- * The five pairings. What is being pinned down here is the determinism the specification is explicit about: the order the
+ * The six pairings. What is being pinned down here is the determinism the specification is explicit about: the order the
  * claiming side is walked in, the nearest-dated counterpart each record takes, the displacement that keeps a first fit from
  * stranding a pair, and the fact that nothing is left to iteration order.
  */
@@ -400,6 +403,55 @@ describe('trades against transactions', () => {
 
 		expect(matching.transactionByTrade.get('earlier')).toBe('first');
 		expect(matching.transactionByTrade.get('later')).toBe('second');
+	});
+});
+
+describe('dividends against transactions', () => {
+	const institutions = [ makeInstitution(), makeInstitution({ id: 'institution-2', name: 'ING' }) ];
+	const accounts = [
+		makeAccount(),
+		makeAccount({ id: 'account-2', name: 'Titoli', type: 'brokerage', openingBalance: 0 }),
+		makeAccount({ id: 'account-3', name: 'Conto Arancio', institutionId: 'institution-2' })
+	];
+
+	// € 22,00 gross with € 8,00 withheld, paid on 15/09/2026
+	const dividend = makeDividend();
+
+	const credit = (overrides: Partial<Transaction> = {}): Transaction => {
+		return makeTransaction({ id: 'credit', accountId: 'account-1', date: '2026-09-16', amount: 1400, categoryId: 'dividends', ...overrides });
+	};
+
+	const matchWith = (transactions: Transaction[], windowDays = 5) => {
+		return matchDividendsToTransactions(withRecords({ institutions, accounts, securities: [ makeSecurity() ], dividends: [ dividend ], transactions }), windowDays);
+	};
+
+	it('pairs a dividend with the transaction that credited its net', () => {
+		const matching = matchWith([ credit() ]);
+
+		expect(matching.transactionByDividend.get('dividend-1')).toBe('credit');
+		expect(matching.dividendByTransaction.get('credit')).toBe('dividend-1');
+		expect(matching.unmatchedDividends).toHaveLength(0);
+	});
+
+	it('refuses the gross, a transaction before the dividend, one past the window and one at another institution', () => {
+		expect(matchWith([ credit({ amount: 2200 }) ]).unmatchedDividends).toHaveLength(1);
+		expect(matchWith([ credit({ date: '2026-09-14' }) ]).unmatchedDividends).toHaveLength(1);
+		expect(matchWith([ credit({ date: '2026-09-21' }) ]).unmatchedDividends).toHaveLength(1);
+		expect(matchWith([ credit({ accountId: 'account-3' }) ]).unmatchedDividends).toHaveLength(1);
+	});
+
+	it('reads only the transactions whose category carries the dividends role', () => {
+		const matching = matchWith([ credit({ categoryId: 'interest' }) ]);
+
+		expect(matching.unmatchedDividends).toHaveLength(1);
+		expect(matching.unmatchedTransactions).toHaveLength(0);
+	});
+
+	it('is what the Matched column of the Dividends tab names', () => {
+		const document = withRecords({ institutions, accounts, securities: [ makeSecurity() ], dividends: [ dividend ], transactions: [ credit() ] });
+		const matching = deriveMatching({ document, preferences: DEFAULT_PREFERENCES });
+
+		expect(matchedDividendDates(document, matching).get('dividend-1')).toBe('2026-09-16');
 	});
 });
 

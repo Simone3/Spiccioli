@@ -125,6 +125,9 @@ export const EN_TRANSLATIONS = {
 		purchases: 'Record the first purchase — the security can be created on the same form.',
 		sales: 'Nothing has been sold yet. A sale is recorded here, with the tax the broker actually withheld.',
 		tradesFiltered: 'No trade matches these filters.',
+		dividends: 'No dividend has been recorded yet.',
+		dividendsNoSecurity: 'No dividend has been recorded yet. A dividend is recorded against a security already bought, and this file holds none.',
+		dividendsFiltered: 'No dividend matches these filters.',
 		securities: 'Add the first security, or let the purchase form create one while you record the trade.',
 		salaries: 'Add the employer, its months per year and its hours per day — everything on the other tab divides by them.',
 		payslips: 'Nothing has been recorded against this contract yet — add the first payslip and its year fills itself in.',
@@ -170,10 +173,10 @@ export const EN_TRANSLATIONS = {
 		// an estimate, which is the whole of what it has and the card above it has not.
 		gains: {
 			title: 'Gains and costs, all time',
-			roles: {
+			lines: {
 				'bank-fees': 'Bank fees',
 				'wealth-tax': 'Wealth tax',
-				'interest-and-dividends': 'Interest, dividends & bonuses',
+				'interest-dividends-and-bonuses': 'Interest, dividends & bonuses',
 				'value-adjustment': 'Value adjustments'
 			},
 			realisedGain: 'Realised gain on sales',
@@ -298,6 +301,10 @@ export const EN_TRANSLATIONS = {
 		deleteBlockedByTrades: {
 			one: '{name} cannot be deleted: 1 trade points at it. Set a closing date if you just want to retire it.',
 			other: '{name} cannot be deleted: {count} trades point at it. Set a closing date if you just want to retire it.'
+		},
+		deleteBlockedByDividends: {
+			one: '{name} cannot be deleted: 1 dividend points at it. Set a closing date if you just want to retire it.',
+			other: '{name} cannot be deleted: {count} dividends point at it. Set a closing date if you just want to retire it.'
 		},
 		form: {
 			addTitle: 'Add account',
@@ -755,6 +762,7 @@ export const EN_TRANSLATIONS = {
 		holdings: 'Holdings',
 		purchases: 'Purchases · {count}',
 		sales: 'Sales · {count}',
+		dividends: 'Dividends · {count}',
 		securities: 'Securities · {count}'
 	},
 
@@ -818,7 +826,7 @@ export const EN_TRANSLATIONS = {
 
 		// What the columns with nothing to total read, the last row of the table stating every total under its own column
 		total: 'Total',
-		footerDerived: 'Everything in this table is computed from your purchases, your sales and your securities. Value and gain are before the capital-gains tax and the sell fee a sale would cost; the fees you paid to buy are already in what the positions cost.',
+		footerDerived: 'Everything in this table is computed from your purchases, your sales, your dividends and your securities. Value and gain are before the capital-gains tax and the sell fee a sale would cost; the fees you paid to buy are already in what the positions cost. Gain is price only: the dividends are in the annualised return.',
 		footerReturnOmitted: {
 			one: '1 position is left out of the annualised return whole: it is oversold, or its security has never been priced.',
 			other: '{count} positions are left out of the annualised return whole: they are oversold, or their security has never been priced.'
@@ -843,7 +851,12 @@ export const EN_TRANSLATIONS = {
 			latestPrice: 'Latest price',
 			lastPriced: 'Last priced',
 			annualisedReturn: 'Annualised return',
-			returnExplanation: 'What the money in this position has earned per year, counting when each purchase was made and not just how much went in. Before tax.',
+			returnExplanation: 'What the money in this position has earned per year, counting when each purchase was made and not just how much went in, and counting every dividend it paid — which the gain does not. Before tax.',
+
+			// Gross, with what was withheld beside it, which is what the annualised return counts and what the bank did not credit
+			dividends: 'Dividends received',
+			dividendsFigure: '{gross} gross · {taxes} withheld',
+			dividendsNone: 'none',
 			ifSoldToday: 'If sold today',
 			grossProceeds: 'Gross proceeds',
 			sellFee: 'Sell fee, {institution} default',
@@ -946,7 +959,7 @@ export const EN_TRANSLATIONS = {
 			action: 'Import trades…',
 			reading: 'Reading…',
 			title: 'Import trades',
-			templateNote: 'Pick a template for your broker’s export. Purchases and sales are read from the same file.',
+			templateNote: 'Pick a template for your broker’s export. Purchases, sales and dividends are read from the same file.',
 			templateSearchPlaceholder: 'Type a broker name',
 			account: 'Account',
 			accountChoose: 'Choose an account',
@@ -962,14 +975,14 @@ export const EN_TRANSLATIONS = {
 				// Not "Import trades", which is the panel this one opens from: a title says which of the two is up
 				title: 'What this export holds',
 				subtitle: '{account} · {template} · {fileName}',
-				notice: 'Nothing is written until you import. Purchases and sales are written together, each landing on its own tab.',
+				notice: 'Nothing is written until you import. Purchases, sales and dividends are written together, each landing on its own tab.',
 				droppedNotice: {
-					one: '1 row of the export is not a purchase or a sale, and is left out.',
-					other: '{count} rows of the export are not purchases or sales, and are left out.'
+					one: '1 row of the export is not a purchase, a sale or a dividend, and is left out.',
+					other: '{count} rows of the export are not purchases, sales or dividends, and are left out.'
 				},
-				table: 'The trades this export would write',
-				tickAll: 'Import every trade that can be written',
-				select: 'Import the trade on row {line}',
+				table: 'The trades and dividends this export would write',
+				tickAll: 'Import every row that can be written',
+				select: 'Import row {line}',
 				cannotSelect: 'Nothing can be written from row {line} yet',
 				columns: {
 					line: 'Row',
@@ -979,7 +992,8 @@ export const EN_TRANSLATIONS = {
 				},
 				kinds: {
 					purchase: 'Purchase',
-					sale: 'Sale'
+					sale: 'Sale',
+					dividend: 'Dividend'
 				},
 				statusNew: 'New',
 				statusDuplicate: 'Already recorded',
@@ -994,9 +1008,9 @@ export const EN_TRANSLATIONS = {
 				createSecurity: 'Create security…',
 				createSecurityLabel: 'Create the security row {line} names',
 				createSecuritySubtitle: 'For row {line} of {fileName}',
-				tradeCount: {
-					one: '1 trade',
-					other: '{count} trades'
+				recordCount: {
+					one: '1 record',
+					other: '{count} records'
 				},
 				rowCount: {
 					one: '1 row',
@@ -1006,8 +1020,8 @@ export const EN_TRANSLATIONS = {
 				nothingYet: 'Nothing can be written until the securities these rows name are created.',
 				nothingToWrite: 'Nothing in this export can be written. Cancel is the way out of it.',
 				save: {
-					one: 'Import 1 trade',
-					other: 'Import {count} trades'
+					one: 'Import 1 record',
+					other: 'Import {count} records'
 				},
 
 				// A refusal as a row states it, which is short because it sits in a cell beside the row it is about
@@ -1020,13 +1034,58 @@ export const EN_TRANSLATIONS = {
 					unitPrice: 'The unit price is not above 0 with at most 4 decimals',
 					total: 'The amount cannot be read, or does not leave the account on a purchase and reach it on a sale',
 					fees: 'The fees are not a figure the account paid',
-					taxes: 'The taxes are not a figure the account paid',
+					taxes: 'The taxes are not a figure the account paid, or are more than the dividend',
+					amount: 'The dividend cannot be read, or is not above 0',
 					tickerAmbiguous: {
 						one: '1 security has this ticker — the row needs an ISIN',
 						other: '{count} securities have this ticker — the row needs an ISIN'
 					}
 				}
 			}
+		}
+	},
+
+	// The Dividends tab: one row per payment, gross and taxes entered, net derived and paired with the bank's transaction
+	dividends: {
+		add: 'Add dividend',
+		table: 'Dividends',
+		count: {
+			one: '1 dividend',
+			other: '{count} dividends'
+		},
+		footer: '{dividends} · {securities} · gross {gross} · taxes {taxes} · net {net}',
+		columns: {
+			date: 'Date',
+			security: 'Security',
+			account: 'Account',
+			amount: 'Gross',
+			taxes: 'Taxes',
+			net: 'Net',
+			matched: 'Matched'
+		},
+		matched: {
+			noneLabel: 'No bank transaction is paired with this dividend'
+		},
+		rowMenu: 'What can be done to the {security} dividend of {date}',
+		deleteTitle: 'Delete this dividend?',
+		deleteMessage: 'Delete the {security} dividend of {date} for {amount} gross? There is no undo.',
+		deleteConfirm: 'Delete dividend',
+		form: {
+			addTitle: 'Add dividend',
+			editTitle: 'Edit dividend',
+			security: 'Security',
+			securityChoose: 'Choose a security',
+			account: 'Account',
+			accountChoose: 'Choose an account',
+			date: 'Date',
+			dateHint: 'The day it was paid, which is the day the bank credited it — not the ex-date.',
+			amount: 'Gross',
+			amountHint: 'Before any tax was withheld, from the broker’s statement.',
+			taxes: 'Taxes',
+			taxesHint: 'What was withheld before the dividend reached the account. Zero, not blank, when nothing was.',
+			taxesAboveGross: 'The taxes cannot be more than the gross.',
+			notes: 'Notes',
+			net: 'Net'
 		}
 	},
 
@@ -1068,6 +1127,10 @@ export const EN_TRANSLATIONS = {
 		deleteBlockedByTrades: {
 			one: '{ticker} cannot be deleted: 1 trade points at it.',
 			other: '{ticker} cannot be deleted: {count} trades point at it.'
+		},
+		deleteBlockedByDividends: {
+			one: '{ticker} cannot be deleted: 1 dividend points at it.',
+			other: '{ticker} cannot be deleted: {count} dividends point at it.'
 		},
 		form: {
 			addTitle: 'Add security',
@@ -1787,6 +1850,7 @@ export const EN_TRANSLATIONS = {
 			prices: 'prices',
 			transactions: 'transactions',
 			trades: 'trades',
+			dividends: 'dividends',
 			contracts: 'contracts',
 			contractYears: 'contract years',
 			payslips: 'payslips',
@@ -1794,7 +1858,7 @@ export const EN_TRANSLATIONS = {
 			rules: 'rules'
 		},
 
-		// The same eleven, one at a time, because a refusal is raised on one record and not on the entity
+		// The same twelve, one at a time, because a refusal is raised on one record and not on the entity
 		entitySingular: {
 			institutions: 'institution',
 			accounts: 'account',
@@ -1802,6 +1866,7 @@ export const EN_TRANSLATIONS = {
 			prices: 'price',
 			transactions: 'transaction',
 			trades: 'trade',
+			dividends: 'dividend',
 			contracts: 'contract',
 			contractYears: 'contract year',
 			payslips: 'payslip',
@@ -1842,7 +1907,7 @@ export const EN_TRANSLATIONS = {
 			other: '{count} failing records'
 		},
 
-		// What each of the fourteen is called, and the sentence under it saying what it looks for. A sentence that states a
+		// What each of the fifteen is called, and the sentence under it saying what it looks for. A sentence that states a
 		// threshold leaves it to a {placeholder}: the figure is the preference's own, read at the run rather than written here.
 		items: {
 			transfersBalance: {
@@ -1878,8 +1943,8 @@ export const EN_TRANSLATIONS = {
 				description: 'Walking each security in each account by date, purchases before sales on a day they share, the running quantity never drops below zero. The trade that took a position negative is the one named.'
 			},
 			noSaleBeforePurchase: {
-				name: 'No sale precedes its purchase',
-				description: 'Every sale has at least one purchase of that security in the same account dated on or before it.'
+				name: 'No sale or dividend precedes its purchase',
+				description: 'Every sale and every dividend has at least one purchase of that security in the same account dated on or before it. A dividend named here is left out of the annualised return.'
 			},
 			pensionFundRevalued: {
 				name: 'Pension fund revalued recently',
@@ -1891,7 +1956,7 @@ export const EN_TRANSLATIONS = {
 			},
 			recordsWithinAccountLife: {
 				name: 'Records fall within their account’s life',
-				description: 'No transaction and no trade is dated before its account’s opening date or after its closing date.'
+				description: 'No transaction, trade or dividend is dated before its account’s opening date or after its closing date.'
 			},
 			receiptTrackedHaveState: {
 				name: 'Receipt-tracked transactions carry a state',
@@ -1900,6 +1965,10 @@ export const EN_TRANSLATIONS = {
 			noOverduePendingReceipt: {
 				name: 'No receipt has been pending too long',
 				description: 'No transaction marked Pending is dated before {date}, which is {months} back from today. It is the transaction’s own date that ages, not the moment it was marked.'
+			},
+			dividendsMatch: {
+				name: 'Dividend transactions match dividends',
+				description: 'Every dividend pairs one-to-one with a transaction in a dividends category for its gross minus the tax withheld — positive, the money arriving — in an account of the same institution, dated {window}.'
 			}
 		},
 
@@ -1931,7 +2000,7 @@ export const EN_TRANSLATIONS = {
 				}
 			},
 
-			// How long after a trade the bank may have settled it, which checks 6 and 7 share
+			// How long after a trade the bank may have settled it, which checks 6 and 7 share, and check 15 borrows for a dividend
 			tradeWindow: {
 				sameDay: 'on the trade’s own day',
 				after: 'on the trade’s day or {days} it',
@@ -1993,7 +2062,12 @@ export const EN_TRANSLATIONS = {
 				one: '{count} closed account',
 				other: '{count} closed accounts'
 			},
-			recordsAndTrades: '{transactions} transactions · {trades} trades',
+			dividends: {
+				one: '{count} dividend',
+				other: '{count} dividends'
+			},
+			salesAndDividends: '{sales} · {dividends}',
+			records: '{transactions} transactions · {trades} trades · {dividends} dividends',
 			trackedTransactions: {
 				one: '{count} tracked transaction',
 				other: '{count} tracked transactions'
@@ -2017,7 +2091,8 @@ export const EN_TRANSLATIONS = {
 			contributions: 'Unmatched contributions',
 			transactions: 'Unmatched transactions',
 			purchases: 'Unmatched purchases',
-			sales: 'Unmatched sales'
+			sales: 'Unmatched sales',
+			dividends: 'Unmatched dividends'
 		},
 
 		// Which of a payslip's three pension figures an entry is about
@@ -2034,6 +2109,10 @@ export const EN_TRANSLATIONS = {
 
 			// Checks 6 and 7 name the figure the bank moved, which is the trade without its commission, and say so
 			tradeSettlement: '{date} · {ticker} · {account} · {amount} without commission',
+			dividend: '{date} · {ticker} · {account} · {amount} gross',
+
+			// Check 15 names the figure the bank credited, which is the dividend after the tax withheld, and says so
+			dividendNet: '{date} · {ticker} · {account} · {amount} after tax',
 			payslip: '{month} · {contract} · {amount}',
 			pensionFigure: '{period} · {contract} · {figure} · {amount}',
 			stalePrice: {
@@ -2048,6 +2127,7 @@ export const EN_TRANSLATIONS = {
 			closedAccountHolding: '{account} · closed {date} — {quantity} still held',
 			transactionRecord: '{date} · {description}',
 			tradeRecord: '{date} · {ticker}',
+			dividendRecord: '{date} · {ticker} dividend',
 			beforeOpening: '{record} · {account} — the account opened on {boundary}',
 			afterClosing: '{record} · {account} — the account closed on {boundary}',
 			overdueReceipt: {

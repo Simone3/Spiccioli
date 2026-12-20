@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
 	makeAccount,
+	makeDividend,
 	makeInstitution,
 	makePrice,
 	makeSeededDocument,
@@ -75,9 +76,9 @@ describe('the Investments screen', () => {
 
 		const panel = screen.getByRole('complementary', { name: 'Holdings' });
 
-		// € 500,00 of stock and € 19,00 of commission over ten units, and a security nobody has priced
+		// € 500,00 of stock and € 19,00 of commission over ten units, a security nobody has priced, and no dividend paid on it
 		expect(within(panel).getByText('€ 51,9000')).toBeInTheDocument();
-		expect(within(panel).getByText('none')).toBeInTheDocument();
+		expect(within(panel).getAllByText('none')).toHaveLength(2);
 	});
 
 	test('creates a security inline when the code typed names none', async() => {
@@ -640,11 +641,12 @@ const BROKER_EXPORT: string[][] = [
 	[ 'date', 'type', 'name', 'symbol', 'shares', 'price', 'amount', 'fee', 'tax', 'currency' ],
 	[ '2026-02-03', 'CARD_TRANSACTION', 'SpotifyIT', '', '', '', '-11.990000', '', '', 'EUR' ],
 	[ '2026-03-10', 'BUY', 'Vanguard FTSE All-World', 'IE00BK5BQT80', '5.5000000000', '110.2000000000', '-606.100000', '', '', 'EUR' ],
-	[ '2026-04-20', 'SELL', 'iShares Core MSCI World', 'IE00B4L5Y983', '4.0000000000', '102.7500000000', '406.850000', '-2.950000', '-1.200000', 'EUR' ]
+	[ '2026-04-20', 'SELL', 'iShares Core MSCI World', 'IE00B4L5Y983', '4.0000000000', '102.7500000000', '411.000000', '-2.950000', '-1.200000', 'EUR' ],
+	[ '2026-05-02', 'DIVIDEND', 'iShares Core MSCI World', 'IE00B4L5Y983', '6.0000000000', '', '3.300000', '', '-0.860000', 'EUR' ]
 ];
 
 describe('importing trades from a broker\'s export', () => {
-	test('reads purchases and sales together, creates the security a row needs, and lands on the tab it was opened from', async() => {
+	test('reads purchases, sales and dividends together, creates the security a row needs, and lands on the tab it was opened from', async() => {
 		await openInvestments(withRecords({
 			trades: [ purchase({ id: 'one', date: '2025-06-10', quantity: 10 * QUANTITY_UNITS, unitPrice: 90 * UNITS }) ]
 		}));
@@ -669,9 +671,14 @@ describe('importing trades from a broker\'s export', () => {
 		const recap = await screen.findByRole('dialog', { name: 'What this export holds' });
 
 		// The card payment is only counted, and the purchase of an instrument the file does not hold waits for it to be created
-		expect(within(recap).getByText('1 row of the export is not a purchase or a sale, and is left out.')).toBeInTheDocument();
+		expect(within(recap).getByText('1 row of the export is not a purchase, a sale or a dividend, and is left out.')).toBeInTheDocument();
 		expect(within(recap).getByRole('checkbox', { name: 'Nothing can be written from row 3 yet' })).toBeDisabled();
-		expect(within(recap).getByRole('checkbox', { name: 'Import the trade on row 4' })).toBeChecked();
+		expect(within(recap).getByRole('checkbox', { name: 'Import row 4' })).toBeChecked();
+
+		// A dividend's total is what reached the account: the gross less the tax withheld from it
+		expect(within(recap).getByRole('checkbox', { name: 'Import row 5' })).toBeChecked();
+		expect(within(recap).getByText('Dividend')).toBeInTheDocument();
+		expect(within(recap).getByText('€ 2,44')).toBeInTheDocument();
 
 		await userEvent.click(within(recap).getByRole('button', { name: 'Create the security row 3 names' }));
 
@@ -685,10 +692,10 @@ describe('importing trades from a broker\'s export', () => {
 		await userEvent.click(within(form).getByRole('button', { name: 'Save' }));
 
 		// Nothing is in the file yet, and the row the new security resolves arrives ticked
-		expect(within(recap).getByRole('checkbox', { name: 'Import the trade on row 3' })).toBeChecked();
+		expect(within(recap).getByRole('checkbox', { name: 'Import row 3' })).toBeChecked();
 		expect(within(recap).getByText('not printed, written as 0: fees')).toBeInTheDocument();
 
-		await userEvent.click(within(recap).getByRole('button', { name: 'Import 2 trades' }));
+		await userEvent.click(within(recap).getByRole('button', { name: 'Import 3 records' }));
 
 		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
@@ -696,6 +703,7 @@ describe('importing trades from a broker\'s export', () => {
 		expect(screen.getByRole('tab', { name: 'Sales · 1' })).toHaveAttribute('aria-selected', 'true');
 		expect(screen.getByRole('table', { name: 'Sales' })).toHaveTextContent('€ 1,20');
 		expect(screen.getByRole('tab', { name: 'Purchases · 2' })).toBeInTheDocument();
+		expect(screen.getByRole('tab', { name: 'Dividends · 1' })).toBeInTheDocument();
 		expect(screen.getByRole('tab', { name: 'Securities · 2' })).toBeInTheDocument();
 	});
 
@@ -720,3 +728,59 @@ describe('importing trades from a broker\'s export', () => {
 	});
 });
 
+describe('the Dividends tab', () => {
+	test('names both ways a first dividend arrives', async() => {
+		await openInvestments(withRecords({ securities: [ makeSecurity({ id: 'unused' }) ] }));
+		await userEvent.click(screen.getByRole('tab', { name: 'Dividends · 0' }));
+
+		expect(screen.getByText('No dividend has been recorded yet.')).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Add dividend' })).toBeEnabled();
+		expect(screen.getByRole('button', { name: 'Import trades…' })).toBeInTheDocument();
+	});
+
+	test('records a dividend with its net shown live, refuses taxes above the gross, and states it in the holding', async() => {
+		await openInvestments(withRecords({ trades: [ purchase({ date: '2026-01-10', quantity: 10 * QUANTITY_UNITS, unitPrice: 50 * UNITS }) ] }));
+		await userEvent.click(screen.getByRole('tab', { name: 'Dividends · 0' }));
+		await userEvent.click(screen.getByRole('button', { name: 'Add dividend' }));
+
+		const form = screen.getByRole('dialog', { name: 'Add dividend' });
+
+		await userEvent.selectOptions(within(form).getByRole('combobox', { name: 'Security' }), 'swda');
+		await userEvent.selectOptions(within(form).getByRole('combobox', { name: 'Account' }), 'dossier');
+		await userEvent.type(within(form).getByRole('textbox', { name: 'Gross' }), '5');
+		await userEvent.clear(within(form).getByRole('textbox', { name: 'Taxes' }));
+		await userEvent.type(within(form).getByRole('textbox', { name: 'Taxes' }), '6');
+
+		expect(within(form).getByText('The taxes cannot be more than the gross.')).toBeInTheDocument();
+		expect(within(form).getByRole('button', { name: 'Save' })).toBeDisabled();
+
+		await userEvent.clear(within(form).getByRole('textbox', { name: 'Taxes' }));
+		await userEvent.type(within(form).getByRole('textbox', { name: 'Taxes' }), '1,30');
+
+		expect(within(form).getByText('€ 3,70')).toBeInTheDocument();
+
+		await userEvent.click(within(form).getByRole('button', { name: 'Save' }));
+
+		const table = screen.getByRole('table', { name: 'Dividends' });
+
+		expect(table).toHaveTextContent('€ 5,00');
+		expect(table).toHaveTextContent('€ 3,70');
+		expect(screen.getByRole('tab', { name: 'Dividends · 1' })).toBeInTheDocument();
+
+		await userEvent.click(screen.getByRole('tab', { name: 'Holdings' }));
+		await userEvent.click(screen.getByRole('button', { name: 'Show the detail of SWDA' }));
+
+		const panel = screen.getByRole('complementary', { name: 'Holdings' });
+
+		expect(within(panel).getByText('€ 5,00 gross · € 1,30 withheld')).toBeInTheDocument();
+	});
+
+	test('refuses to delete the security a dividend points at', async() => {
+		await openInvestments(withRecords({ dividends: [ makeDividend({ securityId: 'swda', accountId: 'dossier' }) ] }));
+		await userEvent.click(screen.getByRole('tab', { name: 'Securities · 1' }));
+		await userEvent.click(screen.getByRole('button', { name: /What can be done to SWDA/ }));
+		await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+
+		expect(screen.getByRole('alert')).toHaveTextContent('SWDA cannot be deleted: 1 dividend points at it.');
+	});
+});

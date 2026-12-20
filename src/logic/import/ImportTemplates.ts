@@ -122,6 +122,11 @@ const EDENRED: ImportTemplate = {
  *
  * The only delimited one of the five, and the plainest: headings on the first line, commas, UTF-8, ISO dates, and figures
  * written to six decimal places — which the box reads, places past the cent being zeros on every one of them.
+ *
+ * **`amount` is the movement before the tax withheld from it**, which is printed beside it in `tax`, as money out: a dividend
+ * reading `0.22` with `-0.08` of tax is the € 0,14 that was credited. The tax is therefore taken off, so a dividend is recorded
+ * at what reached the account and a sale at its proceeds less the tax, which is what checks 15 and 7 pair against. **`fee` is
+ * not taken off**: a commission is a transaction of its own and never part of the line for the trade ([§11.6]).
  */
 const TRADE_REPUBLIC: ImportTemplate = {
 	id: 'trade-republic',
@@ -129,7 +134,7 @@ const TRADE_REPUBLIC: ImportTemplate = {
 	header: { by: 'labels', labels: [ 'date', 'description', 'amount' ] },
 	date: { column: { by: 'header', label: 'date' }, cell: 'text' },
 	description: { columns: [ { by: 'header', label: 'description' } ], separator: ' - ' },
-	amount: { kind: 'signed', column: { by: 'header', label: 'amount' } },
+	amount: { kind: 'signed', column: { by: 'header', label: 'amount' }, withheld: [ { by: 'header', label: 'tax' } ] },
 	format: { dateFormat: 'YYYY-MM-DD', decimalSeparator: 'dot', thousandsSeparator: 'none' },
 	stopAtBlankRow: false
 };

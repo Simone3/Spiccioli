@@ -40,7 +40,7 @@ import {
 export interface RememberedFields {
 	accounts: 'tab';
 	categories: 'tab' | 'reportFilters';
-	investments: 'tab' | 'purchaseFilters' | 'saleFilters' | 'holding' | 'security';
+	investments: 'tab' | 'purchaseFilters' | 'saleFilters' | 'dividendFilters' | 'holding' | 'security';
 	portfolio: 'chartWindow';
 	salaries: 'tab' | 'contract' | 'year' | 'chartWindow';
 	transactions: 'filters' | 'page';

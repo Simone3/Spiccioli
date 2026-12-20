@@ -4,6 +4,8 @@ import { AppButton, AppLinkButton } from 'src/components/common/AppButton';
 import { ConfirmDialog } from 'src/components/common/ConfirmDialog';
 import { EmptyState } from 'src/components/common/EmptyState';
 import { TabBar } from 'src/components/common/TabBar';
+import { DividendForm, type DividendFormValues } from 'src/components/investments/DividendForm';
+import { DividendsTable } from 'src/components/investments/DividendsTable';
 import { HoldingDetailPanel } from 'src/components/investments/HoldingDetailPanel';
 import { HoldingsTable } from 'src/components/investments/HoldingsTable';
 import type { PriceFormValues } from 'src/components/investments/PriceForm';
@@ -26,8 +28,16 @@ import { useRemembered } from 'src/contexts/ScreenMemoryContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
 import { DateUtils } from 'src/framework/utils/DateUtils';
 import { indexInstitutions, isCashAccountType } from 'src/logic/accounts/Accounts';
-import { matchedTradeDates } from 'src/logic/checks/Matching';
+import { matchedDividendDates, matchedTradeDates } from 'src/logic/checks/Matching';
 import { holdingAnnualisedReturn, portfolioAnnualisedReturn, type PortfolioReturn } from 'src/logic/investments/AnnualisedReturn';
+import {
+	countedDividendsByPosition,
+	dividendNet,
+	filterDividends,
+	sortDividendsNewestFirst,
+	sumDividendAmounts,
+	totalDividendsByPosition
+} from 'src/logic/investments/Dividends';
 import {
 	deriveHoldings,
 	positionKey,
@@ -62,10 +72,10 @@ import {
 import { importedTradePeriod, type TradeImportWrite } from 'src/logic/investments/TradeImport';
 import { createLedgerId, nextInsertionSeq } from 'src/logic/ledger/LedgerDocument';
 import { MONEY_SCALES, narrowFromWorkingScale } from 'src/logic/money/Money';
-import type { Account, IsoDate, LedgerId, Price, Security, TenThousandths, Trade, TradeKind } from 'src/types/LedgerTypes';
+import type { Account, Dividend, IsoDate, LedgerId, Price, Security, TenThousandths, Trade, TradeKind } from 'src/types/LedgerTypes';
 
 /**
- * Investments: four tabs, of which Holdings is entirely derived from the middle two and Securities is what all three point at.
+ * Investments: five tabs, of which Holdings is entirely derived from the middle three and Securities is what all four point at.
  *
  * **Nothing on this screen is stored except what is typed.** Every quantity, average, value, gain and rate is walked from the
  * trades each time it is shown, so correcting a trade recorded eight years ago moves every figure that depends on it at once —
@@ -76,14 +86,26 @@ import type { Account, IsoDate, LedgerId, Price, Security, TenThousandths, Trade
  * file does not hold; the Securities tab creates one on its own and is where every correction afterwards is made, the price
  * history included.
  *
- * **A broker's export is read from either trade tab and writes both kinds.** *Import trades…* does the same thing on Purchases
- * and on Sales, and lands back on the tab it was opened from, filtered to the account and the days it wrote.
+ * **A broker's export is read from any of the three record tabs and writes every kind.** *Import trades…* does the same thing on
+ * Purchases, on Sales and on Dividends, and lands back on the tab it was opened from, filtered to the account and the days it
+ * wrote.
+ *
+ * **A dividend is recorded against a security already in the file**, and is counted in the annualised return and in nothing else
+ * on the screen: the gain is price only.
  *
  * **Every price is handled on the Securities tab and nowhere else**: the history, the form that writes one and *Update prices*
  * all sit there, because a price belongs to a security. Holdings states the price it derives from and links to that tab.
  */
 
-type InvestmentsTab = 'holdings' | 'purchases' | 'sales' | 'securities';
+type InvestmentsTab = 'holdings' | 'purchases' | 'sales' | 'dividends' | 'securities';
+
+// The tab *Import trades…* was pressed on, by the kind of record it lists
+type ImportOrigin = TradeKind | 'dividend';
+
+// The dividend a form is open on. An undefined dividend is one being recorded.
+interface DividendDraft {
+	dividend: Dividend | undefined;
+}
 
 // The record a form is open on. An undefined record is one being created; an undefined draft is a form that is not open.
 interface SecurityDraft {
@@ -107,25 +129,28 @@ export const InvestmentsScreen = (): ReactElement => {
 	const { preferences } = usePreferences();
 	const { document, updateDocument } = useLedger();
 
-	// The five pairings, derived by the checks run, of which this screen reads the two that name a trade's bank transaction
+	// The six pairings, derived by the checks run, of which this screen reads the three that name a trade's or a dividend's bank transaction
 	const { matching: pairings } = useChecks();
 
-	// The tab, the two filter sets and the two selections are what the screen is found showing when it is come back to ([§12.2])
+	// The tab, the three filter sets and the two selections are what the screen is found showing when it is come back to ([§12.2])
 	const [ tab, setTab ] = useRemembered<InvestmentsTab>('investments', 'tab', 'holdings');
 	const [ purchaseFilters, setPurchaseFilters ] = useRemembered('investments', 'purchaseFilters', NO_TRADE_FILTERS);
 	const [ saleFilters, setSaleFilters ] = useRemembered('investments', 'saleFilters', NO_TRADE_FILTERS);
+	const [ dividendFilters, setDividendFilters ] = useRemembered('investments', 'dividendFilters', NO_TRADE_FILTERS);
 	const [ selectedHoldingKey, setSelectedHoldingKey ] = useRemembered<string | undefined>('investments', 'holding', undefined);
 	const [ selectedSecurityId, setSelectedSecurityId ] = useRemembered<LedgerId | undefined>('investments', 'security', undefined);
 	const [ securityDraft, setSecurityDraft ] = useState<SecurityDraft | undefined>(undefined);
 	const [ tradeDraft, setTradeDraft ] = useState<TradeDraft | undefined>(undefined);
 	const [ securityToDelete, setSecurityToDelete ] = useState<Security | undefined>(undefined);
 	const [ tradeToDelete, setTradeToDelete ] = useState<Trade | undefined>(undefined);
+	const [ dividendDraft, setDividendDraft ] = useState<DividendDraft | undefined>(undefined);
+	const [ dividendToDelete, setDividendToDelete ] = useState<Dividend | undefined>(undefined);
 	const [ refusal, setRefusal ] = useState<string | undefined>(undefined);
 	const [ notice, setNotice ] = useState<string | undefined>(undefined);
 	const [ isUpdatingPrices, setIsUpdatingPrices ] = useState(false);
 
 	// The tab *Import trades…* was pressed on, which is where the import lands when it has written, or undefined while none is open
-	const [ importingFrom, setImportingFrom ] = useState<TradeKind | undefined>(undefined);
+	const [ importingFrom, setImportingFrom ] = useState<ImportOrigin | undefined>(undefined);
 
 	const today = DateUtils.toStandardYearMonthDay(DateUtils.startOfToday());
 
@@ -157,10 +182,13 @@ export const InvestmentsScreen = (): ReactElement => {
 		if(handoff.tab === 'purchases') {
 			setPurchaseFilters(handedFilters);
 		}
-		else {
+		else if(handoff.tab === 'sales') {
 			setSaleFilters(handedFilters);
 		}
-	}, [ handoff, setPurchaseFilters, setSaleFilters, setSelectedSecurityId, setTab ]);
+		else {
+			setDividendFilters(handedFilters);
+		}
+	}, [ handoff, setDividendFilters, setPurchaseFilters, setSaleFilters, setSelectedSecurityId, setTab ]);
 
 	const trades = useMemo(() => {
 		return document?.trades ?? [];
@@ -169,6 +197,19 @@ export const InvestmentsScreen = (): ReactElement => {
 	const prices = useMemo(() => {
 		return document?.prices ?? [];
 	}, [ document ]);
+
+	const dividends = useMemo(() => {
+		return document?.dividends ?? [];
+	}, [ document ]);
+
+	// What each position's return counts, which leaves out a dividend with no purchase behind it, and what its panel states
+	const countedDividends = useMemo(() => {
+		return countedDividendsByPosition(dividends, trades);
+	}, [ dividends, trades ]);
+
+	const dividendTotals = useMemo(() => {
+		return totalDividendsByPosition(dividends);
+	}, [ dividends ]);
 
 	const walk = useMemo(() => {
 		return walkPositions(trades);
@@ -181,9 +222,11 @@ export const InvestmentsScreen = (): ReactElement => {
 	// One rate per position, the column stating each and the panel repeating the one it is open on
 	const holdingReturns = useMemo((): ReadonlyMap<string, TenThousandths | undefined> => {
 		return new Map(holdings.map((holding) => {
-			return [ positionKey(holding.securityId, holding.accountId), holdingAnnualisedReturn(holding, walk, today) ];
+			const key = positionKey(holding.securityId, holding.accountId);
+
+			return [ key, holdingAnnualisedReturn(holding, walk, today, countedDividends.get(key)) ];
 		}));
-	}, [ holdings, today, walk ]);
+	}, [ countedDividends, holdings, today, walk ]);
 
 	// The one total that is not a sum of the column above it: every trade in the file, and the positions it cannot cover
 	const portfolioReturn = useMemo((): PortfolioReturn => {
@@ -229,6 +272,14 @@ export const InvestmentsScreen = (): ReactElement => {
 	// What the *Matched* column shows, which is derived on the same run that reports the trades nothing paired with
 	const matchedDates = useMemo((): ReadonlyMap<LedgerId, IsoDate> => {
 		return document && pairings ? matchedTradeDates(document, pairings) : new Map();
+	}, [ document, pairings ]);
+
+	const orderedDividends = useMemo(() => {
+		return sortDividendsNewestFirst(dividends);
+	}, [ dividends ]);
+
+	const matchedDividends = useMemo((): ReadonlyMap<LedgerId, IsoDate> => {
+		return document && pairings ? matchedDividendDates(document, pairings) : new Map();
 	}, [ document, pairings ]);
 
 	const purchases = tradesOfKind(orderedTrades, 'purchase');
@@ -325,12 +376,19 @@ export const InvestmentsScreen = (): ReactElement => {
 		setSecurityDraft(undefined);
 	};
 
-	// A security is blocked by its trades, and by nothing else: its price history goes with it
+	// A security is blocked by its trades and its dividends, and by nothing else: its price history goes with it
 	const requestSecurityDeletion = (security: Security): void => {
 		const tradeCount = securityUsage.get(security.id)?.trades ?? 0;
+		const dividendCount = securityUsage.get(security.id)?.dividends ?? 0;
 
 		if(tradeCount > 0) {
 			setRefusal(t('securities.deleteBlockedByTrades', { ticker: security.ticker, count: tradeCount }));
+
+			return;
+		}
+
+		if(dividendCount > 0) {
+			setRefusal(t('securities.deleteBlockedByDividends', { ticker: security.ticker, count: dividendCount }));
 
 			return;
 		}
@@ -414,19 +472,52 @@ export const InvestmentsScreen = (): ReactElement => {
 		setTradeDraft(undefined);
 	};
 
+	// A dividend is written whole, the security already being in the file: nothing is created alongside it
+	const saveDividend = (existing: Dividend | undefined, values: DividendFormValues): void => {
+		updateDocument((current) => {
+			if(existing) {
+				return {
+					...current,
+					dividends: current.dividends.map((candidate) => {
+						return candidate.id === existing.id ? { ...candidate, ...values } : candidate;
+					})
+				};
+			}
+
+			return {
+				...current,
+				dividends: [ ...current.dividends, { id: createLedgerId(), ...values, insertionSeq: nextInsertionSeq(current.dividends) } ]
+			};
+		});
+		setDividendDraft(undefined);
+	};
+
+	const deleteDividend = (dividend: Dividend): void => {
+		updateDocument((current) => {
+			return {
+				...current,
+				dividends: current.dividends.filter((candidate) => {
+					return candidate.id !== dividend.id;
+				})
+			};
+		});
+		setDividendToDelete(undefined);
+	};
+
 	/**
-	 * Writes what the import's recap was confirmed with: the trades and the securities it created for them, in one step.
+	 * Writes what the import's recap was confirmed with: the trades, the dividends and the securities it created for them, in one
+	 * step.
 	 *
 	 * **The screen lands on the tab the import was opened from**, filtered to the account and the days written and to nothing
 	 * else — the tab's filters are replaced rather than added to, so what is on screen is what was just written.
-	 * @param kind The tab the import was opened from.
+	 * @param origin The tab the import was opened from.
 	 * @param written What the recap writes.
 	 * @param accountId The account the export was read into.
 	 */
-	const writeImportedTrades = (kind: TradeKind, written: TradeImportWrite, accountId: LedgerId): void => {
+	const writeImportedTrades = (origin: ImportOrigin, written: TradeImportWrite, accountId: LedgerId): void => {
 		setImportingFrom(undefined);
 
-		const period = importedTradePeriod(written.trades);
+		const period = importedTradePeriod([ ...written.trades, ...written.dividends ]);
 
 		if(!period) {
 			return;
@@ -436,23 +527,28 @@ export const InvestmentsScreen = (): ReactElement => {
 			return {
 				...current,
 				securities: [ ...current.securities, ...written.securities ],
-				trades: [ ...current.trades, ...written.trades ]
+				trades: [ ...current.trades, ...written.trades ],
+				dividends: [ ...current.dividends, ...written.dividends ]
 			};
 		});
 
 		const filters: TradeFilters = { securityId: undefined, accountId, fromDate: period.fromDate, toDate: period.toDate };
 
-		if(kind === 'purchase') {
+		if(origin === 'purchase') {
 			setPurchaseFilters(filters);
+			setTab('purchases');
+		}
+		else if(origin === 'sale') {
+			setSaleFilters(filters);
+			setTab('sales');
 		}
 		else {
-			setSaleFilters(filters);
+			setDividendFilters(filters);
+			setTab('dividends');
 		}
-
-		setTab(kind === 'purchase' ? 'purchases' : 'sales');
 	};
 
-	const importTradesButton = (kind: TradeKind): ReactElement => {
+	const importTradesButton = (kind: ImportOrigin): ReactElement => {
 		return (
 			<AppButton
 				onClick={() => {
@@ -610,6 +706,81 @@ export const InvestmentsScreen = (): ReactElement => {
 		);
 	};
 
+	const dividendsFooter = (matching: readonly Dividend[]): string => {
+		return t('dividends.footer', {
+			dividends: t('dividends.count', { count: matching.length }),
+			securities: t('trades.securityCount', { count: new Set(matching.map((dividend) => {
+				return dividend.securityId;
+			})).size }),
+			gross: formatter.amount(sumDividendAmounts(matching, (dividend) => {
+				return dividend.amount;
+			})),
+			taxes: formatter.amount(sumDividendAmounts(matching, (dividend) => {
+				return dividend.taxes;
+			})),
+			net: formatter.amount(sumDividendAmounts(matching, dividendNet))
+		});
+	};
+
+	// Offered disabled while there is no security to record one against, a dividend never creating one ([§14])
+	const addDividendButton = (): ReactElement => {
+		return (
+			<AppButton
+				variant='primary'
+				disabled={orderedSecurities.length === 0}
+				onClick={() => {
+					setDividendDraft({ dividend: undefined });
+				}}>
+				{t('dividends.add')}
+			</AppButton>
+		);
+	};
+
+	const renderDividendsTab = (): ReactElement => {
+		const matching = filterDividends(orderedDividends, dividendFilters);
+
+		if(orderedDividends.length === 0) {
+			return (
+				<EmptyState message={orderedSecurities.length === 0 ? t('emptyState.dividendsNoSecurity') : t('emptyState.dividends')}>
+					{importTradesButton('dividend')}
+					{addDividendButton()}
+				</EmptyState>
+			);
+		}
+
+		return (
+			<>
+				<TradeFiltersBar
+					filters={dividendFilters}
+					onChange={setDividendFilters}
+					onClear={() => {
+						setDividendFilters(NO_TRADE_FILTERS);
+					}}/>
+
+				{matching.length === 0 ?
+					<EmptyState message={t('emptyState.dividendsFiltered')}>
+						<AppButton
+							onClick={() => {
+								setDividendFilters(NO_TRADE_FILTERS);
+							}}>
+							{t('filters.clear')}
+						</AppButton>
+					</EmptyState> :
+					<DividendsTable
+						dividends={matching}
+						securities={securities}
+						accounts={accounts}
+						institutions={institutions}
+						matchedDates={matchedDividends}
+						footer={dividendsFooter(matching)}
+						onEdit={(dividend) => {
+							setDividendDraft({ dividend });
+						}}
+						onDelete={setDividendToDelete}/>}
+			</>
+		);
+	};
+
 	const renderHoldingsTab = (): ReactElement => {
 		if(holdings.length === 0) {
 			return (
@@ -649,6 +820,7 @@ export const InvestmentsScreen = (): ReactElement => {
 						account={accounts.get(selectedHolding.accountId)}
 						institutions={institutions}
 						annualisedReturn={holdingReturns.get(positionKey(selectedHolding.securityId, selectedHolding.accountId))}
+						dividends={dividendTotals.get(positionKey(selectedHolding.securityId, selectedHolding.accountId))}
 						onClose={() => {
 							setSelectedHoldingKey(undefined);
 						}}/>
@@ -742,6 +914,19 @@ export const InvestmentsScreen = (): ReactElement => {
 			});
 		}
 
+		if(tab === 'dividends') {
+			if(orderedDividends.length === 0) {
+				return undefined;
+			}
+
+			const counted = t('dividends.count', { count: orderedDividends.length });
+			const shown = filterDividends(orderedDividends, dividendFilters).length;
+
+			return shown === orderedDividends.length ?
+				counted :
+				t('trades.summaryFiltered', { shown: formatter.integer(shown), trades: counted });
+		}
+
 		const all = tab === 'purchases' ? purchases : sales;
 		const filters = tab === 'purchases' ? purchaseFilters : saleFilters;
 
@@ -786,6 +971,15 @@ export const InvestmentsScreen = (): ReactElement => {
 						}}>
 						{kind === 'purchase' ? t('trades.addPurchase') : t('trades.addSale')}
 					</AppButton>
+				</div>
+			);
+		}
+
+		if(tab === 'dividends' && orderedDividends.length > 0) {
+			return (
+				<div className='investments-screen-update-prices-buttons'>
+					{importTradesButton('dividend')}
+					{addDividendButton()}
 				</div>
 			);
 		}
@@ -870,6 +1064,7 @@ export const InvestmentsScreen = (): ReactElement => {
 					{ key: 'holdings', label: t('investmentTabs.holdings') },
 					{ key: 'purchases', label: t('investmentTabs.purchases', { count: purchases.length }) },
 					{ key: 'sales', label: t('investmentTabs.sales', { count: sales.length }) },
+					{ key: 'dividends', label: t('investmentTabs.dividends', { count: orderedDividends.length }) },
 					{ key: 'securities', label: t('investmentTabs.securities', { count: orderedSecurities.length }) }
 				]}
 				onSelect={(key) => {
@@ -899,6 +1094,7 @@ export const InvestmentsScreen = (): ReactElement => {
 			{tab === 'holdings' && renderHoldingsTab()}
 			{tab === 'purchases' && renderTradesTab('purchase')}
 			{tab === 'sales' && renderTradesTab('sale')}
+			{tab === 'dividends' && renderDividendsTab()}
 			{tab === 'securities' && renderSecuritiesTab()}
 
 			{isUpdatingPrices && document && (
@@ -934,6 +1130,17 @@ export const InvestmentsScreen = (): ReactElement => {
 					}}
 					onSave={(values) => {
 						saveTrade(tradeDraft.kind, tradeDraft.trade, values);
+					}}/>
+			)}
+
+			{dividendDraft && (
+				<DividendForm
+					dividend={dividendDraft.dividend}
+					onCancel={() => {
+						setDividendDraft(undefined);
+					}}
+					onSave={(values) => {
+						saveDividend(dividendDraft.dividend, values);
 					}}/>
 			)}
 
@@ -973,6 +1180,24 @@ export const InvestmentsScreen = (): ReactElement => {
 					}}
 					onCancel={() => {
 						setTradeToDelete(undefined);
+					}}/>
+			)}
+
+			{dividendToDelete && (
+				<ConfirmDialog
+					danger
+					title={t('dividends.deleteTitle')}
+					message={t('dividends.deleteMessage', {
+						security: securities.get(dividendToDelete.securityId)?.ticker ?? '',
+						date: formatter.storedDate(dividendToDelete.date),
+						amount: formatter.amount(dividendToDelete.amount)
+					})}
+					confirmLabel={t('dividends.deleteConfirm')}
+					onConfirm={() => {
+						deleteDividend(dividendToDelete);
+					}}
+					onCancel={() => {
+						setDividendToDelete(undefined);
 					}}/>
 			)}
 		</ScreenLayout>

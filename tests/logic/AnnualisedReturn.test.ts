@@ -1,4 +1,4 @@
-import { makeAccount, makeInstitution, makePrice, makeSeededDocument, makeSecurity, makeTrade } from '../testUtils';
+import { makeAccount, makeDividend, makeInstitution, makePrice, makeSeededDocument, makeSecurity, makeTrade } from '../testUtils';
 import { createSpiccioliTranslator } from 'src/i18n/Translations';
 import { annualisedReturn, buildCashFlows, holdingAnnualisedReturn, portfolioAnnualisedReturn, type CashFlow } from 'src/logic/investments/AnnualisedReturn';
 import { deriveHoldings, walkPositions } from 'src/logic/investments/Holdings';
@@ -115,6 +115,53 @@ describe('the flows a position produces', () => {
 		const flows = buildCashFlows([ purchase({ quantity: 10 * QUANTITY_UNITS, unitPrice: 50 * UNITS }) ], euros(700), '2026-08-08');
 
 		expect(flows[1]).toEqual({ date: '2026-08-08', amount: euros(700) });
+	});
+});
+
+describe('the dividends a position was paid', () => {
+	const dividend = (date: string, amount: number) => {
+		return makeDividend({ id: date, securityId: 'swda', accountId: 'dossier', date, amount: amount * 100, taxes: 0 });
+	};
+
+	test('are flows of their gross on the day they were paid, before the terminal one', () => {
+		const flows = buildCashFlows(
+			[ purchase({ date: '2020-01-01', quantity: 10 * QUANTITY_UNITS, unitPrice: 100 * UNITS }) ],
+			euros(1000),
+			'2020-12-31',
+			[ makeDividend({ date: '2020-06-30', amount: 3000, taxes: 800 }) ]
+		);
+
+		expect(flows).toEqual([
+			{ date: '2020-01-01', amount: euros(-1000) },
+			{ date: '2020-06-30', amount: euros(30) },
+			{ date: '2020-12-31', amount: euros(1000) }
+		]);
+	});
+
+	test('make the rate a total return where the price alone earned nothing', () => {
+		const document = documentWith([
+			purchase({ date: '2020-01-01', quantity: 10 * QUANTITY_UNITS, unitPrice: 100 * UNITS })
+		], {
+			prices: [ makePrice({ securityId: 'swda', date: '2020-12-31', value: 100 * UNITS }) ],
+			dividends: [ dividend('2020-12-31', 100) ]
+		});
+		const walk = walkPositions(document.trades);
+		const [ holding ] = deriveHoldings({ document, walk, translator });
+
+		expect(holdingAnnualisedReturn(holding, walk, '2020-12-31')).toBe(0);
+		expect(holdingAnnualisedReturn(holding, walk, '2020-12-31', document.dividends)).toBe(1000);
+		expect(portfolioAnnualisedReturn(document, walk, '2020-12-31')).toEqual({ rate: 1000, omitted: 0 });
+	});
+
+	test('leave out a dividend paid before anything was bought, which check 9 names', () => {
+		const document = documentWith([
+			purchase({ date: '2020-01-01', quantity: 10 * QUANTITY_UNITS, unitPrice: 100 * UNITS })
+		], {
+			prices: [ makePrice({ securityId: 'swda', date: '2020-12-31', value: 100 * UNITS }) ],
+			dividends: [ dividend('2019-12-31', 100) ]
+		});
+
+		expect(portfolioAnnualisedReturn(document, walkPositions(document.trades), '2020-12-31')).toEqual({ rate: 0, omitted: 0 });
 	});
 });
 

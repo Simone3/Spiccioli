@@ -50,6 +50,7 @@ describe('applying a broker template', () => {
 					price: '98,50',
 					fees: [ '2,95' ],
 					taxes: [],
+					amount: '',
 					currency: ''
 				},
 				{
@@ -63,6 +64,7 @@ describe('applying a broker template', () => {
 					price: '102,75',
 					fees: [],
 					taxes: [],
+					amount: '',
 					currency: ''
 				}
 			]
@@ -142,5 +144,46 @@ describe('applying a broker template', () => {
 			rows: [],
 			dropped: 1
 		});
+	});
+});
+
+describe('a template that names dividends', () => {
+	const PAYING: TradeImportTemplate = {
+		...BROKER,
+		header: { by: 'labels', labels: [ 'Data', 'Tipo' ] },
+		dividend: { values: [ 'Dividendo' ], amount: { by: 'header', label: 'Importo' }, amountIs: 'gross' },
+		taxes: { column: { by: 'header', label: 'Ritenuta' }, written: 'moneyOut' }
+	};
+	const PAYING_HEADINGS = [ ...HEADINGS, 'Importo', 'Ritenuta' ];
+
+	test('hands a dividend over with its amount and its taxes, and with no quantity, price or fee', () => {
+		const applied = applyTradeImportTemplate([
+			PAYING_HEADINGS,
+			[ '01/10/2026', 'Dividendo', 'US67066G1040', 'NVDA', '1', '', '0,50', '0,22', '-0,08' ]
+		], PAYING);
+
+		expect(applied).toMatchObject({
+			outcome: 'rows',
+			dropped: 0,
+			rows: [ { kind: 'dividend', isin: 'US67066G1040', quantity: '', price: '', fees: [], amount: '0,22', taxes: [ '-0,08' ] } ]
+		});
+	});
+
+	test('reads no amount on a trade', () => {
+		const applied = applyTradeImportTemplate([
+			PAYING_HEADINGS,
+			[ '15/01/2026', 'Acquisto', 'IE00B4L5Y983', 'SWDA', '10', '98,50', '2,95', '-985,00', '' ]
+		], PAYING);
+
+		expect(applied).toMatchObject({ outcome: 'rows', rows: [ { kind: 'purchase', amount: '' } ] });
+	});
+
+	test('leaves a dividend out with every other unnamed row where the template names none', () => {
+		const applied = applyTradeImportTemplate([
+			HEADINGS,
+			[ '01/10/2026', 'Dividendo', 'US67066G1040', 'NVDA', '1', '', '' ]
+		], BROKER);
+
+		expect(applied).toMatchObject({ outcome: 'rows', rows: [], dropped: 1 });
 	});
 });

@@ -3,6 +3,7 @@ import { formatAccountName, indexInstitutions, isAccountClosed, sortAccounts } f
 import { categoryIdsWithRole, indexCategories } from 'src/logic/categories/Categories';
 import { addDaysToIsoDate, addMonthsToIsoDate, daysBetweenIsoDates } from 'src/logic/checks/CheckDates';
 import { formatPensionPeriod, payslipWindow, pensionFigureKey, pensionPeriodWindow, type DerivedMatching, type MatchWindow, type PensionClaim, type PensionPeriod } from 'src/logic/checks/Matching';
+import { dividendNet, dividendsWithoutPurchase, sortDividends } from 'src/logic/investments/Dividends';
 import { compareTradesInWalkOrder, walkPositions, type PositionWalk } from 'src/logic/investments/Holdings';
 import { indexLatestPrices, indexSecurities, sortSecurities } from 'src/logic/investments/Securities';
 import { sortTrades, tradeSettlement, tradesOfKind, tradeTotal } from 'src/logic/investments/Trades';
@@ -13,6 +14,7 @@ import type { SpiccioliTranslator } from 'src/i18n/Translations';
 import type {
 	Account,
 	Cents,
+	Dividend,
 	IsoDate,
 	LedgerDocument,
 	LedgerId,
@@ -24,7 +26,7 @@ import type {
 import type { Preferences } from 'src/types/PreferencesTypes';
 
 /**
- * The fourteen checks of [§9], in the order that document puts them in.
+ * The fifteen checks of [§9], in the order that document puts them in.
  *
  * **Two states only, pass or fail.** There is no warning tier, nothing sorts a failure to the top, and **a check never prevents
  * anything**: it reports what the file holds and the record is written either way.
@@ -48,7 +50,7 @@ import type { Preferences } from 'src/types/PreferencesTypes';
  * than a number the reader has to go and look for.
  */
 
-// The fourteen, in the order of the specification's table. The screen draws them in this order, failing and passing alike.
+// The fifteen, in the order of the specification's table. The screen draws them in this order, failing and passing alike.
 export const CHECK_IDS = [
 	'transfersBalance',
 	'transactionsCategorised',
@@ -63,7 +65,8 @@ export const CHECK_IDS = [
 	'closedAccountsEmpty',
 	'recordsWithinAccountLife',
 	'receiptTrackedHaveState',
-	'noOverduePendingReceipt'
+	'noOverduePendingReceipt',
+	'dividendsMatch'
 ] as const;
 
 export type CheckId = typeof CHECK_IDS[number];
@@ -79,6 +82,11 @@ export type CheckLink = {
 } | {
 	screen: 'trades';
 	kind: TradeKind;
+	securityId: LedgerId;
+	accountId: LedgerId;
+	date: IsoDate;
+} | {
+	screen: 'dividends';
 	securityId: LedgerId;
 	accountId: LedgerId;
 	date: IsoDate;
@@ -119,7 +127,7 @@ export interface CheckEntry {
 }
 
 /**
- * One list a failing check reports. Checks 4, 5, 6 and 7 have two — the records left over on each side — and every other
+ * One list a failing check reports. Checks 4, 5, 6, 7 and 15 have two — the records left over on each side — and every other
  * failing check has one.
  */
 export interface CheckSide {
@@ -155,7 +163,7 @@ export interface ChecksOptions {
 	document: LedgerDocument;
 	preferences: Preferences;
 
-	// The five pairings, which checks 1, 4, 5, 6 and 7 report the leftovers of
+	// The six pairings, which checks 1, 4, 5, 6, 7 and 15 report the leftovers of
 	matching: DerivedMatching;
 
 	translator: SpiccioliTranslator;
@@ -169,7 +177,7 @@ export interface ChecksOptions {
 
 /**
  * How a check writes the records it names: the same way the rest of the application writes them — *Institution · Account*, the
- * amount with its sign, the day in the preferred format. Built once per run, because every one of the fourteen reads it.
+ * amount with its sign, the day in the preferred format. Built once per run, because every one of the fifteen reads it.
  */
 interface CheckNaming {
 	accountName: (accountId: LedgerId) => string;
@@ -185,6 +193,7 @@ interface CheckNaming {
 	// The one line four checks name a transaction with, and the one three name a trade with. The text is overridable, the link is not.
 	transactionEntry: (transaction: Transaction, text?: string) => CheckEntry;
 	tradeEntry: (trade: Trade, text?: string) => CheckEntry;
+	dividendEntry: (dividend: Dividend, text?: string) => CheckEntry;
 	payslipLink: (payslip: Payslip) => CheckLink;
 	periodLink: (period: PensionPeriod) => CheckLink;
 }
@@ -357,6 +366,23 @@ const buildNaming = (options: ChecksOptions, accounts: ReadonlyMap<LedgerId, Acc
 				}
 			};
 		},
+		dividendEntry: (dividend, text) => {
+			return {
+				key: dividend.id,
+				text: text ?? translator.t('checks.entries.dividend', {
+					date: formatter.storedDate(dividend.date),
+					ticker: tickerOf(dividend.securityId),
+					account: accountName(dividend.accountId),
+					amount: formatter.amount(dividend.amount)
+				}),
+				link: {
+					screen: 'dividends',
+					securityId: dividend.securityId,
+					accountId: dividend.accountId,
+					date: dividend.date
+				}
+			};
+		},
 		payslipLink: (payslip) => {
 			return { screen: 'payslips', contractId: payslip.contractId, year: payslip.year };
 		},
@@ -463,7 +489,7 @@ const tradeWindowRuns = (context: CheckContext): DescriptionRuns => {
 /**
  * What one check's sentence leaves to a placeholder: the thresholds it states, each read out of the preferences and each
  * carrying the way back to the one that set it. **A check that states none hands back nothing**, and its sentence is one run.
- * @param id Which of the fourteen.
+ * @param id Which of the fifteen.
  * @param context What the check reads.
  * @returns The fragments, by the name the sentence calls each one.
  */
@@ -484,6 +510,7 @@ const descriptionFragments = (id: CheckId, context: CheckContext): Record<string
 			};
 		case 'purchasesMatch':
 		case 'salesMatch':
+		case 'dividendsMatch':
 			return { window: tradeWindowRuns(context) };
 		case 'pensionFundRevalued':
 			return {
@@ -506,7 +533,7 @@ const descriptionFragments = (id: CheckId, context: CheckContext): Record<string
  * **Every threshold a check states is the preference that set it**, so it is written as its own run and is followed to Settings
  * rather than repeated there in prose. A day count is a plural entry and a window of zero days is its own wording, so “1 days”
  * and “up to 0 days” cannot be written.
- * @param id Which of the fourteen.
+ * @param id Which of the fifteen.
  * @param context What the check reads.
  * @returns The sentence, in runs, keyed for the screen that draws it.
  */
@@ -791,16 +818,20 @@ const checkNoNegativeHolding = (context: CheckContext): CheckOutcome => {
 
 /**
  * Check 9. **A purchase and a sale on one day satisfy it**: same-day round trips are ordinary, and the walk puts the purchase
- * first.
+ * first. **A dividend is held to the same rule** and is the one record the check names alone, a dividend moving no quantity for
+ * check 8 to notice.
  * @param context What the check reads.
  * @returns The result.
  */
 const checkNoSaleBeforePurchase = (context: CheckContext): CheckOutcome => {
 	const { document, translator } = context;
-	const { tradeEntry } = context.naming;
+	const { tradeEntry, dividendEntry } = context.naming;
 	const sales = sortTrades(tradesOfKind(document.trades, 'sale'));
 	const purchases = tradesOfKind(document.trades, 'purchase');
-	const reach = translator.t('checks.reach.sales', { count: sales.length });
+	const reach = translator.t('checks.reach.salesAndDividends', {
+		sales: translator.t('checks.reach.sales', { count: sales.length }),
+		dividends: translator.t('checks.reach.dividends', { count: document.dividends.length })
+	});
 
 	// The earliest purchase of each (security, account), which is the only thing a sale has to be dated on or after
 	const earliestPurchase = new Map<string, IsoDate>();
@@ -820,17 +851,38 @@ const checkNoSaleBeforePurchase = (context: CheckContext): CheckOutcome => {
 		return earliest === undefined || earliest > sale.date;
 	});
 
-	if(orphaned.length === 0) {
+	const unbought = dividendsWithoutPurchase(document.dividends, document.trades);
+	const orphanedDividends = sortDividends(document.dividends).filter((dividend) => {
+		return unbought.has(dividend.id);
+	});
+
+	if(orphaned.length === 0 && orphanedDividends.length === 0) {
 		return { id: 'noSaleBeforePurchase', passed: true, reach, sides: [] };
 	}
+
+	// One list, oldest first, a sale ahead of a dividend on a day they share
+	const entries = [
+		...orphaned.map((sale) => {
+			return { date: sale.date, entry: tradeEntry(sale) };
+		}),
+		...orphanedDividends.map((dividend) => {
+			return { date: dividend.date, entry: dividendEntry(dividend) };
+		})
+	].sort((first, second) => {
+		if(first.date === second.date) {
+			return 0;
+		}
+
+		return first.date < second.date ? -1 : 1;
+	}).map(({ entry }) => {
+		return entry;
+	});
 
 	return {
 		id: 'noSaleBeforePurchase',
 		passed: false,
 		reach,
-		sides: [ buildSide('sales', undefined, orphaned.map((sale) => {
-			return tradeEntry(sale);
-		})) ]
+		sides: [ buildSide('records', undefined, entries) ]
 	};
 };
 
@@ -974,10 +1026,11 @@ const checkClosedAccountsEmpty = (context: CheckContext): CheckOutcome => {
  */
 const checkRecordsWithinAccountLife = (context: CheckContext): CheckOutcome => {
 	const { document, translator, formatter, accounts } = context;
-	const { transactionEntry, tradeEntry, tickerOf, accountName } = context.naming;
-	const reach = translator.t('checks.reach.recordsAndTrades', {
+	const { transactionEntry, tradeEntry, dividendEntry, tickerOf, accountName } = context.naming;
+	const reach = translator.t('checks.reach.records', {
 		transactions: document.transactions.length,
-		trades: document.trades.length
+		trades: document.trades.length,
+		dividends: document.dividends.length
 	});
 
 	// What is wrong with the record: too early for the account, or too late for it
@@ -1024,6 +1077,21 @@ const checkRecordsWithinAccountLife = (context: CheckContext): CheckOutcome => {
 					ticker: tickerOf(trade.securityId)
 				}),
 				account: accountName(trade.accountId),
+				boundary: formatter.storedDate(found.boundary)
+			})));
+		}
+	}
+
+	for(const dividend of sortDividends(document.dividends)) {
+		const found = breach(accounts.get(dividend.accountId), dividend.date);
+
+		if(found) {
+			entries.push(dividendEntry(dividend, translator.t(`checks.entries.${found.key}`, {
+				record: translator.t('checks.entries.dividendRecord', {
+					date: formatter.storedDate(dividend.date),
+					ticker: tickerOf(dividend.securityId)
+				}),
+				account: accountName(dividend.accountId),
 				boundary: formatter.storedDate(found.boundary)
 			})));
 		}
@@ -1110,9 +1178,46 @@ const checkNoOverduePendingReceipt = (context: CheckContext): CheckOutcome => {
 };
 
 /**
- * The fourteen checks over a file.
+ * Check 15. Every dividend pairs with a transaction in a role `dividends` category for its net — the gross less the tax
+ * withheld, which is what the bank credited — and every such transaction pairs with a dividend.
+ * @param context What the check reads.
+ * @returns The result.
+ */
+const checkDividendsMatch = (context: CheckContext): CheckOutcome => {
+	const { document, matching, translator, formatter } = context;
+	const { transactionEntry, dividendEntry, tickerOf, accountName } = context.naming;
+	const side = matching.dividends;
+	const reach = translator.t('checks.reach.dividends', { count: document.dividends.length });
+
+	if(side.unmatchedDividends.length === 0 && side.unmatchedTransactions.length === 0) {
+		return { id: 'dividendsMatch', passed: true, reach, sides: [] };
+	}
+
+	return {
+		id: 'dividendsMatch',
+		passed: false,
+		reach,
+		sides: [
+			buildSide('transactions', translator.t('checks.sides.transactions'), side.unmatchedTransactions.map((transaction) => {
+				return transactionEntry(transaction);
+			})),
+			buildSide('dividends', translator.t('checks.sides.dividends'), side.unmatchedDividends.map((dividend) => {
+				// What is missing is the bank row, so the entry states what that row carries
+				return dividendEntry(dividend, translator.t('checks.entries.dividendNet', {
+					date: formatter.storedDate(dividend.date),
+					ticker: tickerOf(dividend.securityId),
+					account: accountName(dividend.accountId),
+					amount: formatter.amount(dividendNet(dividend))
+				}));
+			}))
+		]
+	};
+};
+
+/**
+ * The fifteen checks over a file.
  * @param options Everything a check reads.
- * @returns The fourteen results, always all of them and always in the order of the specification's table.
+ * @returns The fifteen results, always all of them and always in the order of the specification's table.
  */
 export const runChecks = (options: ChecksOptions): CheckResult[] => {
 	const accounts = new Map(options.document.accounts.map((account) => {
@@ -1141,16 +1246,17 @@ export const runChecks = (options: ChecksOptions): CheckResult[] => {
 		checkClosedAccountsEmpty(context),
 		checkRecordsWithinAccountLife(context),
 		checkReceiptTrackedHaveState(context),
-		checkNoOverduePendingReceipt(context)
+		checkNoOverduePendingReceipt(context),
+		checkDividendsMatch(context)
 	].map((outcome) => {
 		return { ...outcome, description: describeCheck(outcome.id, context) };
 	});
 };
 
 /**
- * How many of the fourteen are failing, which is what the sidebar badge counts.
+ * How many of the fifteen are failing, which is what the sidebar badge counts.
  * **The badge is a count of failing checks** and never of the records they name between them.
- * @param results The fourteen results.
+ * @param results The fifteen results.
  * @returns How many failed.
  */
 export const countFailingChecks = (results: readonly CheckResult[]): number => {

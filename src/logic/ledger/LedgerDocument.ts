@@ -30,7 +30,7 @@ export const createLedgerId = (): LedgerId => {
 /**
  * Works out the next insertion sequence for an entity.
  *
- * The sequence is monotonic **per entity** — transactions and trades count separately — and a value is never reused, which is
+ * The sequence is monotonic **per entity** — transactions, trades and dividends each count separately — and a value is never reused, which is
  * why it is taken from the highest one present rather than from how many records there are. Deleting the last transaction and
  * adding another must not put the new one where the deleted one sat in the ordering.
  * @param records The records of one entity, in any order.
@@ -56,6 +56,7 @@ export const createSeededLedgerDocument = (translator: SpiccioliTranslator): Led
 		prices: [],
 		transactions: [],
 		trades: [],
+		dividends: [],
 		contracts: [],
 		contractYears: [],
 		payslips: [],

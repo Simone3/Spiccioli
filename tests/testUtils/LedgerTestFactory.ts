@@ -6,6 +6,7 @@ import type {
 	Category,
 	Contract,
 	ContractYear,
+	Dividend,
 	Institution,
 	LedgerDocument,
 	Payslip,
@@ -108,6 +109,20 @@ export const makeTrade = (overrides: Partial<Trade> = {}): Trade => {
 	};
 };
 
+export const makeDividend = (overrides: Partial<Dividend> = {}): Dividend => {
+	return {
+		id: 'dividend-1',
+		securityId: 'security-1',
+		accountId: 'account-2',
+		date: '2026-09-15',
+		amount: 2200,
+		taxes: 800,
+		notes: '',
+		insertionSeq: 1,
+		...overrides
+	};
+};
+
 export const makeContract = (overrides: Partial<Contract> = {}): Contract => {
 	return {
 		id: 'contract-1',
@@ -176,6 +191,7 @@ export const makeFullDocument = (): LedgerDocument => {
 		prices: [ makePrice() ],
 		transactions: [ makeTransaction() ],
 		trades: [ makeTrade() ],
+		dividends: [ makeDividend() ],
 		contracts: [ makeContract() ],
 		contractYears: [ makeContractYear() ],
 		payslips: [ makePayslip() ],

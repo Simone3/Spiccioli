@@ -5,17 +5,18 @@ import type { DataTableColumn } from 'src/components/common/DataTable';
 import { ImportRecap } from 'src/components/import/ImportRecap';
 import { useFormatter } from 'src/contexts/PreferencesContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
-import { isWritableTradeImportRow, type TradeImportRefusal, type TradeImportRow, type TradeImportValues } from 'src/logic/investments/TradeImport';
+import { dividendNet } from 'src/logic/investments/Dividends';
+import { isWritableTradeImportRow, type TradeImportRefusal, type TradeImportRow, type TradeImportTradeValues, type TradeImportValues } from 'src/logic/investments/TradeImport';
 import { tradeGrossWorking, tradeTotal } from 'src/logic/investments/Trades';
 import { MONEY_SCALES, narrowFromWorkingScale } from 'src/logic/money/Money';
 import type { DateFormat } from 'src/types/PreferencesTypes';
-import type { LedgerId, Security, TradeKind } from 'src/types/LedgerTypes';
+import type { LedgerId, Security } from 'src/types/LedgerTypes';
 
 /**
  * The recap a broker's export opens before anything is written ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-trades)).
  *
- * **It is a list and not a form.** Every row states the trade it would write — the day, the kind, the security, the figures and
- * the total — and the one thing that can be done to a row besides ticking it is **creating the security it needs**, on the
+ * **It is a list and not a form.** Every row states the trade or the dividend it would write — the day, the kind, the security,
+ * the figures and the total, which on a dividend is its net — and the one thing that can be done to a row besides ticking it is **creating the security it needs**, on the
  * ordinary security form. There is no picking another security instead: a row either matches one or creates one.
  *
  * **A row that cannot be written is stated rather than hidden**, carrying what the export printed where it could not be read,
@@ -101,11 +102,13 @@ export const TradeImportRecap = ({
 		return row.outcome === 'refused' ? undefined : row.values;
 	};
 
-	// A figure is written where the row would write one, and what the export printed where it could not be read
+	const notApplicable = <span className='investments-screen-quiet'>{t('table.notApplicable')}</span>;
+
+	// A figure only a trade has: written where the row would write one, empty on a dividend, and what the export printed where it could not be read
 	const figureColumn = (
 		key: string,
 		header: string,
-		written: (values: TradeImportValues) => string,
+		written: (values: TradeImportTradeValues) => string,
 		printed: (row: TradeImportRow) => string
 	): DataTableColumn<TradeImportRow> => {
 		return {
@@ -115,7 +118,11 @@ export const TradeImportRecap = ({
 			render: (row) => {
 				const values = valuesOf(row);
 
-				if(values) {
+				if(row.cells.kind === 'dividend') {
+					return notApplicable;
+				}
+
+				if(values && values.kind !== 'dividend') {
 					return written(values);
 				}
 
@@ -150,12 +157,12 @@ export const TradeImportRecap = ({
 	};
 
 	// A price divided out of a total that no longer gives the total back: what the trade will say it moved, against what the export said
-	const roundedText = (values: TradeImportValues, kind: TradeKind): ReactNode => {
-		if(values.roundedFrom === undefined) {
+	const roundedText = (values: TradeImportValues): ReactNode => {
+		if(values.kind === 'dividend' || values.roundedFrom === undefined) {
 			return undefined;
 		}
 
-		const gross = narrowFromWorkingScale(tradeGrossWorking({ ...values, kind }), MONEY_SCALES.amount);
+		const gross = narrowFromWorkingScale(tradeGrossWorking(values), MONEY_SCALES.amount);
 
 		return (
 			<>
@@ -198,7 +205,7 @@ export const TradeImportRecap = ({
 					<span className='investments-screen-negative'>{t('trades.import.recap.statusDuplicate')}</span> :
 					<Chip tone='accent'>{t('trades.import.recap.statusNew')}</Chip>}
 				{zeroedText(row.values)}
-				{roundedText(row.values, row.cells.kind)}
+				{roundedText(row.values)}
 				{differs}
 			</>
 		);
@@ -278,7 +285,7 @@ export const TradeImportRecap = ({
 				const values = valuesOf(row);
 
 				if(row.cells.kind === 'purchase') {
-					return <span className='investments-screen-quiet'>{t('table.notApplicable')}</span>;
+					return notApplicable;
 				}
 
 				return values ? formatter.amount(values.taxes) : <span className='investments-screen-quiet'>{row.cells.taxes.join(' ') || t('table.notApplicable')}</span>;
@@ -291,9 +298,12 @@ export const TradeImportRecap = ({
 			render: (row) => {
 				const values = valuesOf(row);
 
-				return values ?
-					formatter.amount(tradeTotal({ ...values, kind: row.cells.kind })) :
-					<span className='investments-screen-quiet'>{t('table.notApplicable')}</span>;
+				if(!values) {
+					return notApplicable;
+				}
+
+				// The total cost, the net proceeds, or what a dividend leaves once its tax is withheld
+				return formatter.amount(values.kind === 'dividend' ? dividendNet(values) : tradeTotal(values));
 			}
 		},
 		{
@@ -315,7 +325,7 @@ export const TradeImportRecap = ({
 		}
 
 		return t('trades.import.recap.footer', {
-			ticked: t('trades.import.recap.tradeCount', { count: tickedCount }),
+			ticked: t('trades.import.recap.recordCount', { count: tickedCount }),
 			rows: t('trades.import.recap.rowCount', { count: rows.length })
 		});
 	};

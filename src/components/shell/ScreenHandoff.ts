@@ -45,8 +45,8 @@ export interface AccountsHandoff {
 
 export interface InvestmentsHandoff {
 
-	// Which of the four tabs to open on
-	tab: 'purchases' | 'sales' | 'securities';
+	// Which of the tabs to open on, Holdings being the one it opens on by itself
+	tab: 'purchases' | 'sales' | 'dividends' | 'securities';
 
 	securityId?: LedgerId;
 
@@ -149,7 +149,7 @@ const TRADE_TABS: Record<TradeKind, InvestmentsHandoff['tab']> = {
  * filters to open it with, and nothing else — a screen reached this way is not a different screen.
  *
  * **A transaction is handed its account and its own day**, which is the narrowest set of ordinary filters that certainly
- * contains it; a trade is handed its security, its account and its day; a payslip is handed its contract and its year, which is
+ * contains it; a trade is handed its security, its account and its day, and so is a dividend; a payslip is handed its contract and its year, which is
  * the pair the Payslips tab is always scoped by; a security is handed itself, and an account is handed nothing at all — the
  * Accounts screen has no filter and no paging, so the record is on the table the moment its tab is open. **It is still an
  * arrival**: the Accounts screen opens on the tab the accounts are on rather than on the one it was left on ([§12.2]), and is
@@ -175,6 +175,16 @@ export const useFollowCheckLink = (): (link: CheckLink) => void => {
 			case 'trades':
 				arriveAt('investments', APP_ROUTES.investments, {
 					tab: TRADE_TABS[link.kind],
+					securityId: link.securityId,
+					accountId: link.accountId,
+					fromDate: link.date,
+					toDate: link.date
+				} satisfies InvestmentsHandoff);
+
+				return;
+			case 'dividends':
+				arriveAt('investments', APP_ROUTES.investments, {
+					tab: 'dividends',
 					securityId: link.securityId,
 					accountId: link.accountId,
 					fromDate: link.date,
