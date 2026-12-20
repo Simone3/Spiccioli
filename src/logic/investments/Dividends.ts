@@ -150,7 +150,7 @@ export const countedDividendsByPosition = (dividends: readonly Dividend[], trade
 	return byPosition;
 };
 
-/** What one position was paid, gross and the tax withheld from it, which is what the holding's panel states. */
+/** What one position was paid, gross and the tax withheld from it, whose net is what the holding's panel states. */
 export interface PositionDividends {
 	amount: Cents;
 	taxes: Cents;

@@ -3,7 +3,7 @@ import { AppButton } from 'src/components/common/AppButton';
 import { useFormatter, usePreferences } from 'src/contexts/PreferencesContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
 import { formatAccountName } from 'src/logic/accounts/Accounts';
-import type { PositionDividends } from 'src/logic/investments/Dividends';
+import { dividendNet, type PositionDividends } from 'src/logic/investments/Dividends';
 import type { Holding } from 'src/logic/investments/Holdings';
 import { isPriceStale } from 'src/logic/investments/Securities';
 import { MONEY_SCALES, narrowFromWorkingScale } from 'src/logic/money/Money';
@@ -14,7 +14,7 @@ import type { Account, Institution, LedgerId, Security, TenThousandths } from 's
  *
  * The panel is in two halves and the order is the point. **The upper half is what has happened** — what is held, the lots it
  * came from, what was sold, the weighted average, what was invested including fees, the purchase fees inside that figure, the
- * price the position is valued at with the day it is as of, the dividends it was paid with the tax withheld from them, and the
+ * price the position is valued at with the day it is as of, the dividends it was paid net of the tax withheld from them, and the
  * annualised return, which belongs here rather than below because it is a statement about the position's history and not about
  * liquidating it. **The dividends are stated because the return counts them and the gain does not**, and nothing else on the
  * panel would say where the difference came from.
@@ -165,7 +165,7 @@ export const HoldingDetailPanel = ({
 				<DetailFigure label={t('holdings.detail.dividends')}>
 					{dividends === undefined ?
 						<span className='investments-screen-quiet'>{t('holdings.detail.dividendsNone')}</span> :
-						t('holdings.detail.dividendsFigure', { gross: formatter.amount(dividends.amount), taxes: formatter.amount(dividends.taxes) })}
+						formatter.amount(dividendNet(dividends))}
 				</DetailFigure>
 				<DetailFigure label={t('holdings.detail.annualisedReturn')}>
 					{annualisedReturn === undefined ?

@@ -772,7 +772,8 @@ describe('the Dividends tab', () => {
 
 		const panel = screen.getByRole('complementary', { name: 'Holdings' });
 
-		expect(within(panel).getByText('€ 5,00 gross · € 1,30 withheld')).toBeInTheDocument();
+		expect(within(panel).getByText('Dividends received, net')).toBeInTheDocument();
+		expect(within(panel).getByText('€ 3,70')).toBeInTheDocument();
 	});
 
 	test('refuses to delete the security a dividend points at', async() => {

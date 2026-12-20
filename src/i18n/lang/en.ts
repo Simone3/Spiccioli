@@ -853,9 +853,8 @@ export const EN_TRANSLATIONS = {
 			annualisedReturn: 'Annualised return',
 			returnExplanation: 'What the money in this position has earned per year, counting when each purchase was made and not just how much went in, and counting every dividend it paid — which the gain does not. Before tax.',
 
-			// Gross, with what was withheld beside it, which is what the annualised return counts and what the bank did not credit
-			dividends: 'Dividends received',
-			dividendsFigure: '{gross} gross · {taxes} withheld',
+			// What reached the account, the gross and the tax being on the Dividends tab row by row
+			dividends: 'Dividends received, net',
 			dividendsNone: 'none',
 			ifSoldToday: 'If sold today',
 			grossProceeds: 'Gross proceeds',
