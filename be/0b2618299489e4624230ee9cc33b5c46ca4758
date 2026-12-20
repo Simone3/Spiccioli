@@ -1,0 +1,66 @@
+src/logic/import/TradeImportTemplates.ts
+  s_48714c9fbaf95c::t_e424869d179527 4-5
+docs/technical/02-repository-map.md
+  s_48714c9fbaf95c::t_e424869d179527 88,117
+src/components/investments/TradeImportRecap.tsx
+  s_48714c9fbaf95c::t_e424869d179527 16
+src/components/import/ImportRecap.tsx
+  s_48714c9fbaf95c::t_e424869d179527 8
+docs/functional/why/15-out-of-scope.md
+  s_48714c9fbaf95c::t_e424869d179527 34
+src/logic/investments/TradeImport.ts
+  s_48714c9fbaf95c::t_e424869d179527 10,524
+src/i18n/lang/en.ts
+  s_48714c9fbaf95c::t_4fddc35629dc34 956
+  s_48714c9fbaf95c::t_3d72fcc91a0af0 958,960,974
+docs/technical/01-architecture.md
+  s_48714c9fbaf95c::t_e424869d179527 29
+docs/functional/why/07-investments.md
+  s_48714c9fbaf95c::t_e424869d179527 17,50
+docs/functional/specs/15-out-of-scope.md
+  s_48714c9fbaf95c::t_e424869d179527 20,23,61
+tests/components/InvestmentsScreen.test.tsx
+  s_48714c9fbaf95c::t_4fddc35629dc34 659,661,718,720,738
+src/components/investments/InvestmentsScreen.tsx
+  s_48714c9fbaf95c::t_e424869d179527 89,102,152
+scripts/write-sample-imports.js
+  s_48714c9fbaf95c::t_e424869d179527 7
+docs/functional/specs/07-investments.md
+  s_48714c9fbaf95c::t_e424869d179527 36,53,146,218
+  s_48714c9fbaf95c::t_4fddc35629dc34 148
+src/components/investments/InvestmentsScreen.css
+  s_48714c9fbaf95c::t_e424869d179527 216
+src/components/investments/SecurityForm.tsx
+  s_48714c9fbaf95c::t_e424869d179527 23
+docs/functional/specs/14-empty-and-error-states.md
+  s_48714c9fbaf95c::t_e424869d179527 29-31
+src/logic/transactions/TransactionImport.ts
+  s_48714c9fbaf95c::t_e424869d179527 166
+docs/functional/specs/13-validation.md
+  s_48714c9fbaf95c::t_e424869d179527 71,73,86
+src/components/investments/TradeImportFlow.tsx
+  s_48714c9fbaf95c::t_e424869d179527 35
+src/logic/import/TradeImportTemplate.ts
+  s_48714c9fbaf95c::t_e424869d179527 17,80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "be0b2618299489e4624230ee9cc33b5c46ca4758",
+  "prompts": {},
+  "humans": {
+    "h_08e8a5184a38af": {
+      "author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_48714c9fbaf95c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4ac96555-335d-4eb9-adf5-d0edce8530ae",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  }
+}
