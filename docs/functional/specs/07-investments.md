@@ -2,7 +2,7 @@
 
 *[Index](../README.md) · [why it is this way](../why/07-investments.md)*
 
-Five tabs: Holdings, Purchases, Sales, Dividends, Securities. Holdings is entirely derived from the middle three; Securities is what all four point at. **Dividends is the fourth tab and the last section of this page** ([§7.8](#78-dividends)).
+Five tabs: Holdings, Securities, Purchases, Sales, Dividends. Holdings is entirely derived from the last three; Securities, beside it, is what all four point at — what is held, and what it is held in. **Dividends is the last tab and the last section of this page** ([§7.8](#78-dividends)).
 
 ---
 
@@ -208,7 +208,7 @@ Five tabs: Holdings, Purchases, Sales, Dividends, Securities. Holdings is entire
 
 ## 7.8 Dividends
 
-- **Where the dividends a security paid are recorded, corrected and deleted**, one per payment ([§2](02-domain-model.md)). It is the fourth tab, between Sales and Securities: a dividend is a record of what a position did, like a trade, and it points at a security like one.
+- **Where the dividends a security paid are recorded, corrected and deleted**, one per payment ([§2](02-domain-model.md)). It is the last tab, after Sales: a dividend is a record of what a position did, like a trade, and it points at a security like one.
 - **A dividend is what makes a holding's annualised return a total return** ([§11.8](11-calculations.md#118-annualised-return)), and it is stated in the holding's panel ([§7.1](#71-holdings)). **It is in no other investment figure**: not the gain, not the cost basis, not the hypothetical liquidation of [§11.3](11-calculations.md#113-hypothetical-liquidation), which is about what selling would produce and a sale produces no dividend.
 - **Columns**: date, security, account — *Institution · Account*, as on Purchases ([§7.2](#72-purchases)) — gross, taxes, net and *Matched*. **Net** is `gross − taxes`, derived, and **it is the figure check 15 pairs against the bank transaction**, the bank crediting what was left once the tax was withheld ([§11.6](11-calculations.md#116-derived-matching)). **Matched** shows the date of the bank transaction the application paired it with; a dash is what check 15 reports.
 - **Ordering, filters and the footer are the Sales tab's** ([§7.3](#73-sales)): newest first on `date`, `insertionSeq`, `id`; security, brokerage account and period; and a footer summing gross, taxes and net with the count beside them.

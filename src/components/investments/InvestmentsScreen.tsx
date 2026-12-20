@@ -75,7 +75,7 @@ import { MONEY_SCALES, narrowFromWorkingScale } from 'src/logic/money/Money';
 import type { Account, Dividend, IsoDate, LedgerId, Price, Security, TenThousandths, Trade, TradeKind } from 'src/types/LedgerTypes';
 
 /**
- * Investments: five tabs, of which Holdings is entirely derived from the middle three and Securities is what all four point at.
+ * Investments: five tabs, of which Holdings is entirely derived from the last three and Securities, beside it, is what all four point at.
  *
  * **Nothing on this screen is stored except what is typed.** Every quantity, average, value, gain and rate is walked from the
  * trades each time it is shown, so correcting a trade recorded eight years ago moves every figure that depends on it at once —
@@ -97,7 +97,7 @@ import type { Account, Dividend, IsoDate, LedgerId, Price, Security, TenThousand
  * all sit there, because a price belongs to a security. Holdings states the price it derives from and links to that tab.
  */
 
-type InvestmentsTab = 'holdings' | 'purchases' | 'sales' | 'dividends' | 'securities';
+type InvestmentsTab = 'holdings' | 'securities' | 'purchases' | 'sales' | 'dividends';
 
 // The tab *Import trades…* was pressed on, by the kind of record it lists
 type ImportOrigin = TradeKind | 'dividend';
@@ -1062,10 +1062,10 @@ export const InvestmentsScreen = (): ReactElement => {
 				active={tab}
 				tabs={[
 					{ key: 'holdings', label: t('investmentTabs.holdings') },
+					{ key: 'securities', label: t('investmentTabs.securities', { count: orderedSecurities.length }) },
 					{ key: 'purchases', label: t('investmentTabs.purchases', { count: purchases.length }) },
 					{ key: 'sales', label: t('investmentTabs.sales', { count: sales.length }) },
-					{ key: 'dividends', label: t('investmentTabs.dividends', { count: orderedDividends.length }) },
-					{ key: 'securities', label: t('investmentTabs.securities', { count: orderedSecurities.length }) }
+					{ key: 'dividends', label: t('investmentTabs.dividends', { count: orderedDividends.length }) }
 				]}
 				onSelect={(key) => {
 					setRefusal(undefined);

@@ -757,13 +757,13 @@ export const EN_TRANSLATIONS = {
 		}
 	},
 
-	// The four tabs of the Investments screen. Holdings is entirely derived from the middle two, and Securities is what all three point at.
+	// The five tabs of the Investments screen. Holdings is entirely derived from the last three, and Securities is what all four point at.
 	investmentTabs: {
 		holdings: 'Holdings',
+		securities: 'Securities · {count}',
 		purchases: 'Purchases · {count}',
 		sales: 'Sales · {count}',
-		dividends: 'Dividends · {count}',
-		securities: 'Securities · {count}'
+		dividends: 'Dividends · {count}'
 	},
 
 	// The four types a security can be, written the same way wherever one is shown
