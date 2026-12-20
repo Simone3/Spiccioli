@@ -6,6 +6,8 @@ deposits in investment gains
 	check that actual payments are correct
 	one or more lines with percentage, start and end date, on what amount (whole balance, extra balance after day x, fixed, etc.)
 
+attributing dividends and coupons to the holding that produced them, giving total return instead of price-only
+
 total investment gains by year view
 
 taxes check on all accounts? (wealth taxes, imposta di bollo, etc.)
@@ -92,8 +94,6 @@ a monthly cash-flow chart
 
 ## deposits
 
-interest accrued but not yet credited on term deposits
-
 term-deposit maturity dates, with reminders
 
 ## vouchers
@@ -114,7 +114,7 @@ deriving the pension exit rate from years of participation instead of a typed nu
 
 a pension in place of a salary
 
-payslip PDF attachment
+save payslip PDF attachment
 
 ## investments
 
@@ -138,8 +138,6 @@ the gross-of-expenses rule on ETF gains
 non-EUR quotes for investments converted rather than refused
 
 a time-weighted return alongside the money-weighted one
-
-attributing dividends and coupons to the holding that produced them, giving total return instead of price-only
 
 bulk import of trades
 

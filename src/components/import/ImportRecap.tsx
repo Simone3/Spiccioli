@@ -77,7 +77,7 @@ export interface ImportRecapProps<Row> {
  * @param props.onCancel What closing without writing does.
  * @returns The recap.
  */
-export const ImportRecap = <Row, >({
+export const ImportRecap = <Row,>({
 	title,
 	subtitle,
 	notices,

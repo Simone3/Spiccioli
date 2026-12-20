@@ -64,7 +64,7 @@ const cellClassName = (column: DataTableColumn<unknown>): string | undefined => 
  * @param props.footer What goes under the rule, where there is anything.
  * @returns The table.
  */
-export const DataTable = <TRow, >({
+export const DataTable = <TRow,>({
 	columns,
 	rows,
 	getRowKey,

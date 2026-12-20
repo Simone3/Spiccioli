@@ -24,7 +24,7 @@ const electronBundleOptions = {
 	platform: 'node',
 	sourcemap: true,
 	sourcesContent: false,
-	target: 'node20',
+	target: 'node24',
 	tsconfig: path.join(projectRoot, 'tsconfig.json')
 };
 

@@ -6,7 +6,15 @@
 
 ## 3.1 Requirements
 
-Node 26 or later, which is what `engines.node` in `package.json` asks for and what the release workflow builds with. It runs the toolchain only: the main process of a running Spiccioli is on the Node that Electron bundles, which is older, so `@types/node` follows that one rather than this. Then:
+Node 26 or later, which is what `engines.node` in `package.json` asks for and the Node the release workflow builds on. That is the runtime of the tooling only: Electron 45 runs the main process on its own bundled Node 24. So `@types/node` follows the bundled Node's major rather than the tooling's, and the main and preload bundles target `node24`, which keeps the main process from reaching for an API the runtime it ships on does not have. Raise both together with Electron when it moves to a newer Node.
+
+Three dependencies sit below their latest major on purpose, because something else in the tree does not accept it yet:
+
+- **ESLint stays on 9**, with `@eslint/js` alongside it: `eslint-plugin-import` and `eslint-plugin-react` declare no support for ESLint 10.
+- **TypeScript stays on 6.0**: typescript-eslint accepts nothing from 6.1 on.
+- **`@types/node` stays on 24**, for the reason above.
+
+Then:
 
 ```sh
 npm install
@@ -39,7 +47,7 @@ The renderer and the Electron sources are different targets, so they are built b
 | Tool | Vite | esbuild |
 | Entry | `index.html` → `src/index.tsx` | `src/main/Main.ts`, `src/main/preload/Preload.ts` |
 | Output | `build/` | `dist/electron/` |
-| Target | `chrome156` — the renderer only ever runs in the Chromium Electron bundles, so nothing is downlevelled for other browsers | `node20`, CommonJS |
+| Target | `chrome156` — the renderer only ever runs in the Chromium Electron bundles, so nothing is downlevelled for other browsers | `node24`, CommonJS |
 | Config | `vite.config.mts` | `scripts/electron-bundle.js` |
 
 `electron` and `electron-log` are external to the esbuild bundle: they are resolved at runtime rather than bundled in.

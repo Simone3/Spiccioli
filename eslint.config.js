@@ -95,7 +95,6 @@ const stylisticRules = {
 	'@stylistic/computed-property-spacing': [ 'warn', 'never' ],
 	'@stylistic/eol-last': 'warn',
 	'@stylistic/function-call-spacing': [ 'warn', 'never' ],
-	'@stylistic/function-paren-newline': [ 'warn', 'consistent' ],
 	'@stylistic/generator-star-spacing': [ 'warn', { before: true, after: true }],
 	'@stylistic/jsx-quotes': [ 'warn', 'prefer-single' ],
 	'@stylistic/key-spacing': [ 'warn', { beforeColon: false, afterColon: true, mode: 'strict' }],
@@ -122,6 +121,14 @@ const stylisticRules = {
 		allowArrayStart: true,
 		allowArrayEnd: true
 	}],
+
+	// Replaces the deprecated object-curly-newline, object-curly-spacing, object-property-newline and function-paren-newline. Arrays are left
+	// out because none of those rules covered them, and the code spaces array brackets in a way list-style would rewrite.
+	'@stylistic/list-style': [ 'warn', {
+		overrides: {
+			'[]': 'off'
+		}
+	}],
 	'@stylistic/lines-between-class-members': [ 'warn', 'always', { exceptAfterSingleLine: true }],
 	'@stylistic/max-statements-per-line': [ 'warn', { max: 1 }],
 	'@stylistic/multiline-comment-style': [ 'warn', 'separate-lines' ],
@@ -137,12 +144,6 @@ const stylisticRules = {
 		skipBlankLines: true
 	}],
 	'@stylistic/no-whitespace-before-property': 'warn',
-	'@stylistic/object-curly-newline': [ 'warn', {
-		ObjectExpression: { consistent: true },
-		ObjectPattern: { consistent: true }
-	}],
-	'@stylistic/object-curly-spacing': [ 'warn', 'always' ],
-	'@stylistic/object-property-newline': [ 'warn', { allowAllPropertiesOnSameLine: true }],
 	'@stylistic/one-var-declaration-per-line': [ 'warn', 'always' ],
 	'@stylistic/operator-linebreak': [ 'warn', 'after' ],
 	'@stylistic/quote-props': [ 'warn', 'as-needed' ],
