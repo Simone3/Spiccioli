@@ -1,0 +1,38 @@
+eslint.config.js
+  s_90a8455d3e67b5::t_ac3241f4e3a701 124-131
+docs/technical/02-repository-map.md
+  s_90a8455d3e67b5::t_ac3241f4e3a701 14
+docs/technical/03-build-and-run.md
+  s_90a8455d3e67b5::t_ac3241f4e3a701 9-17,50
+scripts/electron-bundle.js
+  s_90a8455d3e67b5::t_ac3241f4e3a701 27
+TODO.md
+  h_08e8a5184a38af 9-10,117
+src/components/import/ImportRecap.tsx
+  s_90a8455d3e67b5::t_65f3a44da81679 80
+.github/workflows/release.yml
+  s_90a8455d3e67b5::t_ac3241f4e3a701 44
+src/components/common/DataTable.tsx
+  s_90a8455d3e67b5::t_65f3a44da81679 67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "c7740ee5c55d6537ecece13013f174a1e3dad1fe",
+  "prompts": {},
+  "humans": {
+    "h_08e8a5184a38af": {
+      "author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_90a8455d3e67b5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e5db4b24-1362-452e-afd6-36a2dd6054f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  }
+}
