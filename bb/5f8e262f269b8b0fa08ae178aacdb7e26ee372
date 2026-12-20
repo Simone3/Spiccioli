@@ -1,0 +1,160 @@
+src/components/investments/DividendForm.tsx
+  s_48714c9fbaf95c::t_ec59fb1805231d 1-141
+src/logic/checks/Matching.ts
+  s_48714c9fbaf95c::t_2ed030836f4b74 4,13,25,28,32,35,44-45,140-149,196,201,636-696,930,934,944,960-961,967,985-987,1011-1019,1035,1057-1078
+  s_48714c9fbaf95c::t_e4d23d4521a4ef 1079-1081
+src/components/investments/DividendsTable.tsx
+  s_48714c9fbaf95c::t_47e5f31a8deaae 1-176
+docs/technical/01-architecture.md
+  s_48714c9fbaf95c::t_115bf566796afa 50
+src/contexts/ScreenMemoryContext.tsx
+  s_48714c9fbaf95c::t_ff6d890f253a5d 43
+scripts/write-sample-ledger.js
+  s_48714c9fbaf95c::t_dd7ed66a00e2b7 27-29,320-331
+  s_48714c9fbaf95c::t_4c3c3b68d032aa 332-334
+tests/logic/AnnualisedReturn.test.ts
+  s_48714c9fbaf95c::t_382a21fc7102c3 1,121-165
+  s_48714c9fbaf95c::t_5f9fcd515b66da 166-167
+tests/logic/TradeImportTemplate.test.ts
+  s_48714c9fbaf95c::t_8b99fb2d625af3 149-189
+  s_48714c9fbaf95c::t_6ed4694548ce67 53,67
+src/logic/ledger/LedgerWriter.ts
+  s_48714c9fbaf95c::t_f2065572ffafff 6,106-118,192
+tests/components/ChecksScreen.test.tsx
+  s_48714c9fbaf95c::t_876b8141e3d318 29,32,49
+tests/logic/NetWorth.test.ts
+  s_48714c9fbaf95c::t_253e696f7af05b 297
+  s_48714c9fbaf95c::t_e0f8bf8dd8bc8c 298-300
+src/components/investments/TradeImportRecap.tsx
+  s_48714c9fbaf95c::t_16a2ad2e0fe152 8-9,13,18-19,105-107,111,121-125,160-161,165,208,288,301-306,328
+tests/logic/Matching.test.ts
+  s_48714c9fbaf95c::t_382a21fc7102c3 5,17-18,35,409-455
+  s_48714c9fbaf95c::t_3741c9c3363a43 456-457
+src/logic/import/ImportTemplates.ts
+  s_48714c9fbaf95c::t_feb8e4249c3d71 137
+  s_48714c9fbaf95c::t_a6369bdad57729 125-129
+src/components/investments/HoldingDetailPanel.tsx
+  s_48714c9fbaf95c::t_ff6d890f253a5d 6,17-20,48-50,78,88,165-169
+tests/components/InvestmentsScreen.test.tsx
+  s_48714c9fbaf95c::t_76529a749805cb 5,644-645,649,674,676-681,695,698,706,731,733-786
+  s_48714c9fbaf95c::t_d4d90a9eaa61c4 79,81
+  s_48714c9fbaf95c::t_bfcf762e834718 732
+docs/technical/09-file-format.md
+  s_48714c9fbaf95c::t_2ac98ca3c69a0a 17,29,143-157,209,238,353,400,415
+tests/logic/Checks.test.ts
+  s_48714c9fbaf95c::t_382a21fc7102c3 5,23-24,67,357-379,482-527
+src/logic/ledger/LedgerRefusalMessage.ts
+  s_48714c9fbaf95c::t_0ec7dc0dcab6df 40,48,56
+src/logic/import/ImportTemplate.ts
+  s_48714c9fbaf95c::t_feb8e4249c3d71 107-114,350-387,530-535,588-592
+tests/logic/Dividends.test.ts
+  s_48714c9fbaf95c::t_382a21fc7102c3 1-95
+src/i18n/lang/en.ts
+  s_48714c9fbaf95c::t_2748c1130d7f15 128-130,765,829,854-859,1048-1088,1134
+  s_48714c9fbaf95c::t_e0f8bf8dd8bc8c 176,179
+  s_48714c9fbaf95c::t_16a2ad2e0fe152 962,978,980-981,983-985,995-996,1011-1013,1023-1024,1037-1038
+  s_48714c9fbaf95c::t_0ec7dc0dcab6df 1853,1861,1869
+  s_48714c9fbaf95c::t_74068449143de1 1910,1946-1947,1959,1968-1971,2003,2065-2070,2094-2095,2112-2115,2130
+  s_48714c9fbaf95c::t_b405cc559a4594 305-308,1131-1133
+  s_48714c9fbaf95c::t_96dcb0739c3d06 1089-1091
+src/logic/investments/TradeImport.ts
+  s_48714c9fbaf95c::t_e506d1041d46f5 259,314-321
+  s_48714c9fbaf95c::t_afc0408583db92 7,32-35,46,54-56,73-85,108,140,156,158,165,167,265-266,280,289,294-313,322-331,360-364,371,384,396,408-432,447,479,486,520,524,538-561,563,566-570,572-577,582,592-593,596-597,601-602
+src/components/accounts/AccountsTable.tsx
+  s_48714c9fbaf95c::t_b405cc559a4594 54,170-171,173
+docs/technical/02-repository-map.md
+  s_48714c9fbaf95c::t_115bf566796afa 88,90,92,105-106,113,115,117,131,133-134,141
+tests/logic/Accounts.test.ts
+  s_48714c9fbaf95c::t_6ed4694548ce67 79,87-88
+src/logic/accounts/Accounts.ts
+  s_48714c9fbaf95c::t_b405cc559a4594 23,142,150,169-173
+  s_48714c9fbaf95c::t_f9a4991a6ba519 174-176
+tests/logic/FileFormat.test.ts
+  s_48714c9fbaf95c::t_dd7ed66a00e2b7 79
+src/logic/import/TradeImportTemplate.ts
+  s_48714c9fbaf95c::t_aff8be48acea60 45-47,52-54,62-75,141-143,186-188,203,210,213-215,226,252-253,267-268,270,272-273,277-281,322-323,398,413-415,423-426,437,441-442
+src/components/investments/TradeImportFlow.tsx
+  s_48714c9fbaf95c::t_08ebabf354d8cd 38-39,97,275
+src/logic/ledger/LedgerDocument.ts
+  s_48714c9fbaf95c::t_f2065572ffafff 33,59
+src/components/shell/ScreenHandoff.ts
+  s_48714c9fbaf95c::t_894449582a8f26 152
+  s_48714c9fbaf95c::t_74068449143de1 48-49,184-187
+  s_48714c9fbaf95c::t_e16bda4cc5b876 188-193
+CLAUDE.md
+  s_48714c9fbaf95c::t_115bf566796afa 9
+src/logic/ledger/LedgerUpgrade.ts
+  s_48714c9fbaf95c::t_0ec7dc0dcab6df 12
+  s_48714c9fbaf95c::t_8ab733b4e0bf73 13
+src/logic/ledger/SeededCategories.ts
+  s_48714c9fbaf95c::t_f2065572ffafff 33-35
+src/logic/ledger/UpgradeToSchemaVersion2.ts
+  s_48714c9fbaf95c::t_8144807c735378 3,6-12,34,37,39-41,149,172-173
+  s_48714c9fbaf95c::t_690c5c9bae0b88 174-176
+tests/main/LedgerSession.test.ts
+  s_48714c9fbaf95c::t_e6b3209f943ba5 132,322
+src/logic/ledger/LedgerReader.ts
+  s_48714c9fbaf95c::t_f2065572ffafff 35,87-88,123,256-268,390-392,428-433,489
+src/logic/portfolio/GainsAndCosts.ts
+  s_48714c9fbaf95c::t_e0f8bf8dd8bc8c 5,12-13,17-21,30-33,35-41,45-46,63-64,74-82,84,87,96,98-99,104-105,109
+tests/logic/ImportTemplate.test.ts
+  s_48714c9fbaf95c::t_619c5e8904a096 217-250
+src/logic/investments/Dividends.ts
+  s_48714c9fbaf95c::t_91741180702162 129-152
+  s_48714c9fbaf95c::t_8b946c50c4bfde 1-128,153-176
+src/types/LedgerTypes.ts
+  s_48714c9fbaf95c::t_f2065572ffafff 2,109-111,203-224,287,298,314
+src/components/portfolio/GainsAndCostsCard.tsx
+  s_48714c9fbaf95c::t_e0f8bf8dd8bc8c 7,50,52-54
+src/logic/investments/AnnualisedReturn.ts
+  s_48714c9fbaf95c::t_91741180702162 2,7,16-19,21,88-89,91,95-96,98-103,114-117,194-195,205,211-212,221,225,231,233-234,242,257
+src/logic/checks/Checks.ts
+  s_48714c9fbaf95c::t_74068449143de1 6,17,29,53,68-69,88-92,130,166,180,196,369-385,492,513,536,821-822,828,831-834,854-859,863-871,877-880,885,1029-1030,1032-1033,1085-1099,1181-1218,1220,1249-1250,1257,1259
+  s_48714c9fbaf95c::t_7e1d9c891ad0ff 872-876
+src/components/investments/InvestmentsScreen.tsx
+  s_48714c9fbaf95c::t_86f2bcffb5eeeb 7-8,31,33-40,75,78,89-94,100-108,132,135,139,146-147,153,185,188-191,201-213,225-227,229,277-284,379,382,390-395,475-506,508-509,513,517,520,530-531,537,539,541,543-547,551,709-783,823,917-929,978-986,1067,1097,1136-1146,1185-1202
+tests/testUtils/LedgerTestFactory.ts
+  s_48714c9fbaf95c::t_e6b3209f943ba5 9,112-125,194
+src/logic/investments/Securities.ts
+  s_48714c9fbaf95c::t_b405cc559a4594 24,61,69,80-84
+  s_48714c9fbaf95c::t_af262baea98c96 85-87
+tests/logic/Securities.test.ts
+  s_48714c9fbaf95c::t_5dbc6a865b92d8 1
+  s_48714c9fbaf95c::t_6ed4694548ce67 51,56,60-61
+src/logic/import/TradeImportTemplates.ts
+  s_48714c9fbaf95c::t_aff8be48acea60 26-28,57-59,67
+tests/logic/TradeImport.test.ts
+  s_48714c9fbaf95c::t_e6b3209f943ba5 1,26-27,47,62,228,251,259-322
+  s_48714c9fbaf95c::t_769cacd997402c 323
+tests/logic/LedgerUpgrade.test.ts
+  s_48714c9fbaf95c::t_d5d047b18a892c 115,138,158,169-172
+  s_48714c9fbaf95c::t_4fe395ccbbd3f6 173-174
+src/components/accounts/AccountsScreen.tsx
+  s_48714c9fbaf95c::t_b405cc559a4594 51,159,176-177
+  s_48714c9fbaf95c::t_b14aa92dcb6df3 178-181
+tests/main/SampleImports.test.ts
+  s_48714c9fbaf95c::t_219e963d387bf0 122,127-130,174,224-228
+scripts/write-sample-imports.js
+  s_48714c9fbaf95c::t_219e963d387bf0 257-264,267
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "bb5f8e262f269b8b0fa08ae178aacdb7e26ee372",
+  "prompts": {},
+  "humans": {
+    "h_08e8a5184a38af": {
+      "author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_48714c9fbaf95c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4ac96555-335d-4eb9-adf5-d0edce8530ae",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  }
+}
