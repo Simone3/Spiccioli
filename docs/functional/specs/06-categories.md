@@ -76,9 +76,9 @@ Listed as the tab lists them, **alphabetically**, and with `Role` and `Order` al
 | Category | Type | Role | Order | Was | Receipt tracked |
 | --- | --- | --- | --- | --- | --- |
 | Bank fees | Expense | bank fees | 20 | Costo banca | |
-| Bonuses & cashback | Income | interest and dividends | 8 | Interessi, dividendi e bonus | |
+| Bonuses & cashback | Income | bonuses | 8 | Interessi, dividendi e bonus | |
 | Culture & education | Expense | — | 23 | Cultura | |
-| Dividends | Income | interest and dividends | 7 | — new — | |
+| Dividends | Income | dividends | 7 | — new — | |
 | Electricity | Expense | — | 15 | Luce | ✓ |
 | Entertainment | Expense | — | 18 | Intrattenimento | |
 | Gift received | Income | — | 4 | Regalo | |
@@ -87,7 +87,7 @@ Listed as the tab lists them, **alphabetically**, and with `Role` and `Order` al
 | Home & household | Expense | — | 13 | Casa | |
 | Home internet | Expense | — | 16 | Internet casa | ✓ |
 | Income & other taxes | Expense | — | 21 | Tassa non patrimoniale | ✓ |
-| Interest | Income | interest and dividends | 6 | — new — | |
+| Interest | Income | interest | 6 | — new — | |
 | Internal transfer | Internal | internal transfer | 26 | Trasferimento interno | |
 | Mobile & phone | Expense | — | 17 | Internet telefono | ✓ |
 | Other expense | Expense | — | 19 | Altro pagamento | |
@@ -108,7 +108,7 @@ Listed as the tab lists them, **alphabetically**, and with `Role` and `Order` al
 **Read down the `Order` column and the report appears**: 1 – 9 are the Income group, 10 – 25 the Expense group, 26 the Internal group, and 27 – 29 the Investments group that sits below Net ([§6.1](#61-report)). The numbering is contiguous and every category has one, which is what lets the report sort on a single field and still come out grouped.
 
 - **Value adjustment** carries the manual correction that realigns an account's balance with its real value when that value moves on its own. **A pension fund is the only case anything in the application asks for** — check 10 prompts a revaluation there and nowhere else ([§9](09-checks.md)), and the pension arithmetic of [§11.3](11-calculations.md#113-hypothetical-liquidation) is the only thing that reads the split of one account. **The role is read in one more place**: the *gains and costs* card sums it over the whole file and over every account, where it is mostly the pension fund's decade of growth ([§3.1](03-portfolio.md#31-behaviour)). **The category is not restricted to that account type**, though: it is legal on any cash account, and a term deposit accruing interest it has not yet been paid is the case where someone might reasonably use it ([§15](15-out-of-scope.md)). Nothing prompts for one there and nothing ever will in v1. It counts towards balances and the portfolio total and is excluded from every income and expense aggregate. Historical rows that used *Contribuzione fondo pensione* for this purpose must be remapped on migration.
-- **Interest**, **Dividends** and **Bonuses & cashback** are three categories carrying one role, `interest and dividends`, so the *gains and costs* card sums all three on its one line ([§3.1](03-portfolio.md#31-behaviour)), and in the report they are three rows of the Income group. They were one category, *Interest, dividends & bonuses*, until schema 2: **the upgrade that split it moved everything filed under it — every transaction, `manual` or `automatic`, and every rule — to *Bonuses & cashback*** and left the other two empty, the file having nothing that says which of its rows were interest and which dividends ([§12](12-storage.md)). Moving them is the user's to do, by hand or with a rule.
+- **Interest**, **Dividends** and **Bonuses & cashback** carry a role each — `interest`, `dividends` and `bonuses` — and the *gains and costs* card sums the three on its one line ([§3.1](03-portfolio.md#31-behaviour)); in the report they are three rows of the Income group. **`dividends` is the one of them a check reads**: every transaction carrying it pairs with a Dividend record, and check 15 names either side left over ([§9](09-checks.md), [§11.6](11-calculations.md#116-derived-matching)). A distribution that is not a security's — none is expected — belongs under *Other income*. They were one category, *Interest, dividends & bonuses*, until schema 2: **the upgrade that split it moved everything filed under it — every transaction, `manual` or `automatic`, and every rule — to *Bonuses & cashback*** and left the other two empty, the file having nothing that says which of its rows were interest and which dividends ([§12](12-storage.md)). Moving them is the user's to do, by hand or with a rule.
 - The **receipt tracked** column marks categories whose transactions are *expected* to carry a receipt state other than `na` — the document that ought to exist somewhere for that payment: the invoice for the electricity, the contract for the rent, and for *Salary* the payslip itself, which is also the record [§8.1](08-salaries.md#81-payslips) is built from. It changes nothing about what gets recorded: **receipt state is entered by hand and by nothing else**. It defaults to `na` everywhere, and the add-transaction form is the one place it can be given another value as the row is created ([§5.5](05-transactions.md#55-add-transaction)) — a row that arrives imported or duplicated is created `na` and moved on the row itself ([§5.1](05-transactions.md#51-columns)). **That is a statement about the application, not about the file**: the ten years of history are written by the migration script, which sets each row's state along with everything else it knows ([§12](12-storage.md), [§13.1](13-validation.md#131-how-it-behaves)).
 - **Check 13 therefore fails the moment a receipt-tracked row is imported.** **Check 14 says nothing at that moment** — it reads only rows already moved to `pending` ([§9](09-checks.md)).
 - An amount whose sign contradicts its category type is **legal and not flagged**.

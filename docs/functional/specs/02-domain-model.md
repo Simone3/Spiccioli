@@ -2,7 +2,7 @@
 
 *[Index](../README.md) · [why it is this way](../why/02-domain-model.md)*
 
-Eleven stored entities and one derived one. *Italic* marks a derived field.
+Twelve stored entities and one derived one. *Italic* marks a derived field.
 
 **No `id` is ever shown.** It is how one record points at another and it has no other job: no table has a column for one, no form asks for one, and nothing the user reads or types anywhere in the application is an id. Where these pages say a screen shows “the stored fields”, `id` is the one they never mean ([§4.1](04-accounts.md#41-accounts)).
 
@@ -87,7 +87,7 @@ A security belongs to no institution — it is the same instrument everywhere. T
 | categorySource | enum | `automatic` · `manual`. Never empty. Reversible — see [§5.4](05-transactions.md#54-editing). |
 | receiptState | enum | `pending` · `checked` · `na`. **Set by hand and by nothing else.** It defaults to `na` on the add-transaction form, which is the one place it can be given a value as the row is created ([§5.5](05-transactions.md#55-add-transaction)); a row arriving any other way — imported, duplicated — is created `na` and moved afterwards ([§6.3](06-categories.md#63-category-list)). |
 | notes | text | User-owned. Never written by the application. |
-| insertionSeq | int | Monotonic **per entity** — transactions and trades count separately, and neither ever reuses a value. Second sort key ([§5.2](05-transactions.md#52-ordering-and-paging)). |
+| insertionSeq | int | Monotonic **per entity** — transactions, trades and dividends each count separately, and none ever reuses a value. Second sort key ([§5.2](05-transactions.md#52-ordering-and-paging)). |
 
 `categorySource` is **always one of the two values**. `automatic` means the category is whatever the rule list currently produces, which may be nothing — a transaction no rule matches is `automatic` with an empty `categoryId`, and stays that way until a rule matches it or the user sets a category by hand. `manual` means the user chose it and no automatic pass may overwrite it.
 
@@ -115,6 +115,26 @@ A security belongs to no institution — it is the same instrument everywhere. T
 **A trade never generates a transaction, and a transaction never generates a trade.** Both are recorded independently; [§9](09-checks.md) compares them.
 
 **A sale carries the tax the broker actually withheld.** Under the Italian *regime amministrato* the broker withholds the tax at the moment of the sale, so the amount that reaches the account is already net of it. It is entered from the trade confirmation, never computed.
+
+## Dividend
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| id | id | |
+| securityId | ref | |
+| accountId | ref | **Always a `Brokerage` account**, the one the security is held in. The cash arrived separately, through a transaction on a cash account at the same institution. |
+| date | date | **The day it was paid**, never the ex-date. **Never in the future** ([§13](13-validation.md)). |
+| amount | amount | **Gross**: what the security paid, before anything was withheld. Always positive. |
+| taxes | amount | **Everything withheld before the cash was credited**, the Italian tax and a foreign one alike. 0 when nothing was; never more than `amount`. |
+| notes | text | |
+| insertionSeq | int | Monotonic among dividends. |
+| *net* | *amount* | amount − taxes: what reached the account |
+
+**A dividend never generates a transaction, and a transaction never generates a dividend** — the rule a trade follows, for the reason a trade follows it: both are recorded independently and [§9](09-checks.md) compares them.
+
+**It is the gross that is stored, and the tax beside it, exactly as a sale stores its proceeds and the tax taken from them.** Every investment figure is gross of tax ([§7.1](07-investments.md#71-holdings)), and the bank only ever states the net. **There is no fees field**: a charge for paying a dividend out is a `bank fees` transaction of its own, the way a trade's commission is ([§11.6](11-calculations.md#116-derived-matching)).
+
+**A dividend is not a trade.** It moves no quantity, it has no unit price, and nothing that reads trades — the walk of [§11.1](11-calculations.md#111-weighted-average-cost), the realised gain of a sale, check 8 — reads it. **Coupons are not dividends**, there being no individual bonds to pay them ([§15](15-out-of-scope.md)); a *Bond ETF*'s distribution is a dividend like any other.
 
 ## Contract
 
@@ -168,7 +188,7 @@ A security belongs to no institution — it is the same instrument everywhere. T
 | id | id | Stable. Referenced by every transaction and never reused. |
 | name | text | |
 | type | enum | `Income` · `Expense` · `Investment` · `Divestment` · `Internal` · `Revaluation`. Drives the grouping in [§6.1](06-categories.md#61-report), where `Income`, `Expense` and `Internal` are a group each and the other three share one. |
-| role | enum? | `salary` · `pension contribution` · `securities purchase` · `securities sale` · `internal transfer` · `value adjustment` · `bank fees` · `wealth tax` · `interest and dividends`. **Nullable, and empty on most categories** — an empty role means no check and no card cares about this category. **What the checks and the Portfolio *gains and costs* card key off** — never a name. |
+| role | enum? | `salary` · `pension contribution` · `securities purchase` · `securities sale` · `internal transfer` · `value adjustment` · `bank fees` · `wealth tax` · `interest` · `dividends` · `bonuses`. **Nullable, and empty on most categories** — an empty role means no check and no card cares about this category. **What the checks and the Portfolio *gains and costs* card key off** — never a name. |
 | receiptTracked | bool | Its transactions are expected to carry a receipt state other than `na` — check 13. |
 | order | int | Global display order, **used by the report and by nothing else** ([§6.1](06-categories.md#61-report)): it fixes the row order inside each of the report's four groups, and the numbering runs down the report's own reading order so the whole table ascends in it. Nothing anywhere sorts categories by their amounts. **Every other list of categories is alphabetical by name** — the category list tab, every picker and every filter ([§6.3](06-categories.md#63-category-list)). |
 
@@ -201,6 +221,7 @@ Rules are global. They are not scoped to an account.
 | gainPct | gain ÷ invested |
 | netProceeds, netGain | marketValue and gain after the hypothetical tax and sell fee of [§11.3](11-calculations.md#113-hypothetical-liquidation) |
 | netGainPct | netGain ÷ invested |
+| dividends, dividendTaxes | Σ `amount` and Σ `taxes` of the Dividend records on the same (securityId, accountId) — **counted into no figure above**: `gain` is price only ([§7.1](07-investments.md#71-holdings)), and dividends count in the annualised return instead ([§11.8](11-calculations.md#118-annualised-return)) |
 
 A holding exists while its quantity is greater than 0 **and its running quantity has never gone below 0** at any point in the walk of [§11.1](11-calculations.md#111-weighted-average-cost). It is never edited; it changes only by recording a trade.
 

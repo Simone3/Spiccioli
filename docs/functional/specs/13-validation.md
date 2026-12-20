@@ -51,7 +51,7 @@ What the forms refuse. Everything here is enforced at the point of entry, by the
 | exitTaxRate | **Only on `Pension fund`**, where it is required; **empty and disabled on every other type**, and switching the type away from `Pension fund` clears it. Entered and shown as a percentage, 0 – 100 with at most 1 decimal, stored as the fraction it names, exactly as `Security.taxRate` below. **Pre-filled with 15,0** ([§4.3](04-accounts.md#43-creating-and-editing)). |
 | openingDate | Required. **Not in the future.** |
 | closingDate | Optional; must be ≥ `openingDate` and, like it, **not in the future**. Nothing else is required to close an account — check 11 reports what was left in it ([§9](09-checks.md)). |
-| delete | Refused while any transaction or trade points at it. Closing is what retiring looks like ([§4.3](04-accounts.md#43-creating-and-editing)). |
+| delete | Refused while any transaction, trade or dividend points at it. Closing is what retiring looks like ([§4.3](04-accounts.md#43-creating-and-editing)). |
 
 ### Transaction
 
@@ -78,6 +78,17 @@ What the forms refuse. Everything here is enforced at the point of entry, by the
 | taxes | Amount field, required on a sale, ≥ 0. **Forced to 0 and disabled on a purchase.** Never pre-filled from the estimate of [§11.3](11-calculations.md#113-hypothetical-liquidation). |
 | oversell | **Not validated.** A sale of more than has been bought is saved and reported by checks 8 and 9 ([§13.1](#131-how-it-behaves), [§9](09-checks.md)). |
 
+### Dividend
+
+| Field | Rule |
+| --- | --- |
+| accountId | Required. The picker lists **brokerage accounts only**, closed ones included and marked ([§4.3](04-accounts.md#43-creating-and-editing)). |
+| securityId | Required — **chosen from the existing list, never created here** ([§7.8](07-investments.md#78-dividends)); on an imported dividend, matched by ISIN or ticker or created from the recap like a trade's ([§7.7](07-investments.md#77-importing-trades)). |
+| date | Required, date picker. **Not in the future**, exactly as for a transaction. No bound against the *account's* dates — check 12 reports those — and none against the position's: a dividend before any purchase is check 9's ([§9](09-checks.md)). |
+| amount | Amount field, required, > 0. The gross. |
+| taxes | Amount field, required, ≥ 0 and **not more than `amount`**. Defaults to 0 and is never computed from a rate. |
+| delete | Confirmed, like every delete. Nothing points at a dividend, so nothing refuses it. |
+
 ### Security
 
 | Field | Rule |
@@ -88,7 +99,7 @@ What the forms refuse. Everything here is enforced at the point of entry, by the
 | name | Required, trimmed. |
 | type | Required, one of the four of [§2](02-domain-model.md). Freely editable afterwards. **There is no `Bond`** ([§15](15-out-of-scope.md)). |
 | taxRate | Required. **Entered and shown as a percentage**, 0 – 100 with at most 1 decimal, and stored as the fraction it names — 12,5 is typed and `0,125` is kept ([§11](11-calculations.md)). |
-| delete | Refused while any **trade** points at it. Prices are not dependent data — they go with the security, and deleting it deletes its price history in the same breath, the confirmation saying how many records that is. |
+| delete | Refused while any **trade or dividend** points at it. Prices are not dependent data — they go with the security, and deleting it deletes its price history in the same breath, the confirmation saying how many records that is. |
 
 ### Price
 
