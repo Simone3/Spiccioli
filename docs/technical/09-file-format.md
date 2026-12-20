@@ -19,7 +19,7 @@ The format of a `.spiccioli` file, documented well enough for a script to write 
 
 ```
 {
-	"schemaVersion": 1,
+	"schemaVersion": 2,
 	"institutions":  [ … ],
 	"accounts":      [ … ],
 	"securities":    [ … ],
@@ -181,20 +181,20 @@ Every field of every entity, in the order the application writes them. `→` mar
 
 ### `categories`
 
-**Seeded by the application and not editable at runtime.** The ids are fixed in code, and a file holding an id this version does not seed is refused. The twenty-seven, with the values the seed writes, are in [§6.3](../functional/specs/06-categories.md#63-category-list) — read down its `Order` column and the ids below are its rows in the same order.
+**Seeded by the application and not editable at runtime.** The ids are fixed in code, and a file holding an id this version does not seed is refused. The twenty-nine, with the values the seed writes, are in [§6.3](../functional/specs/06-categories.md#63-category-list) — read down its `Order` column and the ids below are its rows in the same order.
 
-`salary` · `pension-fund-contribution` · `reimbursement` · `gift-received` · `other-income` · `interest-dividends-and-bonuses` · `voucher-top-up` · `restaurants-and-bars` · `groceries` · `travel` · `home-and-household` · `rent-and-condominium-fees` · `electricity` · `home-internet` · `mobile-and-phone` · `entertainment` · `other-expense` · `bank-fees` · `income-and-other-taxes` · `wealth-tax` · `culture-and-education` · `health-and-personal-care` · `technology-and-devices` · `internal-transfer` · `securities-purchase` · `securities-sale` · `value-adjustment`
+`salary` · `pension-fund-contribution` · `reimbursement` · `gift-received` · `other-income` · `interest` · `dividends` · `bonuses-and-cashback` · `voucher-top-up` · `restaurants-and-bars` · `groceries` · `travel` · `home-and-household` · `rent-and-condominium-fees` · `electricity` · `home-internet` · `mobile-and-phone` · `entertainment` · `other-expense` · `bank-fees` · `income-and-other-taxes` · `wealth-tax` · `culture-and-education` · `health-and-personal-care` · `technology-and-devices` · `internal-transfer` · `securities-purchase` · `securities-sale` · `value-adjustment`
 
 | Key | Type | Notes |
 | --- | --- | --- |
-| `id` | string | One of the twenty-seven above |
+| `id` | string | One of the twenty-nine above |
 | `name` | string | Wording. The application seeds it from its own translation bundle |
 | `type` | enum | `income` · `expense` · `investment` · `divestment` · `internal` · `revaluation` |
 | `role` | enum · null | `salary` · `pension-contribution` · `securities-purchase` · `securities-sale` · `internal-transfer` · `value-adjustment` · `bank-fees` · `wealth-tax` · `interest-and-dividends`. **`null` on most categories** |
 | `receiptTracked` | boolean | |
-| `order` | integer | The report's row order, 1 – 27 |
+| `order` | integer | The report's row order, 1 – 29 |
 
-**A script writing a file from scratch writes all twenty-seven**, with the `type`, `role`, `receiptTracked` and `order` of [§6.3](../functional/specs/06-categories.md#63-category-list). Leaving one out is legal only if nothing points at it, and the next new file the application creates would have it.
+**A script writing a file from scratch writes all twenty-nine**, with the `type`, `role`, `receiptTracked` and `order` of [§6.3](../functional/specs/06-categories.md#63-category-list). Leaving one out is legal only if nothing points at it, and the next new file the application creates would have it.
 
 ### `rules`
 
@@ -215,7 +215,13 @@ Every field of every entity, in the order the application writes them. `→` mar
 | **An earlier version** | The upgrade of [§12.1](../functional/specs/12-storage.md#121-the-launch-screen) is offered: a copy of the file as it stands is written to the backup folder first, and cancelling writes nothing at all |
 | **A later version** | It is **refused**. This build cannot know what was added after it |
 
-**This build writes and reads schema version 1**, and no upgrade step exists yet because no earlier version does.
+**This build writes and reads schema version 2.** Each version has one upgrade step that takes a file to the next, registered in `LedgerUpgrade.ts`, and a step runs on the parsed document before the reader validates it — so it reads the older shape loosely and leaves refusing to the validation of its result. After the last step the rule list is re-applied to every `automatic` row, and the result is validated before it is offered back: a step that left a dangling reference fails as an upgrade, not as the next open.
+
+| Step | What changed | What becomes of the old data |
+| --- | --- | --- |
+| **1 → 2** (`UpgradeToSchemaVersion2.ts`) | `interest-dividends-and-bonuses` is retired and split into `interest`, `dividends` and `bonuses-and-cashback`, all three `income` with the role `interest-and-dividends`; every category after them moves two places down the report order | Every transaction and every rule that pointed at the retired id points at `bonuses-and-cashback`, whatever its `categorySource`. The kept categories keep their names and take the schema 2 `order`; the three new ones take theirs from the translation bundle |
+
+**A step carries its own copy of what its version looks like** — the order it renumbers to, the ids it adds — rather than reading the seed, because the seed is whatever the latest version writes and a step has to keep doing what it did when a later one is added. It also **declares the categories it retires**, so the upgrade dialog can name each one, where its rows go and how many there are before anything is written.
 
 ## 9.5 What makes a file *not understood*
 
@@ -242,11 +248,11 @@ Anything on this list is refused with a statement of what was not understood, an
 
 ## 9.6 A worked example
 
-Small enough to read and complete enough to open. Three of the twenty-seven categories are shown; a real file carries all of them.
+Small enough to read and complete enough to open. Three of the twenty-nine categories are shown; a real file carries all of them.
 
 ```json
 {
-	"schemaVersion": 1,
+	"schemaVersion": 2,
 	"institutions": [
 		{
 			"id": "e2b1c0a4-1111-4a00-8000-000000000001",
@@ -346,7 +352,7 @@ Small enough to read and complete enough to open. Three of the twenty-seven cate
 			"type": "expense",
 			"role": null,
 			"receiptTracked": false,
-			"order": 9
+			"order": 11
 		},
 		{
 			"id": "internal-transfer",
@@ -354,7 +360,7 @@ Small enough to read and complete enough to open. Three of the twenty-seven cate
 			"type": "internal",
 			"role": "internal-transfer",
 			"receiptTracked": false,
-			"order": 24
+			"order": 26
 		}
 	],
 	"rules": [
@@ -377,8 +383,8 @@ Reading the figures back: the current account opened with **€ 2.500,00**, the 
 | The types | `src/types/LedgerTypes.ts` — the eleven entities and every closed set above |
 | The reader | `src/logic/ledger/LedgerReader.ts`, over the field helpers of `LedgerFields.ts`. [§9.5](#95-what-makes-a-file-not-understood) is its refusal list, in `LedgerRefusal.ts` |
 | The writer | `src/logic/ledger/LedgerWriter.ts` — the key order above is its key order |
-| The seed | `src/logic/ledger/SeededCategories.ts` — the twenty-seven ids, with the names taken from the translation bundle |
-| The version and the upgrade | `src/logic/ledger/LedgerDocument.ts` and `LedgerUpgrade.ts` |
+| The seed | `src/logic/ledger/SeededCategories.ts` — the twenty-nine ids, with the names taken from the translation bundle |
+| The version and the upgrade | `src/logic/ledger/LedgerDocument.ts` and `LedgerUpgrade.ts`, with one module per step — `UpgradeToSchemaVersion2.ts` |
 
 All of it is pure: bytes in, model out, and nothing about a filesystem in any of it. Where the bytes come from is [§1](01-architecture.md)'s.
 
@@ -389,7 +395,7 @@ npm run write-sample-ledger            # writes dist/sample-ledger.spiccioli
 npm run write-sample-ledger -- /tmp/x.spiccioli
 ```
 
-`scripts/write-sample-ledger.js` is the worked example of [§9.6](#96-a-worked-example) at full size: every one of the eleven entities populated, all twenty-seven categories, a pension fund with its exit tax, a transaction no rule claims, a sale with the tax the broker withheld. **It imports nothing from `src`** — it was written by reading the tables above, which is the position whoever writes the migration script is in — so what it proves is that those tables are enough.
+`scripts/write-sample-ledger.js` is the worked example of [§9.6](#96-a-worked-example) at full size: every one of the eleven entities populated, all twenty-nine categories, a pension fund with its exit tax, a transaction no rule claims, a sale with the tax the broker withheld. **It imports nothing from `src`** — it was written by reading the tables above, which is the position whoever writes the migration script is in — so what it proves is that those tables are enough.
 
 `tests/logic/FileFormat.test.ts` is what keeps it proving it: it runs the script, reads the file it wrote through `readLedgerDocument`, writes the result back out through `writeLedgerDocument` and reads it again, and checks that the automatic rows honour the invariant of [§9.3](#93-the-entities). It puts the worked example above through the same reader, and it holds the category list of [§9.3](#93-the-entities) to the ids the code actually seeds.
 

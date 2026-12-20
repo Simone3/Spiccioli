@@ -6,7 +6,7 @@ import { useTranslator } from 'src/i18n/TranslationContext';
 import { createSeededLedgerDocument, LEDGER_SCHEMA_VERSION } from 'src/logic/ledger/LedgerDocument';
 import { readLedgerDocument } from 'src/logic/ledger/LedgerReader';
 import { redactLedgerRefusal, type LedgerRefusal } from 'src/logic/ledger/LedgerRefusal';
-import { upgradeLedgerDocument, type LedgerUpgradeCounts } from 'src/logic/ledger/LedgerUpgrade';
+import { describeLedgerUpgrade, upgradeLedgerDocument, type LedgerRetirementDescription, type LedgerUpgradeCounts } from 'src/logic/ledger/LedgerUpgrade';
 import { writeLedgerDocument } from 'src/logic/ledger/LedgerWriter';
 import { createAutosaveScheduler, type AutosaveScheduler } from 'src/logic/storage/AutosaveScheduler';
 import { LEDGER_ENTITY_KEYS, type LedgerDocument, type LedgerEntityKey } from 'src/types/LedgerTypes';
@@ -69,6 +69,9 @@ export interface LedgerUpgradePrompt {
 	rawDocument: unknown;
 	fromSchemaVersion: number;
 	toSchemaVersion: number;
+
+	// The categories the upgrade retires and what moves with each, which the dialog states before anything is written
+	retirements: LedgerRetirementDescription[];
 
 	// Set when the pre-upgrade copy could not be written, which stops the upgrade and offers Retry and Cancel
 	backupFailureMessage?: string;
@@ -265,7 +268,13 @@ export const LedgerProvider = ({ children }: { children: ReactNode }): ReactElem
 				filePath: read.filePath,
 				rawDocument: result.rawDocument,
 				fromSchemaVersion: result.fromSchemaVersion,
-				toSchemaVersion: result.toSchemaVersion
+				toSchemaVersion: result.toSchemaVersion,
+				retirements: describeLedgerUpgrade({
+					rawDocument: result.rawDocument,
+					fromSchemaVersion: result.fromSchemaVersion,
+					toSchemaVersion: result.toSchemaVersion,
+					translator
+				})
 			});
 
 			return;
@@ -278,7 +287,7 @@ export const LedgerProvider = ({ children }: { children: ReactNode }): ReactElem
 			parseDurationMs
 		});
 		setOpenDocument(read.filePath, result.document);
-	}, [ setOpenDocument ]);
+	}, [ setOpenDocument, translator ]);
 
 	// A file being opened while another one is open is a close of that session first, and a refusal then leaves the one that was
 	// already open exactly where it was
@@ -401,7 +410,8 @@ export const LedgerProvider = ({ children }: { children: ReactNode }): ReactElem
 			const result = upgradeLedgerDocument({
 				rawDocument: prompt.rawDocument,
 				fromSchemaVersion: prompt.fromSchemaVersion,
-				toSchemaVersion: prompt.toSchemaVersion
+				toSchemaVersion: prompt.toSchemaVersion,
+				translator
 			});
 
 			if(result.outcome === 'refused') {
@@ -431,7 +441,7 @@ export const LedgerProvider = ({ children }: { children: ReactNode }): ReactElem
 		finally {
 			setIsBusy(false);
 		}
-	}, [ setOpenDocument, upgradePrompt ]);
+	}, [ setOpenDocument, translator, upgradePrompt ]);
 
 	const updateDocument = useCallback((updater: (current: LedgerDocument) => LedgerDocument): void => {
 		const current = documentRef.current;

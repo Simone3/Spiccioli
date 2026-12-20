@@ -84,7 +84,7 @@ describe('the sample the script writes', () => {
 		});
 	});
 
-	test('carries all twenty-seven categories', () => {
+	test('carries all twenty-nine categories', () => {
 		const document = readOrFail(sampleContents);
 
 		expect(document.categories).toEqual(SEEDED_CATEGORIES.map((category) => {

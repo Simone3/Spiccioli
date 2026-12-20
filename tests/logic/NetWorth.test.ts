@@ -285,18 +285,20 @@ describe('gains and costs', () => {
 				makeTransaction({ id: 'fee', accountId: 'current', categoryId: 'bank-fees', amount: -1200 }),
 				makeTransaction({ id: 'custody', accountId: 'current', categoryId: 'other-fees', amount: -800 }),
 				makeTransaction({ id: 'tax', accountId: 'current', categoryId: 'wealth-tax', amount: -3450 }),
-				makeTransaction({ id: 'interest', accountId: 'current', categoryId: 'interest-dividends-and-bonuses', amount: 9000 }),
+				makeTransaction({ id: 'interest', accountId: 'current', categoryId: 'interest', amount: 9000 }),
+				makeTransaction({ id: 'dividend', accountId: 'current', categoryId: 'dividends', amount: 2000 }),
+				makeTransaction({ id: 'cashback', accountId: 'current', categoryId: 'bonuses-and-cashback', amount: 500 }),
 				makeTransaction({ id: 'groceries', accountId: 'current', categoryId: 'groceries', amount: -5000 })
 			]
 		});
 
 		const gains = deriveGainsAndCosts({ document, walk: walkPositions(document.trades) });
 
-		// Two categories carry the one role, and the line sums both of them
+		// Two categories carry the bank-fees role and three the interest-and-dividends one, and each line sums all of them
 		expect(gains.roleTotals['bank-fees']).toBe(-2000);
 		expect(gains.roleTotals['wealth-tax']).toBe(-3450);
-		expect(gains.roleTotals['interest-and-dividends']).toBe(9000);
-		expect(cents(gains.total)).toBe(3550);
+		expect(gains.roleTotals['interest-and-dividends']).toBe(11500);
+		expect(cents(gains.total)).toBe(6050);
 	});
 
 	test('leaves an oversold sale out of the realised gain and out of the total, and says how many', () => {

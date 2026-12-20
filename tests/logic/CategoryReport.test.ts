@@ -85,7 +85,7 @@ describe('the rows and the four groups', () => {
 		}, 0);
 
 		expect(rows).toBe(CATEGORIES.length);
-		expect(groupOf(built, 'income').rows).toHaveLength(7);
+		expect(groupOf(built, 'income').rows).toHaveLength(9);
 		expect(groupOf(built, 'expense').rows).toHaveLength(16);
 		expect(groupOf(built, 'internal').rows).toHaveLength(1);
 		expect(groupOf(built, 'investments').rows).toHaveLength(3);

@@ -23,7 +23,7 @@ import type { CategorySource, Cents, IsoDate, LedgerId, ReceiptState, Rule, Tran
 // The category filter's one entry that is not a category: the rows no rule matched, which is what check 2 counts
 export const UNCATEGORISED_FILTER = 'uncategorised';
 
-// A category's id, or "UNCATEGORISED_FILTER". No category ever carries that id: the twenty-seven are seeded and written down.
+// A category's id, or "UNCATEGORISED_FILTER". No category ever carries that id: the twenty-nine are seeded and written down.
 export type TransactionCategoryFilter = LedgerId;
 
 /**

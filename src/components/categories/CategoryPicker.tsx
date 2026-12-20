@@ -9,7 +9,7 @@ import type { LedgerId } from 'src/types/LedgerTypes';
 /**
  * **Every category picker in the application is this control**: a transaction's, a filter's, a rule's.
  *
- * The twenty-seven categories are offered **alphabetically**, and the only entries outside the alphabet are the two that are not
+ * The twenty-nine categories are offered **alphabetically**, and the only entries outside the alphabet are the two that are not
  * categories — *Automatic* at the top of the picker that assigns one, *Uncategorised* at the top of the one that filters by one.
  * **The assigning picker carries no clearing entry**, which is what makes the only empty category in the file one no rule
  * matched: a category set by hand can be handed back to the rules and never taken away.

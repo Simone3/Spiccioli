@@ -2,7 +2,7 @@ import { compareNames } from 'src/logic/accounts/Accounts';
 import type { Category, CategoryRole, LedgerId, Transaction } from 'src/types/LedgerTypes';
 
 /**
- * Everything pure about the twenty-seven categories: how they are reached and the one order every list of them is in.
+ * Everything pure about the twenty-nine categories: how they are reached and the one order every list of them is in.
  *
  * **Every list of categories is alphabetical by name** — the picker on a transaction, the category filter, the list tab. The
  * report is the single exception and reads in the stored `order`, which is that field's only reader.

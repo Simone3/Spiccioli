@@ -1,6 +1,9 @@
-import { makeRawDocument } from '../testUtils';
+import { makeRawDocument, makeTranslator } from '../testUtils';
 import { LEDGER_SCHEMA_VERSION } from 'src/logic/ledger/LedgerDocument';
-import { LEDGER_UPGRADE_STEPS, upgradeLedgerDocument, type LedgerUpgradeStep } from 'src/logic/ledger/LedgerUpgrade';
+import { describeLedgerUpgrade, LEDGER_UPGRADE_STEPS, upgradeLedgerDocument, type LedgerUpgradeStep } from 'src/logic/ledger/LedgerUpgrade';
+import { createSeededCategories } from 'src/logic/ledger/SeededCategories';
+
+const translator = makeTranslator();
 
 // A step that takes a file one version further, so that the machinery can be exercised while no real step exists yet
 const makeStep = (fromSchemaVersion: number, mutate: (raw: Record<string, unknown>) => void = () => {
@@ -9,6 +12,7 @@ const makeStep = (fromSchemaVersion: number, mutate: (raw: Record<string, unknow
 	return {
 		fromSchemaVersion,
 		toSchemaVersion: fromSchemaVersion + 1,
+		retirements: [],
 		upgrade: (rawDocument) => {
 			const raw = rawDocument as Record<string, unknown>;
 			raw.schemaVersion = fromSchemaVersion + 1;
@@ -23,14 +27,19 @@ const makeStep = (fromSchemaVersion: number, mutate: (raw: Record<string, unknow
 };
 
 describe('the upgrade path', () => {
-	test('is built and has nothing to upgrade yet', () => {
-		expect(LEDGER_UPGRADE_STEPS).toHaveLength(0);
+	test('has a route from every earlier version to the one this build reads', () => {
+		expect(LEDGER_UPGRADE_STEPS.map((step) => {
+			return [ step.fromSchemaVersion, step.toSchemaVersion ];
+		})).toEqual(Array.from({ length: LEDGER_SCHEMA_VERSION - 1 }, (_, index) => {
+			return [ index + 1, index + 2 ];
+		}));
 	});
 
 	test('runs every step between the version that wrote the file and the one this build reads', () => {
 		const result = upgradeLedgerDocument({
 			rawDocument: makeRawDocument(),
 			fromSchemaVersion: LEDGER_SCHEMA_VERSION,
+			translator,
 			toSchemaVersion: LEDGER_SCHEMA_VERSION + 2,
 			steps: [ makeStep(LEDGER_SCHEMA_VERSION), makeStep(LEDGER_SCHEMA_VERSION + 1) ]
 		});
@@ -48,6 +57,7 @@ describe('the upgrade path', () => {
 		const result = upgradeLedgerDocument({
 			rawDocument: makeRawDocument(),
 			fromSchemaVersion: LEDGER_SCHEMA_VERSION,
+			translator,
 			toSchemaVersion: LEDGER_SCHEMA_VERSION + 1,
 			steps: []
 		});
@@ -63,6 +73,7 @@ describe('the upgrade path', () => {
 		const result = upgradeLedgerDocument({
 			rawDocument: makeRawDocument(),
 			fromSchemaVersion: LEDGER_SCHEMA_VERSION,
+			translator,
 			toSchemaVersion: LEDGER_SCHEMA_VERSION + 1,
 
 			// A step that retires a category and leaves the transactions pointing at it is exactly what the rule exists against
@@ -84,7 +95,8 @@ describe('the upgrade path', () => {
 	test('does nothing at all when the file is already at the version this build reads', () => {
 		const result = upgradeLedgerDocument({
 			rawDocument: makeRawDocument(),
-			fromSchemaVersion: LEDGER_SCHEMA_VERSION
+			fromSchemaVersion: LEDGER_SCHEMA_VERSION,
+			translator
 		});
 
 		expect(result.outcome).toBe('upgraded');
@@ -97,5 +109,126 @@ describe('the upgrade path', () => {
 				categoriesRetired: 0
 			});
 		}
+	});
+});
+
+// A file as schema 1 wrote it: the one combined category at 6 and everything after it two places higher than schema 2 has it
+const makeSchema1Document = (mutate: (raw: Record<string, unknown>) => void = () => {
+	return undefined;
+}): Record<string, unknown> => {
+	return makeRawDocument((raw) => {
+		const added = [ 'interest', 'dividends', 'bonuses-and-cashback' ];
+		const categories = (raw.categories as Record<string, unknown>[]).filter((category) => {
+			return !added.includes(category.id as string);
+		}).map((category) => {
+			return (category.order as number) > 8 ? { ...category, order: (category.order as number) - 2 } : category;
+		});
+
+		categories.splice(5, 0, {
+			id: 'interest-dividends-and-bonuses',
+			name: 'Interest, dividends & bonuses',
+			type: 'income',
+			role: 'interest-and-dividends',
+			receiptTracked: false,
+			order: 6
+		});
+
+		raw.schemaVersion = 1;
+		raw.categories = categories;
+		mutate(raw);
+	});
+};
+
+describe('the upgrade to schema 2', () => {
+	const schema1Document = (): Record<string, unknown> => {
+		return makeSchema1Document((raw) => {
+			raw.transactions = [
+				...(raw.transactions as Record<string, unknown>[]),
+				{ ...(raw.transactions as Record<string, unknown>[])[0], id: 'by-rule', description: 'INTERESSI CONTO', amount: 120, categoryId: 'interest-dividends-and-bonuses', categorySource: 'automatic', insertionSeq: 2 },
+				{ ...(raw.transactions as Record<string, unknown>[])[0], id: 'by-hand', description: 'CEDOLA', amount: 4500, categoryId: 'interest-dividends-and-bonuses', categorySource: 'manual', insertionSeq: 3 }
+			];
+			raw.rules = [
+				...(raw.rules as Record<string, unknown>[]),
+				{ id: 'rule-2', order: 2, substring: 'INTERESSI', categoryId: 'interest-dividends-and-bonuses' }
+			];
+		});
+	};
+
+	test('splits the combined category into the three the seed now writes, in its order', () => {
+		const result = upgradeLedgerDocument({ rawDocument: schema1Document(), fromSchemaVersion: 1, translator });
+
+		expect(result.outcome).toBe('upgraded');
+
+		if(result.outcome === 'upgraded') {
+			expect(result.document.schemaVersion).toBe(2);
+			expect(result.document.categories).toEqual(createSeededCategories(translator));
+		}
+	});
+
+	test('moves every transaction and rule that pointed at it to bonuses and cashback, manual ones included', () => {
+		const result = upgradeLedgerDocument({ rawDocument: schema1Document(), fromSchemaVersion: 1, translator });
+
+		expect(result.outcome).toBe('upgraded');
+
+		if(result.outcome === 'upgraded') {
+			const byId = new Map(result.document.transactions.map((transaction) => {
+				return [ transaction.id, transaction ];
+			}));
+
+			expect(byId.get('by-rule')).toMatchObject({ categoryId: 'bonuses-and-cashback', categorySource: 'automatic' });
+			expect(byId.get('by-hand')).toMatchObject({ categoryId: 'bonuses-and-cashback', categorySource: 'manual' });
+			expect(byId.get('transaction-1')?.categoryId).toBe('groceries');
+			expect(result.document.rules.find((rule) => {
+				return rule.id === 'rule-2';
+			})?.categoryId).toBe('bonuses-and-cashback');
+			expect(result.counts).toEqual({
+				transactionsRecategorised: 2,
+				rulesRepointed: 1,
+				rulesDeleted: 0,
+				categoriesRetired: 1
+			});
+		}
+	});
+
+	test('re-applies the rule list to the automatic rows once the categories are settled', () => {
+		// An automatic row no rule claims, which the pass clears so that check 2 lists it
+		const rawDocument = makeSchema1Document((raw) => {
+			raw.transactions = [
+				...(raw.transactions as Record<string, unknown>[]),
+				{ ...(raw.transactions as Record<string, unknown>[])[0], id: 'stray', description: 'BONIFICO', categoryId: 'interest-dividends-and-bonuses', insertionSeq: 2 }
+			];
+		});
+		const result = upgradeLedgerDocument({ rawDocument, fromSchemaVersion: 1, translator });
+
+		expect(result.outcome).toBe('upgraded');
+
+		if(result.outcome === 'upgraded') {
+			expect(result.document.transactions.find((transaction) => {
+				return transaction.id === 'stray';
+			})?.categoryId).toBeNull();
+		}
+	});
+
+	test('says what it retires and what moves with it before anything runs', () => {
+		const rawDocument = schema1Document();
+		const before = JSON.stringify(rawDocument);
+
+		expect(describeLedgerUpgrade({ rawDocument, fromSchemaVersion: 1, translator })).toEqual([ {
+			retiredName: 'Interest, dividends & bonuses',
+			replacementName: 'Bonuses & cashback',
+			transactions: 2,
+			rules: 1
+		} ]);
+		expect(JSON.stringify(rawDocument)).toBe(before);
+	});
+
+	test('says nothing about a retired category the file never held', () => {
+		const rawDocument = makeSchema1Document((raw) => {
+			raw.categories = (raw.categories as Record<string, unknown>[]).filter((category) => {
+				return category.id !== 'interest-dividends-and-bonuses';
+			});
+		});
+
+		expect(describeLedgerUpgrade({ rawDocument, fromSchemaVersion: 1, translator })).toEqual([]);
 	});
 });

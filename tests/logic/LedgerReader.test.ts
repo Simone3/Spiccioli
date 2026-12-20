@@ -48,10 +48,10 @@ describe('the round trip', () => {
 		expect(writeLedgerDocument(makeSeededDocument()).startsWith('{\n\t"schemaVersion": ')).toBe(true);
 	});
 
-	test('seeds the twenty-seven categories into a new file and nothing else', () => {
+	test('seeds the twenty-nine categories into a new file and nothing else', () => {
 		const document = makeSeededDocument();
 
-		expect(document.categories).toHaveLength(27);
+		expect(document.categories).toHaveLength(29);
 		expect(document.categories.map((category) => {
 			return category.order;
 		})).toEqual(SEEDED_CATEGORIES.map((category) => {

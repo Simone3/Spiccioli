@@ -13,7 +13,7 @@ The categories × years matrix — the one screen that answers where the money g
 - Rows are categories, **in the fixed `order` of [§2](02-domain-model.md)** — never by amount, and never alphabetically. Columns are calendar years plus a total. **The whole table is shown; there is no paging.**
 - **`order` exists for this table and is numbered to suit it.** It runs down the report's own reading order — the Income group, then Expense, then Internal, then the Investments group below Net — so the table ascends in it from top to bottom and the group boundaries fall where the numbering changes type. Nothing else in the application reads the field ([§6.3](#63-category-list)).
 - **This is the one table that reads in `order`; everywhere else categories are alphabetical** — the list tab, every picker and every filter ([§6.3](#63-category-list)).
-- **Four groups, and every category appears in exactly one of them.** *Income*, *Expense* and *Internal* each list the categories of the type they are named after and end in a subtotal; **Net** is the sum of those three subtotals and is the emphasised line the table exists to produce. *Investments* follows below it, holding the `Investment`, `Divestment` and `Revaluation` types together, **ending in nothing**, and excluded from Net. Seven plus sixteen plus one plus three is twenty-seven ([§6.3](#63-category-list)): the report accounts for the whole taxonomy, once each.
+- **Four groups, and every category appears in exactly one of them.** *Income*, *Expense* and *Internal* each list the categories of the type they are named after and end in a subtotal; **Net** is the sum of those three subtotals and is the emphasised line the table exists to produce. *Investments* follows below it, holding the `Investment`, `Divestment` and `Revaluation` types together, **ending in nothing**, and excluded from Net. Nine plus sixteen plus one plus three is twenty-nine ([§6.3](#63-category-list)): the report accounts for the whole taxonomy, once each.
 - **What Net is, exactly.** It is the sum of the Income, Expense and Internal subtotals, and it is **neither cash flow nor income in any accounting sense**. Three properties decide its shape and each is deliberate:
   - **It counts money that never reached a bank account.** A pension fund contribution is `Income` ([§6.3](#63-category-list)), and the employee's share of it was withheld from pay rather than paid out — so Net includes it, correctly, because net worth went up by exactly that.
   - **It excludes what was bought and sold**, the Investments group sitting below it. A securities purchase is not a cost and a sale is not income: both are the same money in a different shape. This is what stops a sale's return of capital being counted as earnings.
@@ -34,7 +34,7 @@ The categories × years matrix — the one screen that answers where the money g
   - **Account — one account or *All***, **cash accounts only**, since a brokerage account holds no transactions to report ([§2](02-domain-model.md), [§5.3](05-transactions.md#53-filters)).
 - A partial year is labelled with the months it covers.
 - **Closed accounts are in the report and in its account filter**, marked and last like everywhere else ([§4.3](04-accounts.md#43-creating-and-editing)). Closing an account takes nothing out of anything — not its past here and not its balance on Portfolio ([§11.4](11-calculations.md#114-balances-and-net-worth)); it marks the account and sorts it last.
-- The screen carries three tabs: this report, the categorisation rules ([§6.2](#62-rules)), and a read-only list of the twenty-seven categories with their types ([§6.3](#63-category-list)).
+- The screen carries three tabs: this report, the categorisation rules ([§6.2](#62-rules)), and a read-only list of the twenty-nine categories with their types ([§6.3](#63-category-list)).
 - Uncategorised transactions appear in no row. Their existence is a failing check ([§9](09-checks.md)).
 - **Total income is money that arrived, not money that was earned.** It adds the pay that reached the bank, the pension fund contributions and the meal-voucher top-ups. It is not comparable to gross pay, not a tax base, and not what anyone means by an annual salary — [§8.1](08-salaries.md#81-payslips) is the screen for those.
 - **Salary** here is the sum of *Salary* transactions: what the bank actually received, which is a payslip's `netPayment` ([§2](02-domain-model.md)) and the figure check 4 pairs against. **It is not the *netSalary* of [§11.7](11-calculations.md#117-salary-figures)**, which adds the car deduction back and takes the refunds out. Gross figures live on Salaries as well ([§8.1](08-salaries.md#81-payslips)). Because a payslip for December is typically paid in January, a calendar year of Salary transactions need not line up exactly with that year's payslips; [§8.1](08-salaries.md#81-payslips) is the screen that reads payslip by payslip.
@@ -62,50 +62,53 @@ The categories × years matrix — the one screen that answers where the money g
 
 ## 6.3 Category list
 
-Twenty-seven, seeded into every new file and not editable at runtime. Adding, renaming or removing one is a change to the application, not a setting ([§15](15-out-of-scope.md)). **The tab shows four columns — name, type, receipt tracked and a live transaction count.** The table further down carries what the screen does not: **role**, which is what [§9](09-checks.md) and the *gains and costs* card of [§3.1](03-portfolio.md#31-behaviour) key off — a blank one means no check and no card cares about the category — **order**, the report's row order ([§6.1](#61-report)), and **was**, the old Italian label, recorded for reference only: the migration script maps the two lists by hand, and the application stores no alias.
+Twenty-nine, seeded into every new file and not editable at runtime. Adding, renaming or removing one is a change to the application, not a setting ([§15](15-out-of-scope.md)). **The tab shows four columns — name, type, receipt tracked and a live transaction count.** The table further down carries what the screen does not: **role**, which is what [§9](09-checks.md) and the *gains and costs* card of [§3.1](03-portfolio.md#31-behaviour) key off — a blank one means no check and no card cares about the category — **order**, the report's row order ([§6.1](#61-report)), and **was**, the old Italian label, recorded for reference only: the migration script maps the two lists by hand, and the application stores no alias.
 
 - **Read-only, and the only place the whole taxonomy is visible at once.**
 - **This list is alphabetical by name**, and so is every picker and every filter — the category picker on a transaction, the category filter, the category on a rule.
 - **The report is the one table that reads in `order` instead** ([§6.1](#61-report)).
 - **Neither `role` nor `order` is shown.** Both are wiring rather than facts about the money: nothing on any screen can set them, and a column of mostly blank roles reads as a setting somebody forgot to fill in. They are stored, they are what the checks and the report read ([§2](02-domain-model.md)), and they are written down in the table below.
 - Only the entries that are not categories sit outside the alphabet: *Automatic* at the top of the transaction picker and *Uncategorised* at the top of the filter ([§5.3](05-transactions.md#53-filters), [§5.4](05-transactions.md#54-editing)).
-- The **Transactions** column is a live count: a category with none is one the rules never reach, and the total across all 27 is every categorised transaction in the file, falling short of the transactions the file holds by exactly the uncategorised ones — which are the failure of check 2.
+- The **Transactions** column is a live count: a category with none is one the rules never reach, and the total across all 29 is every categorised transaction in the file, falling short of the transactions the file holds by exactly the uncategorised ones — which are the failure of check 2.
 
 Listed as the tab lists them, **alphabetically**, and with `Role` and `Order` alongside — the two the tab does not show ([§9](09-checks.md), [§6.1](#61-report)).
 
 | Category | Type | Role | Order | Was | Receipt tracked |
 | --- | --- | --- | --- | --- | --- |
-| Bank fees | Expense | bank fees | 18 | Costo banca | |
-| Culture & education | Expense | — | 21 | Cultura | |
-| Electricity | Expense | — | 13 | Luce | ✓ |
-| Entertainment | Expense | — | 16 | Intrattenimento | |
+| Bank fees | Expense | bank fees | 20 | Costo banca | |
+| Bonuses & cashback | Income | interest and dividends | 8 | Interessi, dividendi e bonus | |
+| Culture & education | Expense | — | 23 | Cultura | |
+| Dividends | Income | interest and dividends | 7 | — new — | |
+| Electricity | Expense | — | 15 | Luce | ✓ |
+| Entertainment | Expense | — | 18 | Intrattenimento | |
 | Gift received | Income | — | 4 | Regalo | |
-| Groceries | Expense | — | 9 | Supermercato | |
-| Health & personal care | Expense | — | 22 | Salute e persona | |
-| Home & household | Expense | — | 11 | Casa | |
-| Home internet | Expense | — | 14 | Internet casa | ✓ |
-| Income & other taxes | Expense | — | 19 | Tassa non patrimoniale | ✓ |
-| Interest, dividends & bonuses | Income | interest and dividends | 6 | Interessi, dividendi e bonus | |
-| Internal transfer | Internal | internal transfer | 24 | Trasferimento interno | |
-| Mobile & phone | Expense | — | 15 | Internet telefono | ✓ |
-| Other expense | Expense | — | 17 | Altro pagamento | |
+| Groceries | Expense | — | 11 | Supermercato | |
+| Health & personal care | Expense | — | 24 | Salute e persona | |
+| Home & household | Expense | — | 13 | Casa | |
+| Home internet | Expense | — | 16 | Internet casa | ✓ |
+| Income & other taxes | Expense | — | 21 | Tassa non patrimoniale | ✓ |
+| Interest | Income | interest and dividends | 6 | — new — | |
+| Internal transfer | Internal | internal transfer | 26 | Trasferimento interno | |
+| Mobile & phone | Expense | — | 17 | Internet telefono | ✓ |
+| Other expense | Expense | — | 19 | Altro pagamento | |
 | Other income | Income | — | 5 | Altra entrata | |
 | Pension fund contribution | Income | pension contribution | 2 | Contribuzione fondo pensione | |
 | Reimbursement | Income | — | 3 | Rimborso | |
-| Rent & condominium fees | Expense | — | 12 | Affitto e spese condominiali | ✓ |
-| Restaurants & bars | Expense | — | 8 | Ristorante e bar | |
+| Rent & condominium fees | Expense | — | 14 | Affitto e spese condominiali | ✓ |
+| Restaurants & bars | Expense | — | 10 | Ristorante e bar | |
 | Salary | Income | salary | 1 | Stipendio | ✓ |
-| Securities purchase | Investment | securities purchase | 25 | Acquisto titoli | |
-| Securities sale | Divestment | securities sale | 26 | Vendita titoli | |
-| Technology & devices | Expense | — | 23 | Tecnologia e devices | |
-| Travel | Expense | — | 10 | Viaggio | |
-| Value adjustment | Revaluation | value adjustment | 27 | — new — | |
-| Voucher top-up | Income | — | 7 | Aggiunta voucher | |
-| Wealth tax | Expense | wealth tax | 20 | Tassa patrimoniale | |
+| Securities purchase | Investment | securities purchase | 27 | Acquisto titoli | |
+| Securities sale | Divestment | securities sale | 28 | Vendita titoli | |
+| Technology & devices | Expense | — | 25 | Tecnologia e devices | |
+| Travel | Expense | — | 12 | Viaggio | |
+| Value adjustment | Revaluation | value adjustment | 29 | — new — | |
+| Voucher top-up | Income | — | 9 | Aggiunta voucher | |
+| Wealth tax | Expense | wealth tax | 22 | Tassa patrimoniale | |
 
-**Read down the `Order` column and the report appears**: 1 – 7 are the Income group, 8 – 23 the Expense group, 24 the Internal group, and 25 – 27 the Investments group that sits below Net ([§6.1](#61-report)). The numbering is contiguous and every category has one, which is what lets the report sort on a single field and still come out grouped.
+**Read down the `Order` column and the report appears**: 1 – 9 are the Income group, 10 – 25 the Expense group, 26 the Internal group, and 27 – 29 the Investments group that sits below Net ([§6.1](#61-report)). The numbering is contiguous and every category has one, which is what lets the report sort on a single field and still come out grouped.
 
 - **Value adjustment** carries the manual correction that realigns an account's balance with its real value when that value moves on its own. **A pension fund is the only case anything in the application asks for** — check 10 prompts a revaluation there and nowhere else ([§9](09-checks.md)), and the pension arithmetic of [§11.3](11-calculations.md#113-hypothetical-liquidation) is the only thing that reads the split of one account. **The role is read in one more place**: the *gains and costs* card sums it over the whole file and over every account, where it is mostly the pension fund's decade of growth ([§3.1](03-portfolio.md#31-behaviour)). **The category is not restricted to that account type**, though: it is legal on any cash account, and a term deposit accruing interest it has not yet been paid is the case where someone might reasonably use it ([§15](15-out-of-scope.md)). Nothing prompts for one there and nothing ever will in v1. It counts towards balances and the portfolio total and is excluded from every income and expense aggregate. Historical rows that used *Contribuzione fondo pensione* for this purpose must be remapped on migration.
+- **Interest**, **Dividends** and **Bonuses & cashback** are three categories carrying one role, `interest and dividends`, so the *gains and costs* card sums all three on its one line ([§3.1](03-portfolio.md#31-behaviour)), and in the report they are three rows of the Income group. They were one category, *Interest, dividends & bonuses*, until schema 2: **the upgrade that split it moved everything filed under it — every transaction, `manual` or `automatic`, and every rule — to *Bonuses & cashback*** and left the other two empty, the file having nothing that says which of its rows were interest and which dividends ([§12](12-storage.md)). Moving them is the user's to do, by hand or with a rule.
 - The **receipt tracked** column marks categories whose transactions are *expected* to carry a receipt state other than `na` — the document that ought to exist somewhere for that payment: the invoice for the electricity, the contract for the rent, and for *Salary* the payslip itself, which is also the record [§8.1](08-salaries.md#81-payslips) is built from. It changes nothing about what gets recorded: **receipt state is entered by hand and by nothing else**. It defaults to `na` everywhere, and the add-transaction form is the one place it can be given another value as the row is created ([§5.5](05-transactions.md#55-add-transaction)) — a row that arrives imported or duplicated is created `na` and moved on the row itself ([§5.1](05-transactions.md#51-columns)). **That is a statement about the application, not about the file**: the ten years of history are written by the migration script, which sets each row's state along with everything else it knows ([§12](12-storage.md), [§13.1](13-validation.md#131-how-it-behaves)).
 - **Check 13 therefore fails the moment a receipt-tracked row is imported.** **Check 14 says nothing at that moment** — it reads only rows already moved to `pending` ([§9](09-checks.md)).
 - An amount whose sign contradicts its category type is **legal and not flagged**.

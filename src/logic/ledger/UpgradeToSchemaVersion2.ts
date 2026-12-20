@@ -1,0 +1,174 @@
+import type { LedgerCategoryRetirement, LedgerUpgradeStep } from 'src/logic/ledger/LedgerUpgrade';
+import type { SpiccioliTranslationKey } from 'src/i18n/Translations';
+import type { LedgerId } from 'src/types/LedgerTypes';
+
+/**
+ * Schema 1 to schema 2: *Interest, dividends & bonuses* is split into *Interest*, *Dividends* and *Bonuses & cashback*.
+ *
+ * **Everything that pointed at the retired category moves to *Bonuses & cashback***, transactions and rules alike and whatever
+ * their category source, and the two other categories arrive empty: the file cannot say which of its rows were interest and
+ * which were dividends, so it says none were and leaves the user to move them.
+ *
+ * **The step is written against schema 2 and nothing later.** It carries its own copy of the report order that version reads
+ * rather than the seed's, so that a schema 3 renumbering the categories again does not change what this step writes; the
+ * three new categories take their names from the translation bundle like every other seeded name.
+ */
+
+const RETIRED_CATEGORY_ID = 'interest-dividends-and-bonuses';
+
+const RETIREMENT: LedgerCategoryRetirement = {
+	categoryId: RETIRED_CATEGORY_ID,
+	replacementCategoryId: 'bonuses-and-cashback',
+	replacementNameKey: 'categories.bonusesAndCashback'
+};
+
+interface AddedCategory {
+	id: LedgerId;
+	nameKey: SpiccioliTranslationKey;
+}
+
+// The three that take the retired one's place, all of them income carrying the role the retired one carried
+const ADDED_CATEGORIES: readonly AddedCategory[] = [
+	{ id: 'interest', nameKey: 'categories.interest' },
+	{ id: 'dividends', nameKey: 'categories.dividends' },
+	{ id: 'bonuses-and-cashback', nameKey: 'categories.bonusesAndCashback' }
+];
+
+// The report order of schema 2, which every category the file keeps is renumbered to
+const SCHEMA_2_ORDER: Readonly<Record<LedgerId, number>> = {
+	salary: 1,
+	'pension-fund-contribution': 2,
+	reimbursement: 3,
+	'gift-received': 4,
+	'other-income': 5,
+	interest: 6,
+	dividends: 7,
+	'bonuses-and-cashback': 8,
+	'voucher-top-up': 9,
+	'restaurants-and-bars': 10,
+	groceries: 11,
+	travel: 12,
+	'home-and-household': 13,
+	'rent-and-condominium-fees': 14,
+	electricity: 15,
+	'home-internet': 16,
+	'mobile-and-phone': 17,
+	entertainment: 18,
+	'other-expense': 19,
+	'bank-fees': 20,
+	'income-and-other-taxes': 21,
+	'wealth-tax': 22,
+	'culture-and-education': 23,
+	'health-and-personal-care': 24,
+	'technology-and-devices': 25,
+	'internal-transfer': 26,
+	'securities-purchase': 27,
+	'securities-sale': 28,
+	'value-adjustment': 29
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> => {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+};
+
+/**
+ * Repoints every record of one entity that pointed at the retired category.
+ * Anything that is not a record is passed through as it is, for the validation after the upgrade to refuse.
+ * @param records The entity's array, as the file holds it.
+ * @returns The records, and how many of them were repointed.
+ */
+const repoint = (records: unknown): { records: unknown; moved: number } => {
+	if(!Array.isArray(records)) {
+		return { records, moved: 0 };
+	}
+
+	let moved = 0;
+
+	const repointed = records.map((record: unknown) => {
+		if(!isRecord(record) || record.categoryId !== RETIRED_CATEGORY_ID) {
+			return record;
+		}
+
+		moved += 1;
+
+		return { ...record, categoryId: RETIREMENT.replacementCategoryId };
+	});
+
+	return { records: repointed, moved };
+};
+
+export const UPGRADE_TO_SCHEMA_VERSION_2: LedgerUpgradeStep = {
+	fromSchemaVersion: 1,
+	toSchemaVersion: 2,
+	retirements: [ RETIREMENT ],
+
+	upgrade: (rawDocument, translator) => {
+		if(!isRecord(rawDocument)) {
+			return { rawDocument, counts: {} };
+		}
+
+		const categories = Array.isArray(rawDocument.categories) ? rawDocument.categories : [];
+		const kept: unknown[] = [];
+		let categoriesRetired = 0;
+
+		for(const category of categories) {
+			if(!isRecord(category)) {
+				kept.push(category);
+				continue;
+			}
+
+			if(category.id === RETIRED_CATEGORY_ID) {
+				categoriesRetired += 1;
+				continue;
+			}
+
+			const order = typeof category.id === 'string' ? SCHEMA_2_ORDER[category.id] : undefined;
+			kept.push(order === undefined ? category : { ...category, order });
+		}
+
+		const keptIds = new Set(kept.filter(isRecord).map((category) => {
+			return category.id;
+		}));
+
+		for(const added of ADDED_CATEGORIES) {
+			if(keptIds.has(added.id)) {
+				continue;
+			}
+
+			kept.push({
+				id: added.id,
+				name: translator.t(added.nameKey),
+				type: 'income',
+				role: 'interest-and-dividends',
+				receiptTracked: false,
+				order: SCHEMA_2_ORDER[added.id]
+			});
+		}
+
+		// The seed writes the categories in the report's order, and so does this
+		kept.sort((left, right) => {
+			const leftOrder = isRecord(left) && typeof left.order === 'number' ? left.order : Number.MAX_SAFE_INTEGER;
+			const rightOrder = isRecord(right) && typeof right.order === 'number' ? right.order : Number.MAX_SAFE_INTEGER;
+
+			return leftOrder - rightOrder;
+		});
+
+		const transactions = repoint(rawDocument.transactions);
+		const rules = repoint(rawDocument.rules);
+
+		return {
+			rawDocument: {
+				...rawDocument,
+				schemaVersion: 2,
+				categories: Array.isArray(rawDocument.categories) ? kept : rawDocument.categories,
+				transactions: transactions.records,
+				rules: rules.records
+			},
+			counts: {
+				transactionsRecategorised: transactions.moved,
+				rulesRepointed: rules.moved,
+				categoriesRetired
+			}
+		};
+	}
+};

@@ -172,7 +172,7 @@ const sumCells = (rows: readonly CategoryReportRow[], years: readonly number[]):
  * to that figure.
  * @param options What the report is built from.
  * @param options.transactions Every transaction in the file.
- * @param options.categories The twenty-seven categories.
+ * @param options.categories The twenty-nine categories.
  * @param options.filters The years and the account.
  * @param options.today Today.
  * @returns The report.

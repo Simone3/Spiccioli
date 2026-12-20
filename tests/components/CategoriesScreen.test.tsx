@@ -50,11 +50,12 @@ describe('the category list tab', () => {
 
 		const rows = within(screen.getByRole('table', { name: 'Categories' })).getAllByRole('row');
 
-		// The heading row, the twenty-seven categories and the footer
-		expect(rows).toHaveLength(29);
+		// The heading row, the twenty-nine categories and the footer
+		expect(rows).toHaveLength(31);
 		expect(within(rows[1]).getByRole('cell', { name: 'Bank fees' })).toBeInTheDocument();
-		expect(within(rows[2]).getByRole('cell', { name: 'Culture & education' })).toBeInTheDocument();
-		expect(screen.getByText('27 categories · 2 transactions categorised')).toBeInTheDocument();
+		expect(within(rows[2]).getByRole('cell', { name: 'Bonuses & cashback' })).toBeInTheDocument();
+		expect(within(rows[3]).getByRole('cell', { name: 'Culture & education' })).toBeInTheDocument();
+		expect(screen.getByText('29 categories · 2 transactions categorised')).toBeInTheDocument();
 	});
 
 	test('marks the categories a receipt is expected for and leaves the rest with a dash', async() => {

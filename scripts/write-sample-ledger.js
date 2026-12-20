@@ -13,10 +13,10 @@ const { projectRoot } = require('./electron-bundle');
 
 const DEFAULT_OUTPUT_PATH = path.join(projectRoot, 'dist', 'sample-ledger.spiccioli');
 
-// §9.4. This build writes and reads version 1.
-const SCHEMA_VERSION = 1;
+// §9.4. This build writes and reads version 2.
+const SCHEMA_VERSION = 2;
 
-// §9.3. The twenty-seven seeded categories, with the type, role, receiptTracked and order of the functional analysis' §6.3. A file
+// §9.3. The twenty-nine seeded categories, with the type, role, receiptTracked and order of the functional analysis' §6.3. A file
 // written from scratch carries all of them, and an id that is not on this list is refused.
 const CATEGORIES = [
 	{ id: 'salary', name: 'Salary', type: 'income', role: 'salary', receiptTracked: true, order: 1 },
@@ -24,28 +24,30 @@ const CATEGORIES = [
 	{ id: 'reimbursement', name: 'Reimbursement', type: 'income', role: null, receiptTracked: false, order: 3 },
 	{ id: 'gift-received', name: 'Gift received', type: 'income', role: null, receiptTracked: false, order: 4 },
 	{ id: 'other-income', name: 'Other income', type: 'income', role: null, receiptTracked: false, order: 5 },
-	{ id: 'interest-dividends-and-bonuses', name: 'Interest, dividends & bonuses', type: 'income', role: 'interest-and-dividends', receiptTracked: false, order: 6 },
-	{ id: 'voucher-top-up', name: 'Voucher top-up', type: 'income', role: null, receiptTracked: false, order: 7 },
-	{ id: 'restaurants-and-bars', name: 'Restaurants & bars', type: 'expense', role: null, receiptTracked: false, order: 8 },
-	{ id: 'groceries', name: 'Groceries', type: 'expense', role: null, receiptTracked: false, order: 9 },
-	{ id: 'travel', name: 'Travel', type: 'expense', role: null, receiptTracked: false, order: 10 },
-	{ id: 'home-and-household', name: 'Home & household', type: 'expense', role: null, receiptTracked: false, order: 11 },
-	{ id: 'rent-and-condominium-fees', name: 'Rent & condominium fees', type: 'expense', role: null, receiptTracked: true, order: 12 },
-	{ id: 'electricity', name: 'Electricity', type: 'expense', role: null, receiptTracked: true, order: 13 },
-	{ id: 'home-internet', name: 'Home internet', type: 'expense', role: null, receiptTracked: true, order: 14 },
-	{ id: 'mobile-and-phone', name: 'Mobile & phone', type: 'expense', role: null, receiptTracked: true, order: 15 },
-	{ id: 'entertainment', name: 'Entertainment', type: 'expense', role: null, receiptTracked: false, order: 16 },
-	{ id: 'other-expense', name: 'Other expense', type: 'expense', role: null, receiptTracked: false, order: 17 },
-	{ id: 'bank-fees', name: 'Bank fees', type: 'expense', role: 'bank-fees', receiptTracked: false, order: 18 },
-	{ id: 'income-and-other-taxes', name: 'Income & other taxes', type: 'expense', role: null, receiptTracked: true, order: 19 },
-	{ id: 'wealth-tax', name: 'Wealth tax', type: 'expense', role: 'wealth-tax', receiptTracked: false, order: 20 },
-	{ id: 'culture-and-education', name: 'Culture & education', type: 'expense', role: null, receiptTracked: false, order: 21 },
-	{ id: 'health-and-personal-care', name: 'Health & personal care', type: 'expense', role: null, receiptTracked: false, order: 22 },
-	{ id: 'technology-and-devices', name: 'Technology & devices', type: 'expense', role: null, receiptTracked: false, order: 23 },
-	{ id: 'internal-transfer', name: 'Internal transfer', type: 'internal', role: 'internal-transfer', receiptTracked: false, order: 24 },
-	{ id: 'securities-purchase', name: 'Securities purchase', type: 'investment', role: 'securities-purchase', receiptTracked: false, order: 25 },
-	{ id: 'securities-sale', name: 'Securities sale', type: 'divestment', role: 'securities-sale', receiptTracked: false, order: 26 },
-	{ id: 'value-adjustment', name: 'Value adjustment', type: 'revaluation', role: 'value-adjustment', receiptTracked: false, order: 27 }
+	{ id: 'interest', name: 'Interest', type: 'income', role: 'interest-and-dividends', receiptTracked: false, order: 6 },
+	{ id: 'dividends', name: 'Dividends', type: 'income', role: 'interest-and-dividends', receiptTracked: false, order: 7 },
+	{ id: 'bonuses-and-cashback', name: 'Bonuses & cashback', type: 'income', role: 'interest-and-dividends', receiptTracked: false, order: 8 },
+	{ id: 'voucher-top-up', name: 'Voucher top-up', type: 'income', role: null, receiptTracked: false, order: 9 },
+	{ id: 'restaurants-and-bars', name: 'Restaurants & bars', type: 'expense', role: null, receiptTracked: false, order: 10 },
+	{ id: 'groceries', name: 'Groceries', type: 'expense', role: null, receiptTracked: false, order: 11 },
+	{ id: 'travel', name: 'Travel', type: 'expense', role: null, receiptTracked: false, order: 12 },
+	{ id: 'home-and-household', name: 'Home & household', type: 'expense', role: null, receiptTracked: false, order: 13 },
+	{ id: 'rent-and-condominium-fees', name: 'Rent & condominium fees', type: 'expense', role: null, receiptTracked: true, order: 14 },
+	{ id: 'electricity', name: 'Electricity', type: 'expense', role: null, receiptTracked: true, order: 15 },
+	{ id: 'home-internet', name: 'Home internet', type: 'expense', role: null, receiptTracked: true, order: 16 },
+	{ id: 'mobile-and-phone', name: 'Mobile & phone', type: 'expense', role: null, receiptTracked: true, order: 17 },
+	{ id: 'entertainment', name: 'Entertainment', type: 'expense', role: null, receiptTracked: false, order: 18 },
+	{ id: 'other-expense', name: 'Other expense', type: 'expense', role: null, receiptTracked: false, order: 19 },
+	{ id: 'bank-fees', name: 'Bank fees', type: 'expense', role: 'bank-fees', receiptTracked: false, order: 20 },
+	{ id: 'income-and-other-taxes', name: 'Income & other taxes', type: 'expense', role: null, receiptTracked: true, order: 21 },
+	{ id: 'wealth-tax', name: 'Wealth tax', type: 'expense', role: 'wealth-tax', receiptTracked: false, order: 22 },
+	{ id: 'culture-and-education', name: 'Culture & education', type: 'expense', role: null, receiptTracked: false, order: 23 },
+	{ id: 'health-and-personal-care', name: 'Health & personal care', type: 'expense', role: null, receiptTracked: false, order: 24 },
+	{ id: 'technology-and-devices', name: 'Technology & devices', type: 'expense', role: null, receiptTracked: false, order: 25 },
+	{ id: 'internal-transfer', name: 'Internal transfer', type: 'internal', role: 'internal-transfer', receiptTracked: false, order: 26 },
+	{ id: 'securities-purchase', name: 'Securities purchase', type: 'investment', role: 'securities-purchase', receiptTracked: false, order: 27 },
+	{ id: 'securities-sale', name: 'Securities sale', type: 'divestment', role: 'securities-sale', receiptTracked: false, order: 28 },
+	{ id: 'value-adjustment', name: 'Value adjustment', type: 'revaluation', role: 'value-adjustment', receiptTracked: false, order: 29 }
 ];
 
 // §9.2. An id is any non-empty string that is unique within its entity, and it is never shown to the user, so a migration script is free

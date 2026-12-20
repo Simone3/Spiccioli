@@ -9,9 +9,9 @@ import { getFileName } from 'src/logic/format/FilePathDisplay';
 /**
  * The second panel of the launch screen: the file was written by an older version and has to be converted.
  *
- * It names both schema versions, **states the backup in the sentence rather than in a footnote**, says that the rules will be
- * re-applied to every automatically categorised transaction as part of the upgrade, and says plainly what stops working
- * afterwards. Cancelling writes nothing at all and the launch screen returns.
+ * It names both schema versions, **states the backup in the sentence rather than in a footnote**, names every category the
+ * upgrade retires with where its transactions and rules go, says that the rules will be re-applied to every automatically
+ * categorised transaction as part of the upgrade, and says plainly what stops working afterwards. Cancelling writes nothing at all and the launch screen returns.
  *
  * **A pre-upgrade copy that cannot be written stops the upgrade.** The reason the system gave is stated here and the panel
  * offers Retry and Cancel; nothing has been written to the file either way.
@@ -49,6 +49,20 @@ export const UpgradeDialog = (): ReactElement => {
 						count: preferences.backupCount
 					})}
 				</p>
+				{upgradePrompt.retirements.map((retirement) => {
+					return (
+						<p key={retirement.retiredName} className='launch-screen-hint'>
+							{retirement.transactions > 0 ?
+								t('upgrade.categoryRetired', {
+									retired: retirement.retiredName,
+									replacement: retirement.replacementName,
+									count: retirement.transactions
+								}) :
+								t('upgrade.emptyCategoryRetired', { retired: retirement.retiredName })}
+							{retirement.rules > 0 && ` ${t('upgrade.rulesRepointed', { replacement: retirement.replacementName, count: retirement.rules })}`}
+						</p>
+					);
+				})}
 				<p className='launch-screen-hint'>{t('upgrade.rulesReapplied')}</p>
 				<p className='launch-screen-hint'>{t('upgrade.irreversible', { fromSchemaVersion: upgradePrompt.fromSchemaVersion })}</p>
 

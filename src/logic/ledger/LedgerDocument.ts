@@ -16,7 +16,7 @@ import type { LedgerDocument, LedgerId } from 'src/types/LedgerTypes';
  * A file at a **later** version is refused: this build cannot know what was added after it. A file at an **earlier** one is
  * upgraded, once, with the user's consent.
  */
-export const LEDGER_SCHEMA_VERSION = 1;
+export const LEDGER_SCHEMA_VERSION = 2;
 
 /**
  * Creates the identity of a new record.
@@ -43,7 +43,7 @@ export const nextInsertionSeq = (records: readonly { insertionSeq: number }[]): 
 };
 
 /**
- * Builds the document a new file is written with: the twenty-seven categories, and nothing else at all.
+ * Builds the document a new file is written with: the twenty-nine categories, and nothing else at all.
  * @param translator The wording the seeded category names are copied from.
  * @returns A document at the current schema version.
  */

@@ -6,7 +6,7 @@ import { useTranslator } from 'src/i18n/TranslationContext';
 import type { Category, LedgerId } from 'src/types/LedgerTypes';
 
 /**
- * The twenty-seven categories, and the only place the whole taxonomy is visible at once.
+ * The twenty-nine categories, and the only place the whole taxonomy is visible at once.
  *
  * **Read-only**: they are seeded into every file and adding, renaming or removing one is a change to the application rather than
  * a setting. **This list is alphabetical**, like every picker and every filter; the report is the one table that reads in the

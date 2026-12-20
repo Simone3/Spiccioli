@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { makeSeededDocument, renderApp, stubLedgerBridge } from '../testUtils';
 import { LEDGER_SCHEMA_VERSION } from 'src/logic/ledger/LedgerDocument';
 import { writeLedgerDocument } from 'src/logic/ledger/LedgerWriter';
+import type { LedgerWriteResult, UpgradeLedgerRequest } from 'src/types/LedgerIpcTypes';
 
 describe('the launch screen', () => {
 	test('is what the application opens with, and never reopens the last file on its own', async() => {
@@ -64,6 +65,49 @@ describe('the launch screen', () => {
 			expect(screen.getByRole('heading', { name: 'Portfolio', level: 1 })).toBeInTheDocument();
 		});
 		expect(screen.queryByText('Choose a file to open')).not.toBeInTheDocument();
+	});
+
+	test('names the category a schema 1 file loses before upgrading it, and opens the result', async() => {
+		const completeUpgrade = vi.fn<(request: UpgradeLedgerRequest) => Promise<LedgerWriteResult>>(() => {
+			return Promise.resolve({ ok: true, savedAt: '2026-08-08T10:00:00.000Z' });
+		});
+		const raw = JSON.parse(writeLedgerDocument(makeSeededDocument())) as Record<string, unknown>;
+		const categories = (raw.categories as Record<string, unknown>[]).filter((category) => {
+			return ![ 'interest', 'dividends', 'bonuses-and-cashback' ].includes(category.id as string);
+		});
+
+		categories.push({ id: 'interest-dividends-and-bonuses', name: 'Interest, dividends & bonuses', type: 'income', role: 'interest-and-dividends', receiptTracked: false, order: 6 });
+		raw.schemaVersion = 1;
+		raw.categories = categories;
+		raw.rules = [ { id: 'rule-1', order: 1, substring: 'CASHBACK', categoryId: 'interest-dividends-and-bonuses' } ];
+
+		stubLedgerBridge({
+			getRecentFiles: () => {
+				return Promise.resolve([ { filePath: '/Documents/finances.spiccioli', lastOpenedAt: new Date(2026, 7, 7).toISOString(), missing: false } ]);
+			},
+			readFile: () => {
+				return Promise.resolve({
+					outcome: 'read',
+					filePath: '/Documents/finances.spiccioli',
+					contents: JSON.stringify(raw),
+					sizeBytes: 100
+				});
+			},
+			completeUpgrade
+		});
+
+		renderApp();
+		await userEvent.click(await screen.findByRole('button', { name: /finances\.spiccioli/ }));
+
+		expect(await screen.findByText('This file must be upgraded')).toBeInTheDocument();
+		expect(screen.getByText(/“Interest, dividends & bonuses” is retired\. Nothing is filed under it\. The 1 rule pointing at it now points at “Bonuses & cashback”\./)).toBeInTheDocument();
+
+		await userEvent.click(screen.getByRole('button', { name: 'Back up and upgrade' }));
+
+		await waitFor(() => {
+			expect(screen.getByRole('heading', { name: 'Portfolio', level: 1 })).toBeInTheDocument();
+		});
+		expect(completeUpgrade).toHaveBeenCalledWith(expect.objectContaining({ fromSchemaVersion: 1, toSchemaVersion: 2, rulesRepointed: 1, categoriesRetired: 1 }));
 	});
 
 	// A ledger handed over by the operating system reaches the window through the main process holding it and this side taking it,

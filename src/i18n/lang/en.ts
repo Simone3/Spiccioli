@@ -79,6 +79,15 @@ export const EN_TRANSLATIONS = {
 			one: 'Opening it will convert it to schema {toSchemaVersion}. A copy of the file as it stands is written to the backup folder first, and it is the one backup kept there — move it elsewhere if you want to keep it. If that copy cannot be written the upgrade does not run.',
 			other: 'Opening it will convert it to schema {toSchemaVersion}. A copy of the file as it stands is written to the backup folder first, as one of the {count} backups kept there — it will be rotated out in time, so move it elsewhere if you want to keep it. If that copy cannot be written the upgrade does not run.'
 		},
+		categoryRetired: {
+			one: '“{retired}” is retired, and the {count} transaction filed under it moves to “{replacement}”, whether it was categorised by a rule or by hand.',
+			other: '“{retired}” is retired, and the {count} transactions filed under it move to “{replacement}”, whether they were categorised by a rule or by hand.'
+		},
+		emptyCategoryRetired: '“{retired}” is retired. Nothing is filed under it.',
+		rulesRepointed: {
+			one: 'The {count} rule pointing at it now points at “{replacement}”.',
+			other: 'The {count} rules pointing at it now point at “{replacement}”.'
+		},
 		rulesReapplied: 'The categorisation rules are re-applied to every automatically categorised transaction as part of the upgrade. Categories you set by hand are not touched.',
 		irreversible: 'After the upgrade, versions of Spiccioli that read schema {fromSchemaVersion} will no longer be able to open it.',
 		backupFailed: 'The copy could not be written, so nothing has been changed: {message}',
@@ -2048,7 +2057,7 @@ export const EN_TRANSLATIONS = {
 		}
 	},
 
-	// The twenty-seven categories seeded into every new file. They are wording, so they live here; the seed copies them into the
+	// The twenty-nine categories seeded into every new file. They are wording, so they live here; the seed copies them into the
 	// file as it writes it, and the ids they are stored under are fixed in code.
 	categories: {
 		salary: 'Salary',
@@ -2056,7 +2065,9 @@ export const EN_TRANSLATIONS = {
 		reimbursement: 'Reimbursement',
 		giftReceived: 'Gift received',
 		otherIncome: 'Other income',
-		interestDividendsAndBonuses: 'Interest, dividends & bonuses',
+		interest: 'Interest',
+		dividends: 'Dividends',
+		bonusesAndCashback: 'Bonuses & cashback',
 		voucherTopUp: 'Voucher top-up',
 		restaurantsAndBars: 'Restaurants & bars',
 		groceries: 'Groceries',
