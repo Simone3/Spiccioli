@@ -19,7 +19,7 @@ const REACT_BUILD_DIRECTORY = 'build';
 
 // The renderer only ever runs in the Chromium that Electron bundles, so the output is not downlevelled for other browsers.
 // This replaces the browser list that Create React App used to read from "package.json".
-const ELECTRON_CHROMIUM_TARGET = 'chrome150';
+const ELECTRON_CHROMIUM_TARGET = 'chrome156';
 
 // The Content-Security-Policy the development server needs on top of the one "index.html" ships: React Fast Refresh installs its runtime
 // through an inline module script, and the hot update channel is a WebSocket back to the development server

@@ -1,8 +1,25 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { afterAll, beforeAll } from 'vitest';
 import { makeAccount, makeInstitution, makeRule, makeSeededDocument, makeTransaction, renderOpenLedger, stubImportBridge } from '../testUtils';
 import type { LedgerDocument } from 'src/types/LedgerTypes';
 import type { ReadImportFileResult } from 'src/types/ImportIpcTypes';
+
+/**
+ * The pasted rows are fixed dates, and whether one of them is in the future is asked of the day the test runs on: left on the real
+ * clock, the 7th of November 2026 stops being a future date on that day and the assertion rots on the calendar rather than on the code.
+ *
+ * Only `Date` is stood in for. The timers stay real, so the polling `findBy*` queries and `userEvent` still resolve here.
+ */
+const TODAY = new Date('2026-08-20T09:00:00');
+
+beforeAll(() => {
+	vi.useFakeTimers({ toFake: [ 'Date' ], now: TODAY });
+});
+
+afterAll(() => {
+	vi.useRealTimers();
+});
 
 const withRecords = (overrides: Partial<LedgerDocument> = {}): LedgerDocument => {
 	return {

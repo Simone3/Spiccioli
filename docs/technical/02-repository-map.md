@@ -11,7 +11,7 @@ Every non-generated file in the repository and what it is for. Generated folders
 | File | Purpose |
 | --- | --- |
 | `package.json` | Scripts, exact dependency versions, and the `productName` and `version` the packaged application carries |
-| `tsconfig.json` | Strict TypeScript, `baseUrl: "."`, covering `src` and `tests` — which is what makes `src/...` imports resolve |
+| `tsconfig.json` | Strict TypeScript, a `paths` entry mapping `src/*` to `./src/*`, covering `src` and `tests` — the entry is what makes `src/...` imports resolve |
 | `eslint.config.js` | The flat ESLint config: style, TypeScript, import, React, JSDoc and Vitest rules, plus the rule that keeps `src/framework` from importing application code |
 | `vite.config.mts` | The renderer bundle and the Vitest configuration, in one file |
 | `forge.config.js` | Electron Forge: the application identity, the four makers, the fuses applied at package time, and what is kept out of the package — which is the whole of `node_modules` but `electron-log`, everything else being inside the two bundles already ([§3.6](03-build-and-run.md#36-packaging)) |

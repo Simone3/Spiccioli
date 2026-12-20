@@ -6,7 +6,7 @@
 
 ## 3.1 Requirements
 
-Node 24 or later, which is the version Electron bundles and what `engines.node` in `package.json` asks for. Then:
+Node 26 or later, which is what `engines.node` in `package.json` asks for and what the release workflow builds with. It runs the toolchain only: the main process of a running Spiccioli is on the Node that Electron bundles, which is older, so `@types/node` follows that one rather than this. Then:
 
 ```sh
 npm install
@@ -39,7 +39,7 @@ The renderer and the Electron sources are different targets, so they are built b
 | Tool | Vite | esbuild |
 | Entry | `index.html` → `src/index.tsx` | `src/main/Main.ts`, `src/main/preload/Preload.ts` |
 | Output | `build/` | `dist/electron/` |
-| Target | `chrome150` — the renderer only ever runs in the Chromium Electron bundles, so nothing is downlevelled for other browsers | `node20`, CommonJS |
+| Target | `chrome156` — the renderer only ever runs in the Chromium Electron bundles, so nothing is downlevelled for other browsers | `node20`, CommonJS |
 | Config | `vite.config.mts` | `scripts/electron-bundle.js` |
 
 `electron` and `electron-log` are external to the esbuild bundle: they are resolved at runtime rather than bundled in.
