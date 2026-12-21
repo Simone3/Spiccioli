@@ -1,33 +1,35 @@
 
 # current
 
-deposits in investment gains
-	register accrued / payed interets
-	check that actual payments are correct
-	one or more lines with percentage, start and end date, on what amount (whole balance, extra balance after day x, fixed, etc.)
 
-attributing dividends and coupons to the holding that produced them, giving total return instead of price-only
 
-total investment gains by year view
 
-taxes check on all accounts? (wealth taxes, imposta di bollo, etc.)
 
-custom update workflow that drives you in the update, possibly automated in the future - resumable if you put it in background
+
 
 in bulk import page, move account selection to the left (first thing)
 
-unicredit export?
+unicredit export
 
 "receipt" filter: two values for N/A -> N/A (not required) or N/A (missing) or something like that
 	or new filter by "categorized with receipt required"
 
 fix pension fund check: on 28/11 on Cometa was still "In attesa del val. quota" but check fails for jul-aug-sep salaries
 
+trade rep export reads GROSS values for account transactions for interest payouts and dividends!
+	also reads 0 for stamp duties?
+
+not found files should still be clickable or at least refreshed when the list is shown
+
 "check balance" function that shows you each account at a time with an ok button - also linked check that checks if done recently
 	or field to set somewhere and check simply compares balance and sum of movements?
 
-trade rep export reads GROSS values for account transactions for interest payouts and dividends!
-	also reads 0 for stamp duties?
+custom update workflow that drives you in the update, possibly automated in the future - resumable if you put it in background
+
+
+
+
+
 
 
 # maybe in the future
@@ -55,6 +57,8 @@ sortable columns
 keyboard shortcuts
 
 command palette / global search across accounts, transactions, securities and payslips
+
+taxes check on all accounts? (wealth taxes, imposta di bollo, etc.)
 
 ## portfolio
 
@@ -93,6 +97,11 @@ a per-category trend line across years
 a monthly cash-flow chart
 
 ## deposits
+
+define deposit account interests
+	define one or more lines with percentage, start and end date, on what amount (whole balance, extra balance after day x, fixed, etc.), when payout happens (at end of month, at date, etc.)
+	it is only useful to check if the actual payout matches what was expected
+	see "Deposit account interest tracking" chat
 
 term-deposit maturity dates, with reminders
 
