@@ -1,0 +1,120 @@
+src/components/common/LineChart.tsx
+  s_62b10bab528bcc::t_7ee59fd384b107 6
+src/components/returns/ReturnYearDetail.tsx
+  s_62b10bab528bcc::t_84cf1b9d04148d 1-23,25-32,48-76,99-101,103-137,139-152
+  s_62b10bab528bcc::t_c33773839c79ed 96
+  s_62b10bab528bcc::t_9839b60a233061 24,33-47,77-95,97-98,102,138
+src/components/returns/ReturnsScreen.tsx
+  s_62b10bab528bcc::t_84572ecdc6ed71 1-22,32-125
+  s_62b10bab528bcc::t_b260a118166ce4 23-31
+src/components/shell/AppShell.tsx
+  s_62b10bab528bcc::t_6dfbcaf58872e0 10,66
+src/logic/ledger/UpgradeToSchemaVersion2.ts
+  s_62b10bab528bcc::t_5e4fc813c03201 9-12,36,43
+src/components/common/BarChart.css
+  s_62b10bab528bcc::t_c038a3de8485e4 1-97
+tests/components/BarChart.test.tsx
+  s_62b10bab528bcc::t_af0b9795233c4d 1-74
+src/logic/portfolio/Returns.ts
+  s_62b10bab528bcc::t_22ce9fc9fb8680 552-555,559-562,602
+  s_62b10bab528bcc::t_c33773839c79ed 329
+  s_62b10bab528bcc::t_229d87c9246300 1-328,330-551,556-558,563-601,603-641
+src/components/shell/AppRoutes.ts
+  s_62b10bab528bcc::t_6dfbcaf58872e0 4,15,37
+tests/logic/Returns.test.ts
+  s_62b10bab528bcc::t_83a01c59ff7c82 1-233,235-238,246-280
+  s_62b10bab528bcc::t_38e67148dd3522 239-240,243,245
+  s_62b10bab528bcc::t_1451e3ae283fe9 234,241-242,244
+src/components/common/BarChart.tsx
+  s_62b10bab528bcc::t_7ee59fd384b107 18
+  s_62b10bab528bcc::t_e63580524ef9eb 1-2,15-17,19-233,245-252
+  s_62b10bab528bcc::t_54b123510d6892 3-14,234-244
+src/components/returns/ReturnsHeadline.tsx
+  s_62b10bab528bcc::t_67ccb9fb6dd26f 1-77
+scripts/write-sample-ledger.js
+  s_62b10bab528bcc::t_5e4fc813c03201 29
+src/contexts/ScreenMemoryContext.tsx
+  s_62b10bab528bcc::t_6dfbcaf58872e0 45
+src/components/common/PieChart.tsx
+  s_62b10bab528bcc::t_7ee59fd384b107 6
+tests/components/AppShell.test.tsx
+  s_62b10bab528bcc::t_35940b3dc996c7 6,11
+src/components/shell/Sidebar.tsx
+  s_62b10bab528bcc::t_957aaec78de274 11
+src/components/returns/ReturnYearsTable.tsx
+  s_62b10bab528bcc::t_2a3ad3bf6a7c72 1-133
+CLAUDE.md
+  s_62b10bab528bcc::t_0a4e4eefb39927 9,51
+src/components/common/TabBar.tsx
+  s_62b10bab528bcc::t_7ee59fd384b107 8-9
+src/logic/portfolio/NetWorthSeries.ts
+  s_62b10bab528bcc::t_bc637d855c1bb3 71
+tests/components/ReturnsScreen.test.tsx
+  s_62b10bab528bcc::t_5dc4c3fef2dd9f 70,93
+  s_62b10bab528bcc::t_b9ee14ecf4f400 1-69,71-92,94-95
+src/logic/investments/AnnualisedReturn.ts
+  s_62b10bab528bcc::t_bc637d855c1bb3 76-80,84-86,170-175,189
+src/i18n/lang/en.ts
+  s_62b10bab528bcc::t_957aaec78de274 99
+  s_62b10bab528bcc::t_7c49309eab0c23 103,117,241-309,322-323,336-372
+  s_62b10bab528bcc::t_f5382a0f4df9c5 181
+  s_62b10bab528bcc::t_506439217a1339 310-321,324-335
+  s_62b10bab528bcc::t_5e4e4615c1ac2e 373-375
+docs/technical/02-repository-map.md
+  s_62b10bab528bcc::t_0a4e4eefb39927 69,72,92,113
+  s_62b10bab528bcc::t_7ee59fd384b107 70
+docs/technical/06-styling.md
+  s_62b10bab528bcc::t_0a4e4eefb39927 50
+src/components/returns/ReturnsScreen.css
+  s_62b10bab528bcc::t_a26594df21fefd 1-174
+src/logic/ledger/LedgerUpgrade.ts
+  s_62b10bab528bcc::t_5e4fc813c03201 12
+  s_62b10bab528bcc::t_87fc5f9b96c866 13
+docs/technical/09-file-format.md
+  s_62b10bab528bcc::t_87fc5f9b96c866 209,238
+src/components/returns/ReturnKindsTable.tsx
+  s_62b10bab528bcc::t_2c934e527670ec 1-123
+src/types/LedgerTypes.ts
+  s_62b10bab528bcc::t_5e4fc813c03201 110
+docs/technical/08-decisions.md
+  s_62b10bab528bcc::t_0a4e4eefb39927 23-24
+docs/technical/08-decisions-why.md
+  s_62b10bab528bcc::t_7ee59fd384b107 21
+  s_62b10bab528bcc::t_0a4e4eefb39927 22
+src/logic/portfolio/GainsAndCosts.ts
+  s_62b10bab528bcc::t_f5382a0f4df9c5 12,17-19,32,40,88
+tests/logic/NetWorth.test.ts
+  s_62b10bab528bcc::t_0cb22e322bbdcb 297,300-301
+docs/functional/specs/06-categories.md
+  s_62b10bab528bcc::t_87fc5f9b96c866 112
+src/logic/ledger/SeededCategories.ts
+  s_62b10bab528bcc::t_5e4fc813c03201 35
+src/components/returns/ReturnsChart.tsx
+  s_62b10bab528bcc::t_686c86ea5ce0c5 30-31,33,57
+  s_62b10bab528bcc::t_4ee602cac42208 1-29,32,34-56,58-102
+src/components/returns/ReturnsFormat.ts
+  s_62b10bab528bcc::t_e174ee3e34ad9d 1-12,14-38,42-50,54-69
+  s_62b10bab528bcc::t_506439217a1339 13
+  s_62b10bab528bcc::t_c33773839c79ed 39-41,51-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "461cd36921f32b06c002f932abf028caa5e13155",
+  "prompts": {},
+  "humans": {
+    "h_08e8a5184a38af": {
+      "author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_62b10bab528bcc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4d7d33c5-376f-4e25-8609-fa2e4cf481c1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  }
+}
