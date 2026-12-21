@@ -31,15 +31,17 @@ const isLastDayOfMonth = (date: IsoDate): boolean => {
 };
 
 /**
- * The month and year the file starts in, which is what the headline is measured since.
+ * The month and year the file starts in, which is what the headline is measured since, and whether its rate is a yearly one.
  * @param translator The translator.
  * @param date The file's first day.
- * @returns *since March 2016*.
+ * @param annualised Whether the headline is annualised, which it is once the file has a year behind it.
+ * @returns *since March 2016*, or *since March 2026 · not annualised*.
  */
-export const sinceLabel = (translator: SpiccioliTranslator, date: IsoDate): string => {
+export const sinceLabel = (translator: SpiccioliTranslator, date: IsoDate, annualised: boolean): string => {
 	const { t } = translator;
+	const values = { month: t(`returns.monthsLong.${monthKeyOf(date)}`), year: date.slice(0, 4) };
 
-	return t('returns.since', { month: t(`returns.monthsLong.${monthKeyOf(date)}`), year: date.slice(0, 4) });
+	return annualised ? t('returns.since', values) : t('returns.sinceShort', values);
 };
 
 /**

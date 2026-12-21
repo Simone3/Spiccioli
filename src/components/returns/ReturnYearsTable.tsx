@@ -27,6 +27,9 @@ export interface ReturnYearsTableProps {
 	// The year whose bar the pointer is over, if any
 	pointedYear: number | undefined;
 
+	// How old a price may be before a year end it values is marked, which the mark's note names
+	priceStalenessDays: number;
+
 	onSelect: (year: number) => void;
 }
 
@@ -37,10 +40,11 @@ export interface ReturnYearsTableProps {
  * @param props.kinds The kinds the file holds.
  * @param props.selectedYear The year shown in detail.
  * @param props.pointedYear The year the chart is being pointed at.
+ * @param props.priceStalenessDays How old a price may be before a year end it values is marked.
  * @param props.onSelect What choosing a year does.
  * @returns The card.
  */
-export const ReturnYearsTable = ({ years, kinds, selectedYear, pointedYear, onSelect }: ReturnYearsTableProps): ReactElement => {
+export const ReturnYearsTable = ({ years, kinds, selectedYear, pointedYear, priceStalenessDays, onSelect }: ReturnYearsTableProps): ReactElement => {
 	const translator = useTranslator();
 	const { t } = translator;
 	const formatter = useFormatter();
@@ -76,7 +80,7 @@ export const ReturnYearsTable = ({ years, kinds, selectedYear, pointedYear, onSe
 							}}>
 							{label}
 						</button>
-						{year.fromCost && <HintNote align='left'>{t('returns.years.fromCost')}</HintNote>}
+						{year.withoutRecentPrice && <HintNote align='left'>{t('returns.years.withoutRecentPrice', { count: priceStalenessDays })}</HintNote>}
 					</span>
 				);
 			}

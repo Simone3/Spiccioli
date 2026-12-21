@@ -35,7 +35,7 @@ const STACKS: readonly { key: ChartStack; tone: BarChartSeries['tone']; sources:
 	{ key: 'dividends', tone: 2, sources: [ 'dividends' ] },
 	{ key: 'revaluations', tone: 3, sources: [ 'revaluations' ] },
 	{ key: 'price-movement', tone: 4, sources: [ 'price-movement' ] },
-	{ key: 'costs', tone: 5, sources: [ 'bank-fees', 'wealth-tax', 'tax-on-sales' ] }
+	{ key: 'costs', tone: 5, sources: [ 'bank-fees', 'wealth-tax', 'tax-on-gains' ] }
 ];
 
 /**

@@ -247,15 +247,19 @@ export const EN_TRANSLATIONS = {
 		},
 		reviewChecks: 'Review',
 
-		// The headline, the gain beside it and the month the file starts in under both
+		// The headline, the gain beside it and the month the file starts in under both — and the same while the file is under a year old,
+		// when the rate is what those months earned and not a yearly one
 		headline: 'Annualised return',
+		headlineShort: 'Return',
 		headlineGain: 'Gain',
 		since: 'since {month} {year}',
-		headlineNote: 'The yearly rate all of your money earned since the file began, counting when each euro came in and when it left. Pay, spending and moves between your own accounts are not gains; interest, dividends, price movement and revaluations are, less the fees and the taxes already paid.',
+		sinceShort: 'since {month} {year} · not annualised',
+		headlineNote: 'The yearly rate all of your money earned since the file began, counting when each euro came in and when it left. Pay, spending and moves between your own accounts are not gains; interest, dividends, price movement and revaluations are, less the fees and the taxes — those already paid and those selling would still carry.',
+		headlineNoteShort: 'What all of your money earned since the file began, over those months — not a yearly rate, there being less than a year to measure. Pay, spending and moves between your own accounts are not gains; interest, dividends, price movement and revaluations are, less the fees and the taxes — those already paid and those selling would still carry.',
 
 		// The one statement of what every figure on the screen is measured on
-		basis: 'After the taxes already paid, before the taxes still to come.',
-		basisNote: 'Counted: the tax withheld on interest, dividends and sales, the wealth tax, bank fees and commissions. Not taken off: {amount} — the tax that selling your holdings today would carry, their sell fees, and the pension funds’ exit tax. Net worth on Portfolio takes them off; these figures do not.',
+		basis: 'After every tax, including those still to come.',
+		basisNote: 'Counted: the tax withheld on interest, dividends and sales, the wealth tax, bank fees and commissions, and the tax and sell fee that selling your holdings would carry, estimated at today’s rates. The pension funds’ exit tax is taken off what you pay in, being a tax on contributions rather than on what they earn. Every value here is the one net worth on Portfolio uses.',
 		omitted: {
 			one: '1 position is left out — never priced, or sold beyond what was bought.',
 			other: '{count} positions are left out — never priced, or sold beyond what was bought.'
@@ -272,8 +276,8 @@ export const EN_TRANSLATIONS = {
 		kindNotes: {
 			'idle-cash': 'Current accounts, cash and meal vouchers: money kept to be spent. Its gain is whatever interest it was paid, less its fees and its wealth tax.',
 			deposits: 'Deposit accounts and term deposits. Its gain is the interest credited, less the wealth tax. A term deposit that pays at maturity shows nothing until it does.',
-			securities: 'Every brokerage account and the broker’s cash account beside it, so money left uninvested there counts against the rate. Its gain is price movement and dividends, less commissions, the tax withheld and the wealth tax. Not the annualised return on Investments, which is the positions alone and before tax.',
-			pension: 'Every pension fund, before its exit tax. Its gain is the revaluations recorded on it; the contributions are money paid in, not gain.'
+			securities: 'Every brokerage account and the broker’s cash account beside it, so money left uninvested there counts against the rate. Its gain is price movement and dividends, less commissions, the wealth tax and the tax on gains — withheld on what was sold, estimated on what is still held. Not the annualised return on Investments, which is the positions alone and before tax.',
+			pension: 'Every pension fund, after its exit tax. Its gain is the revaluations recorded on it. The contributions are money paid in, not gain, and the exit tax comes off them as they are paid in, being a tax on what was paid in rather than on what it earned.'
 		},
 
 		kindsTable: {
@@ -285,7 +289,8 @@ export const EN_TRANSLATIONS = {
 				gain: 'Gain',
 				rate: 'Annualised return'
 			},
-			valueNote: 'Each kind before the tax that selling would carry and before the pension exit tax — the gross balance on Portfolio, account by account.',
+			valueNote: 'Each kind after the tax and sell fee that selling would carry and after the pension exit tax — the balance on Portfolio, account by account.',
+			notAnnualised: 'Less than a year of history: what this money earned over those months, not a yearly rate.',
 			total: 'Total'
 		},
 
@@ -344,7 +349,10 @@ export const EN_TRANSLATIONS = {
 				gain: 'Gain'
 			},
 			select: 'Show {year} in detail',
-			fromCost: 'At least one holding is valued at what it cost at the start or the end of this year, having no price yet.'
+			withoutRecentPrice: {
+				one: 'At least one holding is valued at the start or the end of this year without a recent price: at what it cost, having none yet, or at one more than 1 day older than that day. Part of this year’s movement may belong to the years around it.',
+				other: 'At least one holding is valued at the start or the end of this year without a recent price: at what it cost, having none yet, or at one more than {count} days older than that day. Part of this year’s movement may belong to the years around it.'
+			}
 		},
 
 		// The selected year, read down in three blocks
@@ -365,7 +373,7 @@ export const EN_TRANSLATIONS = {
 				'price-movement': 'Price movement',
 				'bank-fees': 'Bank fees',
 				'wealth-tax': 'Wealth tax',
-				'tax-on-sales': 'Tax on sales',
+				'tax-on-gains': 'Tax on gains',
 				gain: 'Gain',
 				rate: 'Rate',
 				contribution: 'Contribution, in points of the total'
@@ -1283,7 +1291,7 @@ export const EN_TRANSLATIONS = {
 			namePlaceholder: 'e.g. iShares Core MSCI World',
 			type: 'Type',
 			taxRate: 'Tax rate',
-			taxRateHint: 'Pre-filled from your default. A Bond ETF holding government paper is the one that is not the default, carrying a blend below the ordinary rate.',
+			taxRateHint: 'Pre-filled from your default. A Bond ETF holding government paper is the one that is not the default, carrying a blend below the ordinary rate. Check it: it is the tax taken off this holding in net worth and in every year on Returns, so a wrong rate misstates them all.',
 			notes: 'Notes'
 		}
 	},

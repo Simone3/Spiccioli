@@ -37,8 +37,11 @@ const returnsDocument = (overrides: Partial<LedgerDocument> = {}): LedgerDocumen
 	};
 };
 
+// Check 3's default: a price older than this many days leaves the year end it values marked
+const STALENESS_DAYS = 30;
+
 const returnsOf = (document: LedgerDocument, today = TODAY): PortfolioReturns => {
-	const returns = derivePortfolioReturns({ document, walk: walkPositions(document.trades), today });
+	const returns = derivePortfolioReturns({ document, walk: walkPositions(document.trades), today, priceStalenessDays: STALENESS_DAYS });
 
 	if(!returns) {
 		throw new Error('Expected the file to have returns.');
@@ -148,7 +151,7 @@ describe('a year', () => {
 		expect(Math.abs(contributions - (year.total.rate ?? 0))).toBeLessThanOrEqual(1);
 	});
 
-	test('measures a broker with its cash leg: price movement and dividends, less the commission', () => {
+	test('measures a broker with its cash leg, after the sell fee and the tax selling would carry', () => {
 		const returns = returnsOf(returnsDocument({
 			accounts: [ current, brokerageCash, dossier ],
 			prices: [ makePrice({ securityId: 'swda', date: '2025-12-31', value: 110 * UNITS }) ],
@@ -165,11 +168,13 @@ describe('a year', () => {
 
 		const securities = yearOf(returns, 2025).kinds.securities;
 
+		// € 4.400,00 of shares less a € 19,00 fee and 26% of the € 376,00 gain over their € 4.005,00 cost, and € 1.009,80 of cash
 		expect(cents(securities.flows)).toBe(500000);
-		expect(cents(securities.endValue)).toBe(540980);
-		expect(cents(securities.gain)).toBe(40980);
+		expect(cents(securities.endValue)).toBe(529304);
+		expect(cents(securities.gain)).toBe(29304);
 		expect(cents(securities.sources.dividends)).toBe(1480);
-		expect(cents(securities.sources['bank-fees'])).toBe(-500);
+		expect(cents(securities.sources['bank-fees'])).toBe(-2400);
+		expect(cents(securities.sources['tax-on-gains'])).toBe(-9776);
 		expect(cents(securities.sources['price-movement'])).toBe(40000);
 		expect(yearOf(returns, 2025).kinds['idle-cash'].gain).toBe(0);
 	});
@@ -187,7 +192,7 @@ describe('a year', () => {
 		expect(cents(year.kinds['idle-cash'].flows)).toBe(-400000);
 		expect(year.kinds['idle-cash'].gain).toBe(0);
 		expect(cents(year.kinds.securities.flows)).toBe(400000);
-		expect(cents(year.kinds.securities.gain)).toBe(40000);
+		expect(cents(year.kinds.securities.sources['price-movement'])).toBe(40000);
 	});
 
 	test('takes a position nobody ever priced out with its cash, rather than reading what it cost as a loss', () => {
@@ -211,7 +216,7 @@ describe('a year', () => {
 		expect(securities.sources.dividends).toBe(0);
 	});
 
-	test('values a pension fund before its exit tax, its contributions paid in and its revaluation gained', () => {
+	test('takes a pension fund\'s exit tax off what is paid in, so its gain is its revaluation and the toll leaves the portfolio', () => {
 		const returns = returnsOf(returnsDocument({
 			accounts: [ makeAccount({ id: 'fund', name: 'Fondo', institutionId: 'fineco', type: 'pension-fund', exitTaxRate: 1500, openingBalance: 0, openingDate: '2024-12-31' }) ],
 			transactions: [
@@ -222,13 +227,16 @@ describe('a year', () => {
 
 		const pension = yearOf(returns, 2025).kinds.pension;
 
-		expect(cents(pension.endValue)).toBe(105000);
-		expect(cents(pension.flows)).toBe(100000);
+		// € 1.050,00 less 15% of the € 1.000,00 paid in, against € 850,00 arriving
+		expect(cents(pension.endValue)).toBe(90000);
+		expect(cents(pension.flows)).toBe(85000);
 		expect(cents(pension.gain)).toBe(5000);
 		expect(cents(pension.sources.revaluations)).toBe(5000);
+		expect(cents(pension.sources['tax-on-gains'])).toBe(0);
+		expect(cents(pension.sources['price-movement'])).toBe(0);
 	});
 
-	test('marks a year whose value carried a holding at cost, before its security was first priced', () => {
+	test('marks a year whose value carried a holding at cost, before its security was first priced, or at a stale price', () => {
 		const returns = returnsOf(returnsDocument({
 			accounts: [ current, dossier ],
 			prices: [ makePrice({ securityId: 'swda', date: '2026-02-01', value: 110 * UNITS }) ],
@@ -236,14 +244,87 @@ describe('a year', () => {
 			trades: [ purchase ]
 		}), '2026-03-31');
 
-		// The year it was bought ends on its cost — the commission inside it, no fee row standing against it here — and the year it
-		// was first priced starts on that cost and takes the whole movement since
-		expect(yearOf(returns, 2024).fromCost).toBe(false);
-		expect(yearOf(returns, 2025).fromCost).toBe(true);
+		// The year it was bought ends on its cost — the commission inside it, no fee row standing against it here, and no fee or tax
+		// estimated on a holding nobody priced — and the year it was first priced starts on that cost and takes the whole movement
+		// since, less the fee and the tax the price now carries
+		expect(yearOf(returns, 2024).withoutRecentPrice).toBe(false);
+		expect(yearOf(returns, 2025).withoutRecentPrice).toBe(true);
 		expect(cents(yearOf(returns, 2025).kinds.securities.gain)).toBe(500);
-		expect(yearOf(returns, 2026).fromCost).toBe(true);
-		expect(cents(yearOf(returns, 2026).kinds.securities.gain)).toBe(39500);
+		expect(yearOf(returns, 2026).withoutRecentPrice).toBe(true);
+		expect(cents(yearOf(returns, 2026).kinds.securities.gain)).toBe(27824);
 		expect(yearOf(returns, 2026).partial).toBe(true);
+	});
+
+	test('marks a year whose end value stands on a price older than check 3 allows, and not one whose price is recent', () => {
+		const document = returnsDocument({
+			accounts: [ current, dossier ],
+			prices: [
+				makePrice({ securityId: 'swda', date: '2025-01-03', value: 100 * UNITS }),
+				makePrice({ securityId: 'swda', date: '2026-12-20', value: 130 * UNITS })
+			],
+			transactions: [ makeTransaction({ id: 'settle', accountId: 'current', categoryId: 'securities-purchase', date: '2025-01-03', amount: -400000 }) ],
+			trades: [ purchase ]
+		});
+
+		const returns = returnsOf(document, '2026-12-31');
+
+		// 2025 ends on a price from January; 2026 starts there and ends eleven days after a fresh one
+		expect(yearOf(returns, 2025).withoutRecentPrice).toBe(true);
+		expect(yearOf(returns, 2026).withoutRecentPrice).toBe(true);
+		expect(returnsOf(document, '2027-01-10').years.find((year) => {
+			return year.year === 2027;
+		})?.withoutRecentPrice).toBe(false);
+	});
+});
+
+describe('the tax on gains', () => {
+	test('is accrued as prices rise, so the year of a sale is not charged the tax of the years before it', () => {
+		const document = returnsDocument({
+			institutions: [ makeInstitution({ id: 'fineco', name: 'Fineco', defaultSellFee: 0 }) ],
+			accounts: [ current, brokerageCash, dossier ],
+			prices: [
+				makePrice({ securityId: 'swda', date: '2025-01-03', value: 100 * UNITS }),
+				makePrice({ securityId: 'swda', date: '2025-12-31', value: 150 * UNITS }),
+				makePrice({ securityId: 'swda', date: '2026-06-30', value: 150 * UNITS })
+			],
+			transactions: [
+				makeTransaction({ id: 'out', accountId: 'current', categoryId: 'internal-transfer', date: '2025-01-02', amount: -400000 }),
+				makeTransaction({ id: 'in', accountId: 'bcash', categoryId: 'internal-transfer', date: '2025-01-02', amount: 400000 }),
+				makeTransaction({ id: 'settle', accountId: 'bcash', categoryId: 'securities-purchase', date: '2025-01-03', amount: -400000 }),
+				makeTransaction({ id: 'proceeds', accountId: 'bcash', categoryId: 'securities-sale', date: '2026-06-30', amount: 548000 })
+			],
+			trades: [
+				makeTrade({ ...purchase, fees: 0 }),
+				makeTrade({ id: 'sell', kind: 'sale', securityId: 'swda', accountId: 'dossier', date: '2026-06-30', quantity: 40 * QUANTITY_UNITS, unitPrice: 150 * UNITS, fees: 0, taxes: 52000 })
+			]
+		});
+
+		const returns = returnsOf(document, '2026-12-31');
+
+		// The € 2.000,00 rise is charged its € 520,00 of tax in the year it happened, and the sale that withholds it moves nothing
+		expect(cents(yearOf(returns, 2025).kinds.securities.sources['tax-on-gains'])).toBe(-52000);
+		expect(cents(yearOf(returns, 2025).kinds.securities.gain)).toBe(148000);
+		expect(cents(yearOf(returns, 2026).kinds.securities.sources['tax-on-gains'])).toBe(0);
+		expect(yearOf(returns, 2026).kinds.securities.gain).toBe(0);
+	});
+});
+
+describe('a rate withheld', () => {
+	test('where the money left before the last of its gain was booked, though the gain and the contribution are stated', () => {
+		const returns = returnsOf(returnsDocument({
+			accounts: [ current, makeAccount({ id: 'deposit', name: 'Deposito', institutionId: 'fineco', type: 'deposit-account', openingBalance: 1000000, openingDate: '2024-12-31' }) ],
+			transactions: [
+				makeTransaction({ id: 'out', accountId: 'deposit', categoryId: 'internal-transfer', date: '2025-01-05', amount: -1000000 }),
+				makeTransaction({ id: 'in', accountId: 'current', categoryId: 'internal-transfer', date: '2025-01-05', amount: 1000000 }),
+				makeTransaction({ id: 'late', accountId: 'deposit', categoryId: 'interest', date: '2025-01-31', amount: 1500 })
+			]
+		}));
+
+		const deposits = yearOf(returns, 2025).kinds.deposits;
+
+		expect(cents(deposits.gain)).toBe(1500);
+		expect(deposits.rate).toBeUndefined();
+		expect(deposits.contribution).toBeDefined();
 	});
 });
 
@@ -260,7 +341,20 @@ describe('the lifetime', () => {
 		expect(cents(returns.lifetime.deposits.value)).toBe(1040400);
 		expect(cents(returns.lifetime.deposits.gain)).toBe(40400);
 		expect(returns.lifetime.deposits.rate).toBe(200);
+		expect(returns.lifetime.deposits.annualised).toBe(true);
 		expect(returns.lifetimeTotal.rate).toBe(200);
+	});
+
+	test('is what the months earned and not a yearly rate while there is less than a year of history', () => {
+		const returns = returnsOf(returnsDocument({
+			accounts: [ makeAccount({ id: 'deposit', name: 'Deposito', institutionId: 'fineco', type: 'deposit-account', openingBalance: 1000000, openingDate: '2025-10-31' }) ],
+			transactions: [ makeTransaction({ id: 'interest', accountId: 'deposit', categoryId: 'interest', date: '2025-12-31', amount: 10000 }) ]
+		}));
+
+		// One per cent over two months, stated as one per cent rather than raised to a year
+		expect(returns.lifetimeTotal.annualised).toBe(false);
+		expect(returns.lifetimeTotal.rate).toBe(102);
+		expect(cents(returns.lifetimeTotal.gain)).toBe(10000);
 	});
 
 	test('reads undefined for money that only arrived and was never valued, and the gain is the years summed', () => {
@@ -275,6 +369,6 @@ describe('the lifetime', () => {
 
 describe('a file with nothing to measure', () => {
 	test('has no returns at all', () => {
-		expect(derivePortfolioReturns({ document: returnsDocument(), walk: walkPositions([]), today: TODAY })).toBeUndefined();
+		expect(derivePortfolioReturns({ document: returnsDocument(), walk: walkPositions([]), today: TODAY, priceStalenessDays: STALENESS_DAYS })).toBeUndefined();
 	});
 });

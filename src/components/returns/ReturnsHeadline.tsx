@@ -7,37 +7,32 @@ import { useFormatter } from 'src/contexts/PreferencesContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
 import { MONEY_SCALES, narrowFromWorkingScale } from 'src/logic/money/Money';
 import type { PortfolioReturns } from 'src/logic/portfolio/Returns';
-import type { Cents } from 'src/types/LedgerTypes';
 
 /**
  * The headline, and the line that says what everything under it is measured on.
  *
  * **The rate is what the screen exists to state, and the gain is what it was earned on**, so the two stand side by side and the
- * month the file starts in sits under both. **The basis line is the screen's one statement of its basis**: every figure on the
- * screen is after the taxes already paid and before the ones still to come, and its note names the amount that separates the
- * two — Portfolio's net worth from its gross total, today ([§16.1]).
+ * month the file starts in sits under both. **While the file is under a year old the rate is not annualised**, and the label, the
+ * line under it and the note all say so. **The basis line is the screen's one statement of its basis**: every figure on the
+ * screen is after every tax, those still to come included — Portfolio's own basis ([§16.1]).
  */
 
 export interface ReturnsHeadlineProps {
 	returns: PortfolioReturns;
-
-	// What Portfolio takes off and this screen does not: the gross total less the net worth, today
-	notTakenOff: Cents;
 }
 
 /**
  * The headline.
  * @param props The headline's props.
  * @param props.returns The returns.
- * @param props.notTakenOff The taxes and fees still to come, in cents.
  * @returns The card.
  */
-export const ReturnsHeadline = ({ returns, notTakenOff }: ReturnsHeadlineProps): ReactElement => {
+export const ReturnsHeadline = ({ returns }: ReturnsHeadlineProps): ReactElement => {
 	const translator = useTranslator();
 	const { t } = translator;
 	const formatter = useFormatter();
 
-	const { rate, gain } = returns.lifetimeTotal;
+	const { rate, gain, annualised } = returns.lifetimeTotal;
 	const gainCents = narrowFromWorkingScale(gain, MONEY_SCALES.amount);
 
 	return (
@@ -45,8 +40,8 @@ export const ReturnsHeadline = ({ returns, notTakenOff }: ReturnsHeadlineProps):
 			<div className='returns-screen-headline'>
 				<div className='returns-screen-hero'>
 					<span className='returns-screen-hero-label'>
-						{t('returns.headline')}
-						<HintNote align='left'>{t('returns.headlineNote')}</HintNote>
+						{annualised ? t('returns.headline') : t('returns.headlineShort')}
+						<HintNote align='left'>{annualised ? t('returns.headlineNote') : t('returns.headlineNoteShort')}</HintNote>
 					</span>
 					<span className='returns-screen-hero-value'>
 						{rate === undefined ? t('table.undefined') : formatter.percentage(rate)}
@@ -59,11 +54,11 @@ export const ReturnsHeadline = ({ returns, notTakenOff }: ReturnsHeadlineProps):
 					</span>
 				</div>
 			</div>
-			<p className='returns-screen-since'>{sinceLabel(translator, returns.start)}</p>
+			<p className='returns-screen-since'>{sinceLabel(translator, returns.start, annualised)}</p>
 			<hr className='returns-screen-rule'/>
 			<p className='returns-screen-basis'>
 				{t('returns.basis')}
-				<HintNote align='left'>{t('returns.basisNote', { amount: formatter.amount(notTakenOff) })}</HintNote>
+				<HintNote align='left'>{t('returns.basisNote')}</HintNote>
 			</p>
 			{returns.omittedPositions > 0 && (
 				<p className='returns-screen-note'>

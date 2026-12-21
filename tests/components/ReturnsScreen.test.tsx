@@ -58,7 +58,7 @@ describe('the Returns screen', () => {
 	test('states the basis once and lists only the kinds the file holds, in the fixed order', async() => {
 		await openReturns(returnsDocument());
 
-		expect(screen.getByText('After the taxes already paid, before the taxes still to come.')).toBeInTheDocument();
+		expect(screen.getByText('After every tax, including those still to come.')).toBeInTheDocument();
 		expect(screen.getByText('since December 2023')).toBeInTheDocument();
 
 		const kinds = screen.getByRole('table', { name: 'Returns by kind of money' });
@@ -68,6 +68,17 @@ describe('the Returns screen', () => {
 		expect(rows[2]).toHaveTextContent(/^Deposits/);
 		expect(within(kinds).queryByText('Securities')).not.toBeInTheDocument();
 		expect(rows[2]).toHaveTextContent('+ € 404,00');
+		expect(screen.queryByText(/not annualised/)).not.toBeInTheDocument();
+	});
+
+	test('states a file younger than a year as what its months earned, not as a yearly rate', async() => {
+		await openReturns(returnsDocument({
+			accounts: [ makeAccount({ id: 'deposit', name: 'Deposito', institutionId: 'bank', type: 'deposit-account', openingBalance: 1000000, openingDate: '2026-03-31' }) ],
+			transactions: [ makeTransaction({ id: 'interest', accountId: 'deposit', categoryId: 'interest', date: '2026-06-30', amount: 10000 }) ]
+		}));
+
+		expect(screen.getByText('Return')).toBeInTheDocument();
+		expect(screen.getByText('since March 2026 · not annualised')).toBeInTheDocument();
 	});
 
 	test('lists every year newest first and opens on the most recent complete one', async() => {

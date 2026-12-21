@@ -1,17 +1,20 @@
+import { indexInstitutions } from 'src/logic/accounts/Accounts';
 import { categoryIdsWithRole } from 'src/logic/categories/Categories';
+import { daysBetweenIsoDates } from 'src/logic/checks/CheckDates';
 import { annualisedReturn, type CashFlow } from 'src/logic/investments/AnnualisedReturn';
-import { positionKey, walkPositions, type PositionWalk } from 'src/logic/investments/Holdings';
-import { indexLatestPrices, indexPriceHistories, priceOnOrBefore } from 'src/logic/investments/Securities';
+import { positionKey, valueHolding, walkPositions, type PositionWalk } from 'src/logic/investments/Holdings';
+import { indexLatestPrices, indexPriceHistories, indexSecurities, priceOnOrBefore } from 'src/logic/investments/Securities';
 import { tradeGrossWorking, type WorkingAmount } from 'src/logic/investments/Trades';
 import {
 	divideAtWorkingScale,
 	MONEY_SCALES,
-	multiplyQuantityByRateScale,
 	multiplyWorkingScaleByQuantityScale,
+	multiplyWorkingScaleByRateScale,
 	narrowFromWorkingScale,
 	roundHalfAwayFromZero,
 	widenToWorkingScale
 } from 'src/logic/money/Money';
+import { isPensionFund, netPensionFund } from 'src/logic/portfolio/NetWorth';
 import { startOfFile } from 'src/logic/portfolio/NetWorthSeries';
 import type { Account, AccountType, CategoryRole, IsoDate, LedgerDocument, LedgerId, TenThousandths } from 'src/types/LedgerTypes';
 
@@ -23,14 +26,16 @@ import type { Account, AccountType, CategoryRole, IsoDate, LedgerDocument, Ledge
  * about how well it did. `gain = value at the end − value at the start − Σ flows`, for any kind over any period, and the rest of
  * this module is what counts as a flow and what a kind is worth.
  *
- * **Values are gross**: a pension fund before its exit tax, a holding at its price before the sell fee and the capital-gains tax.
- * Nothing hypothetical is subtracted, so no rate or fee of today's touches a past year — **after the taxes already paid, before
- * the taxes still to come**. Taxes withheld on interest and dividends are inside the cash that landed; the tax on a sale is its
- * own source.
+ * **Values are net, the net worth line's own**: a holding after the sell fee and the tax selling it would carry, a pension fund
+ * after its exit tax, at today's rates on every day — **after every tax, those still to come included**. Taxes withheld on
+ * interest and dividends are inside the cash that landed; the tax on gains is its own source, accrued year by year as the tax
+ * the holdings carry changes, so a sale moves no tax between years. **The exit tax is a toll on what is paid in**, every flow
+ * of a pension fund being measured after it, which keeps a fund's gain its revaluations whatever the rate.
  *
  * **A year is Modified Dietz, the lifetime is money-weighted.** A year's gain over its average capital adds up across the kinds —
  * each kind's contribution in points sums to the total rate — which is the reason for the method; over a decade only the
- * money-weighted rate of [§11.8] is exact, and it is reused here unchanged.
+ * money-weighted rate of [§11.8] is exact, and it is reused here unchanged. **Under a year of history the lifetime is a period
+ * of its own, measured the way a year is and not annualised**, an annual rate on a few months being an extrapolation.
  *
  * **Every money figure is at the working scale** and is narrowed to the cent at display, like every other figure on Portfolio.
  */
@@ -59,7 +64,7 @@ export const RETURN_SOURCES = [
 	'price-movement',
 	'bank-fees',
 	'wealth-tax',
-	'tax-on-sales'
+	'tax-on-gains'
 ] as const;
 
 export type ReturnSource = typeof RETURN_SOURCES[number];
@@ -79,6 +84,12 @@ const SECURITIES: ReturnKind = 'securities';
 
 const MILLISECONDS_PER_DAY = 86400000;
 
+// Under this many days from a figure's first flow to today, its lifetime rate is a period's and not an annual one
+const DAYS_BEFORE_ANNUALISED = 365;
+
+// A rate is withheld where the average capital is under this fraction of the larger end value: money there for too little of the period
+const LEAST_CAPITAL_DIVISOR = 10;
+
 /** One kind of money, or all four together, over one period. */
 export interface ReturnFigures {
 	startValue: WorkingAmount;
@@ -93,8 +104,8 @@ export interface ReturnFigures {
 	// Adding up to the gain exactly, price movement being whatever the others do not explain
 	sources: Readonly<Record<ReturnSource, WorkingAmount>>;
 
-	// Fractions in ten-thousandths. The rate is undefined where the average capital is zero or below; the share and the
-	// contribution where the total's is.
+	// Fractions in ten-thousandths. The rate is undefined where the average capital is zero or below, or under a tenth of the
+	// larger end value; the share and the contribution where the total's average capital is zero or below.
 	rate: TenThousandths | undefined;
 	share: TenThousandths | undefined;
 	contribution: TenThousandths | undefined;
@@ -112,8 +123,8 @@ export interface ReturnYear {
 	// The first year starts on the file's first day and the current one ends today; neither is annualised
 	partial: boolean;
 
-	// Whether a holding was valued at what it cost at either end of the year, having no price yet
-	fromCost: boolean;
+	// Whether a holding was valued without a recent price at either end of the year: at cost, or at a stale price
+	withoutRecentPrice: boolean;
 
 	kinds: Readonly<Record<ReturnKind, ReturnFigures>>;
 	total: ReturnFigures;
@@ -124,6 +135,9 @@ export interface LifetimeReturn {
 	value: WorkingAmount;
 	gain: WorkingAmount;
 	rate: TenThousandths | undefined;
+
+	// False where fewer than a year's days separate the first flow from today, the rate being then what those months earned
+	annualised: boolean;
 }
 
 export interface PortfolioReturns {
@@ -152,6 +166,9 @@ export interface PortfolioReturnsOptions {
 
 	// The computer's own clock, as the file writes a day
 	today: IsoDate;
+
+	// How old a price may be before the value it gives a year end is marked, which is check 3's threshold
+	priceStalenessDays: number;
 }
 
 interface Flow {
@@ -169,7 +186,20 @@ interface SourceEntry {
 
 interface KindValues {
 	values: Record<ReturnKind, WorkingAmount>;
-	fromCost: boolean;
+
+	// What each kind's value has had taken off it for a tax and a sell fee still to come, which the sources accrue
+	taxes: Record<ReturnKind, WorkingAmount>;
+	fees: Record<ReturnKind, WorkingAmount>;
+
+	withoutRecentPrice: boolean;
+}
+
+// The tax still to come and the sell fees at the two ends of a period, which the period's sources take the change in
+interface PeriodLatent {
+	startTax: WorkingAmount;
+	endTax: WorkingAmount;
+	startFees: WorkingAmount;
+	endFees: WorkingAmount;
 }
 
 /**
@@ -202,13 +232,30 @@ const zeroBySource = (): Record<ReturnSource, WorkingAmount> => {
 		'price-movement': 0,
 		'bank-fees': 0,
 		'wealth-tax': 0,
-		'tax-on-sales': 0
+		'tax-on-gains': 0
 	};
 };
 
 // A ratio as the fraction every other percentage in the application is stored as, or undefined where the base is not positive
 const ratio = (numerator: WorkingAmount, denominator: WorkingAmount): TenThousandths | undefined => {
 	return denominator > 0 ? narrowFromWorkingScale(divideAtWorkingScale(numerator, denominator), MONEY_SCALES.rate) : undefined;
+};
+
+/**
+ * A period's rate, withheld where the money was hardly there: a gain booked after the money left, or a few weeks of movement on
+ * money that arrived at the end, divides by an average capital of almost nothing.
+ * @param gain The period's gain.
+ * @param averageCapital Its average capital.
+ * @param startValue What was held at its start.
+ * @param endValue What was held at its end.
+ * @returns The rate, or undefined where the average capital is not positive or is under a tenth of the larger end value.
+ */
+const periodRate = (gain: WorkingAmount, averageCapital: WorkingAmount, startValue: WorkingAmount, endValue: WorkingAmount): TenThousandths | undefined => {
+	if(averageCapital * LEAST_CAPITAL_DIVISOR < Math.max(startValue, endValue)) {
+		return undefined;
+	}
+
+	return ratio(gain, averageCapital);
 };
 
 /**
@@ -227,6 +274,23 @@ const classifyRecords = (
 		return [ account.id, account ];
 	}));
 
+	// A flow on a pension fund arrives after its exit tax, the tax being levied on what is paid in rather than on what it earns:
+	// the toll is the fund's tax on gains, which its change in exit tax takes back while the fund is worth what was paid in
+	const addFlow = (account: Account, date: IsoDate, amount: WorkingAmount): void => {
+		const kind = returnKindOf(account);
+
+		if(isPensionFund(account)) {
+			const toll = multiplyWorkingScaleByRateScale(amount, account.exitTaxRate ?? 0);
+
+			flows.push({ date, kind, amount: amount - toll });
+			sources.push({ date, kind, source: 'tax-on-gains', amount: toll });
+
+			return;
+		}
+
+		flows.push({ date, kind, amount });
+	};
+
 	const roleOfCategory = new Map<LedgerId, CategoryRole>();
 
 	for(const role of [ ...GAIN_ROLES.keys(), ...SECURITIES_ROLES ]) {
@@ -238,7 +302,7 @@ const classifyRecords = (
 	// An opening balance is money that was there before the file began, and would otherwise read as a gain on the opening day
 	for(const account of document.accounts) {
 		if(account.openingBalance !== 0) {
-			flows.push({ date: account.openingDate, kind: returnKindOf(account), amount: widenToWorkingScale(account.openingBalance, MONEY_SCALES.amount) });
+			addFlow(account, account.openingDate, widenToWorkingScale(account.openingBalance, MONEY_SCALES.amount));
 		}
 	}
 
@@ -263,14 +327,14 @@ const classifyRecords = (
 		if(role !== undefined && SECURITIES_ROLES.includes(role)) {
 			// Inside the broker the money only changes shape; anywhere else it is money moving between that kind and Securities
 			if(kind !== SECURITIES) {
-				flows.push({ date: transaction.date, kind, amount });
+				addFlow(account, transaction.date, amount);
 				flows.push({ date: transaction.date, kind: SECURITIES, amount: -amount });
 			}
 
 			continue;
 		}
 
-		flows.push({ date: transaction.date, kind, amount });
+		addFlow(account, transaction.date, amount);
 	}
 
 	for(const trade of document.trades) {
@@ -286,7 +350,7 @@ const classifyRecords = (
 		}
 
 		if(trade.kind === 'sale' && taxes !== 0) {
-			sources.push({ date: trade.date, kind: SECURITIES, source: 'tax-on-sales', amount: -taxes });
+			sources.push({ date: trade.date, kind: SECURITIES, source: 'tax-on-gains', amount: -taxes });
 		}
 	}
 
@@ -305,55 +369,82 @@ const classifyRecords = (
 };
 
 /**
- * Builds what each kind is worth at the end of each of the days given: every cash account at its balance, a pension fund before
- * its exit tax, and every holding at its price, or at its cost before its security's first price.
+ * Builds what each kind is worth at the end of each of the days given — the net worth line's own figure, account by account:
+ * every cash account at its balance, a pension fund after its exit tax, and every holding after the sell fee and the tax selling
+ * it would carry, or at its cost before its security's first price. **The rates and the fee are today's at every day**, none of
+ * them having a history.
  *
- * **The transactions are swept forwards rather than re-summed at every day**; the trades are re-walked at each one, the weighted
- * average being an ordered state and not a sum. An account contributes nothing before it opened, and a position left out
- * contributes nothing at all.
+ * **The transactions are swept forwards rather than re-summed at every day**, each account keeping the two halves a pension
+ * fund's exit tax needs; the trades are re-walked at each one, the weighted average being an ordered state and not a sum. An
+ * account contributes nothing before it opened, and a position left out contributes nothing at all.
  * @param document The ledger.
  * @param days The days, ascending.
  * @param isOmitted Whether a (security, account) is left out of the measurement.
+ * @param priceStalenessDays How old a price may be before the value it gives is marked.
  * @returns The values at each day, in the same order.
  */
 const valuesAt = (
 	document: LedgerDocument,
 	days: readonly IsoDate[],
-	isOmitted: (securityId: LedgerId, accountId: LedgerId) => boolean
+	isOmitted: (securityId: LedgerId, accountId: LedgerId) => boolean,
+	priceStalenessDays: number
 ): KindValues[] => {
 	const priceHistories = indexPriceHistories(document.prices);
+	const securities = indexSecurities(document.securities);
+	const institutions = indexInstitutions(document.institutions);
+	const valueAdjustmentCategoryIds = categoryIdsWithRole(document.categories, 'value-adjustment');
 	const accounts = new Map(document.accounts.map((account) => {
 		return [ account.id, account ];
 	}));
 	const transactions = [ ...document.transactions ].sort((first, second) => {
 		return first.date.localeCompare(second.date);
 	});
-	const running = new Map<LedgerId, number>();
+
+	// Each account's running sum, split as a pension fund's exit tax needs it: inside a value adjustment category and outside one
+	const inside = new Map<LedgerId, number>();
+	const outside = new Map<LedgerId, number>();
 	let swept = 0;
 
 	return days.map((day): KindValues => {
 		while(swept < transactions.length && transactions[swept].date <= day) {
 			const transaction = transactions[swept];
+			const halves = transaction.categoryId !== null && valueAdjustmentCategoryIds.has(transaction.categoryId) ? inside : outside;
 
-			running.set(transaction.accountId, (running.get(transaction.accountId) ?? 0) + transaction.amount);
+			halves.set(transaction.accountId, (halves.get(transaction.accountId) ?? 0) + transaction.amount);
 			swept += 1;
 		}
 
 		const values = zeroByKind();
-		let fromCost = false;
+		const taxes = zeroByKind();
+		const fees = zeroByKind();
+		let withoutRecentPrice = false;
 
 		for(const account of document.accounts) {
 			if(account.openingDate > day || account.type === 'brokerage') {
 				continue;
 			}
 
-			values[returnKindOf(account)] += widenToWorkingScale(account.openingBalance + (running.get(account.id) ?? 0), MONEY_SCALES.amount);
+			const kind = returnKindOf(account);
+			const contributions = account.openingBalance + (outside.get(account.id) ?? 0);
+			const revaluation = inside.get(account.id) ?? 0;
+
+			if(isPensionFund(account)) {
+				const fund = netPensionFund({ account, contributions, revaluation });
+
+				values[kind] += widenToWorkingScale(fund.balance, MONEY_SCALES.amount);
+				taxes[kind] += widenToWorkingScale(fund.exitTax, MONEY_SCALES.amount);
+
+				continue;
+			}
+
+			values[kind] += widenToWorkingScale(contributions + revaluation, MONEY_SCALES.amount);
 		}
 
 		for(const position of walkPositions(document.trades, day).positions.values()) {
 			const account = accounts.get(position.accountId);
+			const security = securities.get(position.securityId);
 
-			if(position.quantity <= 0 || position.avgCost === undefined || !account || account.openingDate > day) {
+			if(position.quantity <= 0 || position.avgCost === undefined || !account || !security || account.openingDate > day) {
 				continue;
 			}
 
@@ -364,16 +455,26 @@ const valuesAt = (
 			const history = priceHistories.get(position.securityId);
 			const price = history ? priceOnOrBefore(history, day) : undefined;
 
-			if(price) {
-				values[SECURITIES] += multiplyQuantityByRateScale(position.quantity, price.value);
+			// At cost before the first price, or at a price older than check 3 allows: either way not measured on the day
+			if(!price || daysBetweenIsoDates(price.date, day) > priceStalenessDays) {
+				withoutRecentPrice = true;
 			}
-			else {
-				fromCost = true;
-				values[SECURITIES] += multiplyWorkingScaleByQuantityScale(position.avgCost, position.quantity);
-			}
+
+			const institution = account.institutionId === null ? undefined : institutions.get(account.institutionId);
+			const valued = valueHolding({
+				quantity: position.quantity,
+				invested: multiplyWorkingScaleByQuantityScale(position.avgCost, position.quantity),
+				price: price?.value,
+				sellFee: institution?.defaultSellFee ?? 0,
+				taxRate: security.taxRate
+			});
+
+			values[SECURITIES] += valued.netProceeds;
+			taxes[SECURITIES] += valued.tax;
+			fees[SECURITIES] += valued.sellFee;
 		}
 
-		return { values, fromCost };
+		return { values, taxes, fees, withoutRecentPrice };
 	});
 };
 
@@ -384,15 +485,17 @@ const valuesAt = (
  * @param options.endValue What it held at the end of the period's last day.
  * @param options.flows Its flows inside the period.
  * @param options.sources The recorded part of its gain inside the period, by source.
+ * @param options.latent The tax still to come and the sell fees at the two ends, whose change the sources accrue.
  * @param options.firstDay The period's first day.
  * @param options.dayCount How many days the period runs.
  * @returns The figures.
  */
-const periodFigures = ({ startValue, endValue, flows, sources, firstDay, dayCount }: {
+const periodFigures = ({ startValue, endValue, flows, sources, latent, firstDay, dayCount }: {
 	startValue: WorkingAmount;
 	endValue: WorkingAmount;
 	flows: readonly Flow[];
 	sources: Record<ReturnSource, WorkingAmount>;
+	latent: PeriodLatent;
 	firstDay: number;
 	dayCount: number;
 }): ReturnFigures => {
@@ -410,9 +513,16 @@ const periodFigures = ({ startValue, endValue, flows, sources, firstDay, dayCoun
 	const averageCapital = roundHalfAwayFromZero(startValue + weighted);
 	const gain = endValue - startValue - flowTotal;
 
+	// The tax and the sell fees still to come are accrued: each period is charged what its change in them was
+	const accrued: Record<ReturnSource, WorkingAmount> = {
+		...sources,
+		'tax-on-gains': sources['tax-on-gains'] - (latent.endTax - latent.startTax),
+		'bank-fees': sources['bank-fees'] - (latent.endFees - latent.startFees)
+	};
+
 	// Price movement is whatever the recorded sources do not explain, which on a file whose checks pass is Securities' alone
 	const recorded = RETURN_SOURCES.reduce((running, source) => {
-		return running + sources[source];
+		return source === 'price-movement' ? running : running + accrued[source];
 	}, 0);
 
 	return {
@@ -421,8 +531,8 @@ const periodFigures = ({ startValue, endValue, flows, sources, firstDay, dayCoun
 		endValue,
 		averageCapital,
 		gain,
-		sources: { ...sources, 'price-movement': gain - recorded },
-		rate: ratio(gain, averageCapital),
+		sources: { ...accrued, 'price-movement': gain - recorded },
+		rate: periodRate(gain, averageCapital, startValue, endValue),
 		share: undefined,
 		contribution: undefined,
 		empty: startValue === 0 && endValue === 0 && flows.length === 0
@@ -450,8 +560,6 @@ const sumFigures = (kinds: readonly ReturnFigures[]): ReturnFigures => {
 		}
 	}
 
-	const rate = ratio(gain, averageCapital);
-
 	return {
 		startValue,
 		flows,
@@ -459,9 +567,11 @@ const sumFigures = (kinds: readonly ReturnFigures[]): ReturnFigures => {
 		averageCapital,
 		gain,
 		sources,
-		rate,
+		rate: periodRate(gain, averageCapital, startValue, endValue),
 		share: averageCapital > 0 ? 10 ** MONEY_SCALES.rate : undefined,
-		contribution: rate,
+
+		// Stated even where the rate is withheld, so the kinds' contributions still have a whole to add to
+		contribution: ratio(gain, averageCapital),
 		empty: kinds.every((figures) => {
 			return figures.empty;
 		})
@@ -469,21 +579,39 @@ const sumFigures = (kinds: readonly ReturnFigures[]): ReturnFigures => {
 };
 
 /**
- * The money-weighted rate over the whole file: every flow going in negative and coming out positive, and the value today as one
- * final positive flow. Flows on the same day are netted first, which changes nothing about the rate and a great deal about how
- * long the search takes.
+ * Over the whole file: every flow going in negative and coming out positive, and the value today as one final positive flow.
+ *
+ * **A year of history or more is the money-weighted rate**, flows on the same day netted first, which changes nothing about the
+ * rate and a great deal about how long the search takes. **Less than a year is one period measured the way a year is**, from the
+ * day of the first flow to today and starting from nothing, and is not annualised: raised to a year, two months that made 8%
+ * would read 59%.
  * @param flows The flows.
  * @param value The value today.
  * @param today Today.
- * @returns The value, the gain and the rate.
+ * @returns The value, the gain, the rate and whether the rate is annual.
  */
 const lifetimeOf = (flows: readonly Flow[], value: WorkingAmount, today: IsoDate): LifetimeReturn => {
 	const byDay = new Map<IsoDate, WorkingAmount>();
 	let flowTotal = 0;
+	let earliest: IsoDate | undefined;
 
 	for(const flow of flows) {
 		byDay.set(flow.date, (byDay.get(flow.date) ?? 0) - flow.amount);
 		flowTotal += flow.amount;
+		earliest = earliest === undefined || flow.date < earliest ? flow.date : earliest;
+	}
+
+	const gain = value - flowTotal;
+
+	if(earliest !== undefined && dayNumber(today) - dayNumber(earliest) < DAYS_BEFORE_ANNUALISED) {
+		const firstDay = dayNumber(earliest);
+		const dayCount = dayNumber(today) - firstDay + 1;
+
+		const weighted = flows.reduce((running, flow) => {
+			return running + flow.amount * (dayCount - (dayNumber(flow.date) - firstDay + 1)) / dayCount;
+		}, 0);
+
+		return { value, gain, rate: periodRate(gain, roundHalfAwayFromZero(weighted), 0, value), annualised: false };
 	}
 
 	const cashFlows: CashFlow[] = [ ...byDay.entries() ].filter(([ , amount ]) => {
@@ -496,7 +624,7 @@ const lifetimeOf = (flows: readonly Flow[], value: WorkingAmount, today: IsoDate
 		cashFlows.push({ date: today, amount: value });
 	}
 
-	return { value, gain: value - flowTotal, rate: annualisedReturn(cashFlows) };
+	return { value, gain, rate: annualisedReturn(cashFlows), annualised: true };
 };
 
 /**
@@ -505,9 +633,10 @@ const lifetimeOf = (flows: readonly Flow[], value: WorkingAmount, today: IsoDate
  * @param options.document The ledger.
  * @param options.walk The walk over the whole file.
  * @param options.today The computer's own clock.
+ * @param options.priceStalenessDays How old a price may be before the year end it values is marked.
  * @returns The returns, or undefined for a file with nothing dated in it, or one that starts after today.
  */
-export const derivePortfolioReturns = ({ document, walk, today }: PortfolioReturnsOptions): PortfolioReturns | undefined => {
+export const derivePortfolioReturns = ({ document, walk, today, priceStalenessDays }: PortfolioReturnsOptions): PortfolioReturns | undefined => {
 	const start = startOfFile(document);
 
 	if(start === undefined || start > today) {
@@ -543,7 +672,7 @@ export const derivePortfolioReturns = ({ document, walk, today }: PortfolioRetur
 
 	const ends = valuesAt(document, periods.map((period) => {
 		return period.lastDay;
-	}), isOmitted);
+	}), isOmitted, priceStalenessDays);
 
 	const flowsByYear = new Map<number, Flow[]>();
 	const sourcesByYear = new Map<number, SourceEntry[]>();
@@ -562,12 +691,16 @@ export const derivePortfolioReturns = ({ document, walk, today }: PortfolioRetur
 		sourcesByYear.set(yearOf(entry.date), yearSources);
 	}
 
+	// The file starts from nothing: no value, and no tax or fee still to come
+	const nothing: KindValues = { values: zeroByKind(), taxes: zeroByKind(), fees: zeroByKind(), withoutRecentPrice: false };
+
 	const years = periods.map((period, index): ReturnYear => {
 		const firstDay = dayNumber(period.firstDay);
 		const dayCount = dayNumber(period.lastDay) - firstDay + 1;
 		const yearFlows = flowsByYear.get(period.year) ?? [];
 		const yearSources = sourcesByYear.get(period.year) ?? [];
-		const startValues = index === 0 ? zeroByKind() : ends[index - 1].values;
+		const before = index === 0 ? nothing : ends[index - 1];
+		const after = ends[index];
 
 		const perKind = RETURN_KINDS.map((kind) => {
 			const kindSources = zeroBySource();
@@ -579,12 +712,18 @@ export const derivePortfolioReturns = ({ document, walk, today }: PortfolioRetur
 			}
 
 			return periodFigures({
-				startValue: startValues[kind],
-				endValue: ends[index].values[kind],
+				startValue: before.values[kind],
+				endValue: after.values[kind],
 				flows: yearFlows.filter((flow) => {
 					return flow.kind === kind;
 				}),
 				sources: kindSources,
+				latent: {
+					startTax: before.taxes[kind],
+					endTax: after.taxes[kind],
+					startFees: before.fees[kind],
+					endFees: after.fees[kind]
+				},
 				firstDay,
 				dayCount
 			});
@@ -608,7 +747,7 @@ export const derivePortfolioReturns = ({ document, walk, today }: PortfolioRetur
 			firstDay: period.firstDay,
 			lastDay: period.lastDay,
 			partial: !period.firstDay.endsWith('-01-01') || !period.lastDay.endsWith('-12-31'),
-			fromCost: ends[index].fromCost || (index > 0 && ends[index - 1].fromCost),
+			withoutRecentPrice: after.withoutRecentPrice || before.withoutRecentPrice,
 			kinds,
 			total
 		};

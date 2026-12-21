@@ -12,12 +12,11 @@ import { APP_ROUTES } from 'src/components/shell/AppRoutes';
 import { ScreenLayout } from 'src/components/shell/ScreenLayout';
 import { useChecks } from 'src/contexts/ChecksContext';
 import { useLedger } from 'src/contexts/LedgerContext';
+import { usePreferences } from 'src/contexts/PreferencesContext';
 import { useRemembered } from 'src/contexts/ScreenMemoryContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
 import { DateUtils } from 'src/framework/utils/DateUtils';
-import { deriveHoldings, walkPositions } from 'src/logic/investments/Holdings';
-import { MONEY_SCALES, narrowFromWorkingScale } from 'src/logic/money/Money';
-import { derivePortfolioBalances } from 'src/logic/portfolio/NetWorth';
+import { walkPositions } from 'src/logic/investments/Holdings';
 import { derivePortfolioReturns, type ReturnYear } from 'src/logic/portfolio/Returns';
 
 // The year the screen opens on: the most recent complete one, or the current one while there is none
@@ -45,6 +44,8 @@ export const ReturnsScreen = (): ReactElement => {
 	const { t } = translator;
 	const { document } = useLedger();
 	const { failingCount } = useChecks();
+	const { preferences } = usePreferences();
+	const { priceStalenessDays } = preferences;
 
 	const today = DateUtils.toStandardYearMonthDay(DateUtils.startOfToday());
 
@@ -52,27 +53,11 @@ export const ReturnsScreen = (): ReactElement => {
 	const [ rememberedYear, setRememberedYear ] = useRemembered<number | undefined>('returns', 'year', undefined);
 	const [ pointedYear, setPointedYear ] = useState<number | undefined>(undefined);
 
-	const measured = useMemo(() => {
-		if(!document) {
-			return undefined;
-		}
+	const returns = useMemo(() => {
+		return document ? derivePortfolioReturns({ document, walk: walkPositions(document.trades), today, priceStalenessDays }) : undefined;
+	}, [ document, today, priceStalenessDays ]);
 
-		const walk = walkPositions(document.trades);
-		const returns = derivePortfolioReturns({ document, walk, today });
-
-		if(!returns) {
-			return undefined;
-		}
-
-		const balances = derivePortfolioBalances({ document, holdings: deriveHoldings({ document, walk, translator }) });
-
-		return {
-			returns,
-			notTakenOff: narrowFromWorkingScale(balances.grossNetWorth - balances.figures.netWorth, MONEY_SCALES.amount)
-		};
-	}, [ document, translator, today ]);
-
-	if(!document || !measured || document.accounts.length === 0) {
+	if(!document || !returns || document.accounts.length === 0) {
 		return (
 			<ScreenLayout title={t('screens.returns')}>
 				<EmptyState message={t('emptyState.returns')}>
@@ -81,8 +66,6 @@ export const ReturnsScreen = (): ReactElement => {
 			</ScreenLayout>
 		);
 	}
-
-	const { returns, notTakenOff } = measured;
 
 	const selected = returns.years.find((year) => {
 		return year.year === rememberedYear;
@@ -101,7 +84,7 @@ export const ReturnsScreen = (): ReactElement => {
 				</div>
 			)}
 
-			<ReturnsHeadline returns={returns} notTakenOff={notTakenOff}/>
+			<ReturnsHeadline returns={returns}/>
 			<ReturnKindsTable returns={returns}/>
 
 			{selected && (
@@ -116,6 +99,7 @@ export const ReturnsScreen = (): ReactElement => {
 						kinds={returns.kinds}
 						selectedYear={selected.year}
 						pointedYear={pointedYear}
+						priceStalenessDays={priceStalenessDays}
 						onSelect={setRememberedYear}/>
 					<ReturnYearDetail year={selected} kinds={returns.kinds}/>
 				</>

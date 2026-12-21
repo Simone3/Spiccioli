@@ -4,7 +4,7 @@ import { HintNote } from 'src/components/common/HintNote';
 import { useFormatter } from 'src/contexts/PreferencesContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
 import { MONEY_SCALES, narrowFromWorkingScale, narrowPartsFromWorkingScale } from 'src/logic/money/Money';
-import type { PortfolioReturns, ReturnKind } from 'src/logic/portfolio/Returns';
+import type { LifetimeReturn, PortfolioReturns, ReturnKind } from 'src/logic/portfolio/Returns';
 import type { Cents, TenThousandths } from 'src/types/LedgerTypes';
 
 /**
@@ -12,7 +12,8 @@ import type { Cents, TenThousandths } from 'src/types/LedgerTypes';
  *
  * **The order is fixed and never by amount** — from the money that does nothing to the money locked away longest — and a kind
  * the file holds no account of has no row. **The values and the gains are narrowed against their totals** rather than each on
- * its own, so each column reads as the sum it is; the total's rate is the headline's.
+ * its own, so each column reads as the sum it is; the total's rate is the headline's. **A rate over less than a year of history
+ * is marked**, being what those months earned rather than a yearly rate.
  */
 
 export interface ReturnKindsTableProps {
@@ -23,7 +24,7 @@ interface KindRow {
 	kind: ReturnKind;
 	value: Cents;
 	gain: Cents;
-	rate: TenThousandths | undefined;
+	lifetime: LifetimeReturn;
 }
 
 /**
@@ -44,7 +45,7 @@ export const ReturnKindsTable = ({ returns }: ReturnKindsTableProps): ReactEleme
 	}), MONEY_SCALES.amount);
 
 	const rows: KindRow[] = returns.kinds.map((kind, index) => {
-		return { kind, value: values[index], gain: gains[index], rate: returns.lifetime[kind].rate };
+		return { kind, value: values[index], gain: gains[index], lifetime: returns.lifetime[kind] };
 	});
 
 	const totalValue = values.reduce((running, value) => {
@@ -56,8 +57,22 @@ export const ReturnKindsTable = ({ returns }: ReturnKindsTableProps): ReactEleme
 		return <span className={cents < 0 ? 'returns-screen-negative' : undefined}>{formatter.amount(cents, true)}</span>;
 	};
 
-	const rateCell = (rate: TenThousandths | undefined): string => {
+	const rateText = (rate: TenThousandths | undefined): string => {
 		return rate === undefined ? t('table.undefined') : formatter.percentage(rate);
+	};
+
+	// What fewer than a year's days earned is not a yearly rate, and the mark is what tells it apart in a column of them
+	const rateCell = ({ rate, annualised }: LifetimeReturn): ReactElement | string => {
+		if(annualised) {
+			return rateText(rate);
+		}
+
+		return (
+			<span className='returns-screen-kind'>
+				<HintNote>{t('returns.kindsTable.notAnnualised')}</HintNote>
+				{rateText(rate)}
+			</span>
+		);
 	};
 
 	const columns: DataTableColumn<KindRow>[] = [
@@ -101,9 +116,9 @@ export const ReturnKindsTable = ({ returns }: ReturnKindsTableProps): ReactEleme
 			header: t('returns.kindsTable.columns.rate'),
 			numeric: true,
 			render: (row) => {
-				return rateCell(row.rate);
+				return rateCell(row.lifetime);
 			},
-			total: rateCell(returns.lifetimeTotal.rate)
+			total: rateCell(returns.lifetimeTotal)
 		}
 	];
 
