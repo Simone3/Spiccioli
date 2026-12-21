@@ -1,0 +1,52 @@
+src/logic/portfolio/Returns.ts
+  s_13eb04918ace1e::t_9993a9a105f850 235
+  s_13eb04918ace1e::t_6dddcb898933bd 279-282,372-375,377-379,383,389-390,393-395,402-405,411,413,418-420,427-440,445,447,458-460,462-474,477,488,493,498,516-522,525,534-535,570,572-574,582-587,591,596,601-614,627,636,639,675,694-696,702-703,715-716,721-726,750
+  s_13eb04918ace1e::t_0e49dd039078aa 1,3,5-6,12,17,29-33,37-38,67,87-92,107-108,126-127,138-140,169-171,189-202,244-260,277-278,283-293,305,330,337,353
+src/components/returns/ReturnYearsTable.tsx
+  s_13eb04918ace1e::t_63044681d62958 30-32,43,47,83
+src/components/returns/ReturnsChart.tsx
+  s_13eb04918ace1e::t_9993a9a105f850 38
+src/i18n/lang/en.ts
+  s_13eb04918ace1e::t_9d4cdbc892be4c 1294
+  s_13eb04918ace1e::t_a43a86b2e67ded 250-251,253,256-258,261-262,279-280,292-293,352-355,376
+docs/technical/02-repository-map.md
+  s_13eb04918ace1e::t_345711ee706f2d 113
+docs/functional/specs/07-investments.md
+  s_13eb04918ace1e::t_9d4cdbc892be4c 67,75
+docs/functional/specs/16-returns.md
+  s_13eb04918ace1e::t_b6df7e9f53cb82 20
+tests/components/ReturnsScreen.test.tsx
+  s_13eb04918ace1e::t_88949b6b700cde 71
+  s_13eb04918ace1e::t_da977a1aebc308 61,72-81
+src/components/returns/ReturnsScreen.tsx
+  s_13eb04918ace1e::t_63044681d62958 15,19,47-48,56-58,60,87,102
+tests/logic/Returns.test.ts
+  s_13eb04918ace1e::t_ed9774781ac76c 40-42,44,154,171,173-174,176-177,195,219,230-232,235-236,239,247-251,253-254,257-328,344,348-359,372
+src/components/returns/ReturnsHeadline.tsx
+  s_13eb04918ace1e::t_63044681d62958 15-17,30,35,43-44,57,61
+src/components/returns/ReturnsFormat.ts
+  s_13eb04918ace1e::t_63044681d62958 34,37-38,40,42,44
+src/components/returns/ReturnKindsTable.tsx
+  s_13eb04918ace1e::t_63044681d62958 7,15-16,27,48,60,64-77,119,121
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "952974fd12b93c1ba12e01eff4d1115518e691a1",
+  "prompts": {},
+  "humans": {
+    "h_08e8a5184a38af": {
+      "author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_13eb04918ace1e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2cbc1e81-7869-4f8d-be1e-3c454a6ae8bc",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  }
+}
