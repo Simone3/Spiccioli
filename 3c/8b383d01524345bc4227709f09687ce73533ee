@@ -1,0 +1,14 @@
+TODO.md
+  h_08e8a5184a38af 8,22-23,27-29,32,61,101-104
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "3c8b383d01524345bc4227709f09687ce73533ee",
+  "prompts": {},
+  "humans": {
+    "h_08e8a5184a38af": {
+      "author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  }
+}
