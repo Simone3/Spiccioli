@@ -121,6 +121,7 @@ export const EN_TRANSLATIONS = {
 		transactionsFiltered: 'No transaction matches these filters.',
 		bulkImport: 'There is no account to import into yet. Add a cash account first, and the import will offer it.',
 		categories: 'Nothing is categorised automatically yet — add a rule, then apply the list and see what it would catch.',
+		rulesFiltered: 'No rule matches these filters.',
 		report: 'There is nothing to report yet — the table fills in as transactions arrive.',
 		investments: 'Record a purchase to start tracking holdings.',
 		holdings: 'Nothing is held yet. Record a purchase and the position appears here, valued at whatever it was last priced at.',
@@ -843,6 +844,7 @@ export const EN_TRANSLATIONS = {
 			one: '1 rule · first match wins · case and accent insensitive',
 			other: '{count} rules · first match wins · case and accent insensitive'
 		},
+		summaryFiltered: '{shown} of {total} rules',
 		summaryPending: '{rules} · {pending}',
 		pendingCount: {
 			one: '1 unapplied change',
@@ -850,6 +852,18 @@ export const EN_TRANSLATIONS = {
 		},
 		footerApplied: '“Applies to” still counts the list as applied',
 		footerPending: '{rules} after these edits · nothing written yet · {applied}',
+
+		// Said under a filtered list, where the handles are off: a rule dropped among visible rows would land among hidden ones
+		footerFiltered: '{rules} · clear the filters to reorder',
+
+		// The two filters the list is narrowed by
+		filters: {
+			search: 'Search',
+			searchPlaceholder: 'Search rule or category…',
+			appliesTo: 'Applies to',
+			appliesToAny: 'Any',
+			appliesToNone: 'None'
+		},
 		reorder: 'Reorder {rule}',
 		rowMenu: 'What can be done to {rule}',
 		columns: {

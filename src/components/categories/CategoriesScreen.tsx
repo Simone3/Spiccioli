@@ -11,9 +11,11 @@ import { EmptyState } from 'src/components/common/EmptyState';
 import { FilterBar, FilterBarFilter } from 'src/components/common/FilterBar';
 import { SelectField, type SelectOption } from 'src/components/common/SelectField';
 import { TabBar } from 'src/components/common/TabBar';
+import { TextField } from 'src/components/common/TextField';
 import { ScreenLayout } from 'src/components/shell/ScreenLayout';
 import { useHandOverToTransactions } from 'src/components/shell/ScreenHandoff';
 import { useLedger } from 'src/contexts/LedgerContext';
+import { useFormatter } from 'src/contexts/PreferencesContext';
 import { useRemembered } from 'src/contexts/ScreenMemoryContext';
 import { useUnsavedDraft, useUnsavedDraftGuard } from 'src/contexts/UnsavedDraftContext';
 import { DateUtils } from 'src/framework/utils/DateUtils';
@@ -35,6 +37,14 @@ import {
 	updateRuleInDraft,
 	type RuleValues
 } from 'src/logic/categories/RuleDraft';
+import {
+	filterRules,
+	isRuleListFiltered,
+	NO_RULE_FILTERS,
+	RULE_APPLIES_TO_NONE,
+	type RuleAppliesToFilter,
+	type RuleFilters
+} from 'src/logic/categories/RuleFilters';
 import type { Category, LedgerId, Rule, Transaction } from 'src/types/LedgerTypes';
 
 /**
@@ -63,23 +73,28 @@ const NO_TRANSACTIONS: readonly Transaction[] = [];
 
 const NO_CATEGORIES: readonly Category[] = [];
 
+// The *Applies to* entry that is no filter at all
+const NOT_FILTERED = '';
+
 /**
  * The Categories screen.
  * @returns The screen.
  */
 export const CategoriesScreen = (): ReactElement => {
 	const { t } = useTranslator();
+	const formatter = useFormatter();
 	const { document, updateDocument } = useLedger();
 	const { requestDeparture } = useUnsavedDraftGuard();
 	const handOverToTransactions = useHandOverToTransactions();
 
-	// The tab and the report's two filters are what the screen is found showing when it is come back to ([§12.2]). The rule
+	// The tab, the report's two filters and the rules' two are what the screen is found showing when it is come back to ([§12.2]). The rule
 	// draft below is not: leaving the screen with one pending is what the unsaved-draft prompt asks about, and its answer is discard
 	const [ tab, setTab ] = useRemembered<CategoriesScreenTab>('categories', 'tab', 'report');
 	const [ reportFilters, setReportFilters ] = useRemembered<CategoryReportFilters>('categories', 'reportFilters', {
 		years: 'last-5',
 		accountId: undefined
 	});
+	const [ ruleFilters, setRuleFilters ] = useRemembered<RuleFilters>('categories', 'ruleFilters', NO_RULE_FILTERS);
 	const [ ruleFormDraft, setRuleFormDraft ] = useState<RuleFormDraft | undefined>(undefined);
 	const [ isApplying, setIsApplying ] = useState(false);
 
@@ -154,6 +169,19 @@ export const CategoriesScreen = (): ReactElement => {
 		}));
 	}, [ applied, draft ]);
 
+	// The filters narrow the draft, and every row keeps its place in it: first match wins, so the number is the logic
+	const isRulesFiltered = isRuleListFiltered(ruleFilters);
+
+	const ruleRows = useMemo(() => {
+		return filterRules(draft, ruleFilters, {
+			categoryNames,
+			applications,
+			appliedIds: new Set(applied.map((rule) => {
+				return rule.id;
+			}))
+		});
+	}, [ applied, applications, categoryNames, draft, ruleFilters ]);
+
 	const report = useMemo(() => {
 		return buildCategoryReport({ transactions, categories, filters: reportFilters, today });
 	}, [ categories, reportFilters, today, transactions ]);
@@ -214,7 +242,9 @@ export const CategoriesScreen = (): ReactElement => {
 		}
 
 		if(tab === 'rules') {
-			const rules = t('rules.count', { count: draft.length });
+			const rules = isRulesFiltered ?
+				t('rules.summaryFiltered', { shown: formatter.integer(ruleRows.length), total: formatter.integer(draft.length) }) :
+				t('rules.count', { count: draft.length });
 
 			return isDraftPending ? t('rules.summaryPending', { rules, pending: t('rules.pendingCount', { count: pendingChanges }) }) : rules;
 		}
@@ -252,9 +282,21 @@ export const CategoriesScreen = (): ReactElement => {
 	};
 
 	// The counts are about the file, so the footer says so exactly where they stop describing what is on screen
-	const rulesFooter = isDraftPending ?
+	const rulesSummary = isDraftPending ?
 		t('rules.footerPending', { rules: t('rules.summary', { count: draft.length }), applied: t('rules.footerApplied') }) :
 		t('rules.summary', { count: draft.length });
+
+	// A filtered list has its handles off, and says why where the list ends
+	const rulesFooter = isRulesFiltered ? t('rules.footerFiltered', { rules: rulesSummary }) : rulesSummary;
+
+	const appliesToOptions: readonly SelectOption<string>[] = [
+		{ value: NOT_FILTERED, label: t('rules.filters.appliesToAny') },
+		{ value: RULE_APPLIES_TO_NONE, label: t('rules.filters.appliesToNone') }
+	];
+
+	const clearRuleFilters = (): void => {
+		setRuleFilters(NO_RULE_FILTERS);
+	};
 
 	return (
 		<ScreenLayout title={t('screens.categories')} subtitle={subtitleOfTab()} actions={actionsOfTab()}>
@@ -317,22 +359,54 @@ export const CategoriesScreen = (): ReactElement => {
 
 			{tab === 'rules' && (draft.length === 0 ?
 				<EmptyState message={t('emptyState.categories')}>{addRuleButton('primary')}</EmptyState> :
-				<RulesTable
-					rules={draft}
-					categoryNames={categoryNames}
-					applications={applications}
-					markers={markers}
-					isDraftPending={isDraftPending}
-					footer={rulesFooter}
-					onMove={(fromIndex, toIndex) => {
-						setDraft(moveRuleInDraft(draft, fromIndex, toIndex));
-					}}
-					onEdit={(rule) => {
-						setRuleFormDraft({ rule });
-					}}
-					onDelete={(rule) => {
-						setDraft(removeRuleFromDraft(draft, rule.id));
-					}}/>)}
+				<>
+					<FilterBar isFiltered={isRulesFiltered} onClear={clearRuleFilters}>
+						<FilterBarFilter label={t('rules.filters.search')}>
+							<TextField
+								value={ruleFilters.search}
+								label={t('rules.filters.search')}
+								placeholder={t('rules.filters.searchPlaceholder')}
+								onChange={(search) => {
+									setRuleFilters({ ...ruleFilters, search });
+								}}/>
+						</FilterBarFilter>
+
+						<FilterBarFilter label={t('rules.filters.appliesTo')}>
+							<SelectField
+								value={ruleFilters.appliesTo ?? NOT_FILTERED}
+								options={appliesToOptions}
+								label={t('rules.filters.appliesTo')}
+								onChange={(appliesTo) => {
+									setRuleFilters({
+										...ruleFilters,
+										appliesTo: appliesTo === NOT_FILTERED ? undefined : appliesTo as RuleAppliesToFilter
+									});
+								}}/>
+						</FilterBarFilter>
+					</FilterBar>
+
+					{ruleRows.length === 0 ?
+						<EmptyState message={t('emptyState.rulesFiltered')}>
+							<AppButton onClick={clearRuleFilters}>{t('filters.clear')}</AppButton>
+						</EmptyState> :
+						<RulesTable
+							rows={ruleRows}
+							isReorderable={!isRulesFiltered}
+							categoryNames={categoryNames}
+							applications={applications}
+							markers={markers}
+							isDraftPending={isDraftPending}
+							footer={rulesFooter}
+							onMove={(fromIndex, toIndex) => {
+								setDraft(moveRuleInDraft(draft, fromIndex, toIndex));
+							}}
+							onEdit={(rule) => {
+								setRuleFormDraft({ rule });
+							}}
+							onDelete={(rule) => {
+								setDraft(removeRuleFromDraft(draft, rule.id));
+							}}/>}
+				</>)}
 
 			{tab === 'list' && (
 				<CategoryListTable

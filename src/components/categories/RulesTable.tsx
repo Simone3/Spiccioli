@@ -16,13 +16,15 @@ import { Chip } from 'src/components/common/Chip';
 import { RowMenu } from 'src/components/common/RowMenu';
 import { useFormatter } from 'src/contexts/PreferencesContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
+import type { FilteredRule } from 'src/logic/categories/RuleFilters';
 import type { LedgerId, Rule } from 'src/types/LedgerTypes';
 
 /**
  * The rule list: ordered, draggable, numbered.
  *
  * **First match wins, so the order is the logic and is visible.** The number in the second column is the position and nothing
- * stored: the array is the order, and dragging a row is what changes it.
+ * stored: the array is the order, and dragging a row is what changes it. **A filtered row keeps that number**, and **reordering
+ * is off while a filter is set**: a rule dropped between two visible rows would land somewhere among the hidden ones in between.
  *
  * **The drag handle is a real button** — which is the condition the drag library was chosen on — so the keyboard reaches it,
  * picks a rule up with Space and moves it with the arrows, and **what the drag announces comes out of the translation bundle**
@@ -37,8 +39,11 @@ export type RuleDraftMarker = 'added' | 'edited';
 
 export interface RulesTableProps {
 
-	// The draft, in its own order
-	rules: readonly Rule[];
+	// The rows shown, in draft order, each with its position in the whole draft
+	rows: readonly FilteredRule[];
+
+	// Whether the handles are live, which they are only while every row of the draft is on screen
+	isReorderable: boolean;
 
 	// The name each rule's category has, by category id
 	categoryNames: ReadonlyMap<LedgerId, string>;
@@ -66,6 +71,7 @@ interface SortableRuleRowProps {
 	applications: number | undefined;
 	marker: RuleDraftMarker | undefined;
 	isDraftPending: boolean;
+	isReorderable: boolean;
 	onEdit: (rule: Rule) => void;
 	onDelete: (rule: Rule) => void;
 }
@@ -79,6 +85,7 @@ interface SortableRuleRowProps {
  * @param props.applications How many transactions it accounts for in the file.
  * @param props.marker What it is doing that the file does not know about yet.
  * @param props.isDraftPending Whether anything is pending.
+ * @param props.isReorderable Whether its handle is live.
  * @param props.onEdit What correcting it does.
  * @param props.onDelete What removing it from the draft does.
  * @returns The row.
@@ -90,12 +97,13 @@ const SortableRuleRow = ({
 	applications,
 	marker,
 	isDraftPending,
+	isReorderable,
 	onEdit,
 	onDelete
 }: SortableRuleRowProps): ReactElement => {
 	const { t } = useTranslator();
 	const formatter = useFormatter();
-	const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: rule.id });
+	const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: rule.id, disabled: !isReorderable });
 
 	return (
 		<tr
@@ -111,7 +119,8 @@ const SortableRuleRow = ({
 					className='categories-screen-handle'
 					aria-label={t('rules.reorder', { rule: rule.substring })}
 					{...attributes}
-					{...listeners}>
+					{...listeners}
+					disabled={!isReorderable}>
 					⣿
 				</button>
 			</td>
@@ -152,7 +161,8 @@ const SortableRuleRow = ({
 /**
  * The rule list.
  * @param props The table's props.
- * @param props.rules The draft, in its own order.
+ * @param props.rows The rows shown, each with its position in the whole draft.
+ * @param props.isReorderable Whether the handles are live.
  * @param props.categoryNames What each category is called.
  * @param props.applications What each rule accounts for in the file.
  * @param props.markers What each rule is doing that the file does not know about yet.
@@ -164,7 +174,8 @@ const SortableRuleRow = ({
  * @returns The table.
  */
 export const RulesTable = ({
-	rules,
+	rows,
+	isReorderable,
 	categoryNames,
 	applications,
 	markers,
@@ -181,6 +192,11 @@ export const RulesTable = ({
 		useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
 		useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
 	);
+
+	// A drag only ever happens with every row on screen, so a row's index here is its place in the draft
+	const rules = rows.map(({ rule }) => {
+		return rule;
+	});
 
 	const indexOf = (id: UniqueIdentifier | undefined): number => {
 		return rules.findIndex((rule) => {
@@ -220,7 +236,7 @@ export const RulesTable = ({
 		const from = indexOf(event.active.id);
 		const to = indexOf(event.over?.id);
 
-		if(from >= 0 && to >= 0 && from !== to) {
+		if(isReorderable && from >= 0 && to >= 0 && from !== to) {
 			onMove(from, to);
 		}
 	};
@@ -249,16 +265,17 @@ export const RulesTable = ({
 								return rule.id;
 							})}
 							strategy={verticalListSortingStrategy}>
-							{rules.map((rule, index) => {
+							{rows.map(({ rule, position }) => {
 								return (
 									<SortableRuleRow
 										key={rule.id}
 										rule={rule}
-										position={index + 1}
+										position={position}
 										categoryName={categoryNames.get(rule.categoryId)}
 										applications={applications.get(rule.id)}
 										marker={markers.get(rule.id)}
 										isDraftPending={isDraftPending}
+										isReorderable={isReorderable}
 										onEdit={onEdit}
 										onDelete={onDelete}/>
 								);

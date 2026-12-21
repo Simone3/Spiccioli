@@ -39,7 +39,7 @@ import {
 // what is drawn and nothing that is computed ([§3.1], [§8.1]).
 export interface RememberedFields {
 	accounts: 'tab';
-	categories: 'tab' | 'reportFilters';
+	categories: 'tab' | 'reportFilters' | 'ruleFilters';
 	investments: 'tab' | 'purchaseFilters' | 'saleFilters' | 'dividendFilters' | 'holding' | 'security';
 	portfolio: 'chartWindow';
 	returns: 'year';

@@ -92,12 +92,18 @@
 	touch-action: none;
 }
 
-.categories-screen-handle:hover {
+.categories-screen-handle:hover:not(:disabled) {
 	color: var(--colors-text-primary);
 }
 
-.categories-screen-handle:active {
+.categories-screen-handle:active:not(:disabled) {
 	cursor: grabbing;
+}
+
+/* Off while a filter is set: a rule dropped between two visible rows would land among the hidden ones in between */
+.categories-screen-handle:disabled {
+	color: var(--colors-disabled);
+	cursor: default;
 }
 
 /* The column the handle sits in is a control rather than a word, so its heading is read and not shown */

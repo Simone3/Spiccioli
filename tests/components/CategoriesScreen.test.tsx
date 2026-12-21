@@ -177,6 +177,50 @@ describe('the rules tab', () => {
 	});
 });
 
+describe('finding a rule', () => {
+	const withThreeRules = (): LedgerDocument => {
+		return {
+			...withRecords(),
+			rules: [
+				makeRule({ id: 'rule-1', order: 1, substring: 'ESSELUNGA', categoryId: 'groceries' }),
+				makeRule({ id: 'rule-2', order: 2, substring: 'ENEL', categoryId: 'electricity' }),
+				makeRule({ id: 'rule-3', order: 3, substring: 'COOP', categoryId: 'groceries' })
+			]
+		};
+	};
+
+	test('searches the category name too, keeps each row at its own number and turns reordering off', async() => {
+		await openTab('Rules', withThreeRules());
+		await userEvent.type(screen.getByRole('textbox', { name: 'Search' }), 'grocer');
+
+		expect(screen.queryByRole('cell', { name: 'ENEL' })).not.toBeInTheDocument();
+		expect(screen.getByText('2 of 3 rules')).toBeInTheDocument();
+		expect(within(screen.getByRole('cell', { name: 'COOP' }).closest('tr') as HTMLElement).getAllByRole('cell')[1]).toHaveTextContent('3');
+		expect(screen.getByRole('button', { name: 'Reorder COOP' })).toBeDisabled();
+		expect(screen.getByText(/clear the filters to reorder/)).toBeInTheDocument();
+	});
+
+	test('keeps, on None, the applied rules that account for nothing', async() => {
+		await openTab('Rules', withThreeRules());
+		await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Applies to' }), 'none');
+
+		expect(screen.queryByRole('cell', { name: 'ESSELUNGA' })).not.toBeInTheDocument();
+		expect(screen.getByRole('cell', { name: 'ENEL' })).toBeInTheDocument();
+		expect(screen.getByRole('cell', { name: 'COOP' })).toBeInTheDocument();
+	});
+
+	test('says so when nothing matches, and gives the handles back once cleared', async() => {
+		await openTab('Rules', withThreeRules());
+		await userEvent.type(screen.getByRole('textbox', { name: 'Search' }), 'nothing like it');
+
+		expect(screen.getByText('No rule matches these filters.')).toBeInTheDocument();
+
+		await userEvent.click(screen.getAllByRole('button', { name: 'Clear filters' })[0]);
+
+		expect(screen.getByRole('button', { name: 'Reorder ENEL' })).toBeEnabled();
+	});
+});
+
 describe('leaving with a draft pending', () => {
 	const startADraft = async(): Promise<void> => {
 		await openTab('Rules');
