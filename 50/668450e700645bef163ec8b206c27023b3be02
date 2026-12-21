@@ -1,0 +1,59 @@
+tests/components/InvestmentsScreen.test.tsx
+  s_13eb04918ace1e::t_12df8e517ddbec 144,259
+docs/functional/specs/09-checks.md
+  s_13eb04918ace1e::t_490623c5b40fd5 36
+src/components/returns/ReturnsHeadline.tsx
+  s_13eb04918ace1e::t_696e1a74b7db64 4,48
+src/components/returns/ReturnYearsTable.tsx
+  s_13eb04918ace1e::t_696e1a74b7db64 4,58
+docs/functional/specs/16-returns.md
+  s_13eb04918ace1e::t_6c2c0360b0f14c 19-20
+  s_13eb04918ace1e::t_3e3ad9002e7302 29,50
+  s_13eb04918ace1e::t_490623c5b40fd5 13-14
+src/components/common/HintNote.css
+  s_13eb04918ace1e::t_64be07c3e76b42 5-7,12,28-30,32-36,57,62,67
+src/components/returns/ReturnRate.tsx
+  s_13eb04918ace1e::t_8767fbf1891557 1-49
+src/i18n/lang/en.ts
+  s_13eb04918ace1e::t_e1f3d77be09784 1889
+  s_13eb04918ace1e::t_12df8e517ddbec 1890
+  s_13eb04918ace1e::t_6c2c0360b0f14c 251-252
+  s_13eb04918ace1e::t_696e1a74b7db64 263-268
+tests/components/SalariesScreen.test.tsx
+  s_13eb04918ace1e::t_12df8e517ddbec 298,305,320
+src/components/returns/ReturnYearDetail.tsx
+  s_13eb04918ace1e::t_696e1a74b7db64 3,93
+src/components/common/HintNote.tsx
+  s_13eb04918ace1e::t_64be07c3e76b42 13-17
+docs/functional/specs/11-calculations.md
+  s_13eb04918ace1e::t_12df8e517ddbec 19
+  s_13eb04918ace1e::t_490623c5b40fd5 398
+docs/functional/why/16-returns.md
+  s_13eb04918ace1e::t_490623c5b40fd5 27
+docs/technical/02-repository-map.md
+  s_13eb04918ace1e::t_b59b017d9dd5de 92
+src/components/returns/ReturnKindsTable.tsx
+  s_13eb04918ace1e::t_d792a8ee6ebf91 9
+  s_13eb04918ace1e::t_696e1a74b7db64 4,62,64,69-70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "50668450e700645bef163ec8b206c27023b3be02",
+  "prompts": {},
+  "humans": {
+    "h_08e8a5184a38af": {
+      "author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_13eb04918ace1e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2cbc1e81-7869-4f8d-be1e-3c454a6ae8bc",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  }
+}
