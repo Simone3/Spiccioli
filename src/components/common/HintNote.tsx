@@ -10,10 +10,11 @@ import type { ReactElement } from 'react';
  *
  * The note is one string and carries no markup, so that it reads the same way to somebody hearing it as to somebody seeing it.
  *
- * **The note always opens downwards**, because the one place it is put inside something that scrolls is a table header, and a
- * table scrolls sideways. **The screen it is drawn on scrolls too and therefore clips it**, so a note near either edge of what
- * encloses it is hung from that edge instead of centred on the mark — a centred note beside the first words of a line would be
- * cut off at the sidebar, and one in the last column of a table at the far side.
+ * **The note is fixed to the window and anchored to its mark**, so a table or a card that scrolls, and so clips what overflows
+ * it, never cuts it off: a note on the last row of a table would otherwise open into the table's own edge. **It opens downwards,
+ * and upwards where the window has no room below.** A note near either edge of the screen is hung from that edge instead of
+ * centred on the mark — a centred note beside the first words of a line would run under the sidebar, and one in the last column
+ * of a table off the far side.
  */
 
 // Which edge of the mark the note is hung from. A note near an edge of what encloses it is hung from that edge.

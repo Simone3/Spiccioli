@@ -1,12 +1,15 @@
 
 .hint-note {
-	position: relative;
 	display: inline-flex;
 	vertical-align: baseline;
+
+	/* Every note's mark carries the same anchor name, so each note is scoped to find the mark beside it and no other */
+	anchor-scope: --hint-note-mark;
 }
 
 /* A real control, so it draws the one focus ring and the keyboard can bring the note up */
 .hint-note-mark {
+	anchor-name: --hint-note-mark;
 	padding: 0;
 	background: none;
 	border: none;
@@ -22,12 +25,15 @@
 	color: var(--colors-text-primary);
 }
 
-/* The same words the control is called, drawn for whoever is looking rather than listening. It opens downwards, everything it
-   is put inside scrolling and therefore clipping it */
+/* The same words the control is called, drawn for whoever is looking rather than listening. It is fixed to the window and
+   anchored to its mark, so no table or card that scrolls can clip it, and it opens downwards unless the window has no room
+   below, when it opens upwards instead */
 .hint-note-text {
-	position: absolute;
-	top: calc(100% + 8px);
-	z-index: 2;
+	position: fixed;
+	position-anchor: --hint-note-mark;
+	position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+	margin-block-start: 8px;
+	z-index: 20;
 	display: none;
 	width: max-content;
 	max-width: 300px;
@@ -48,18 +54,17 @@
 
 /* Centred on the mark, which is where a note with room on both sides of it goes */
 .hint-note-text-centre {
-	left: 50%;
-	transform: translateX(-50%);
+	position-area: bottom center;
 }
 
 /* Hung from the mark's left edge, which is what keeps a note beside the first words of a line clear of the sidebar */
 .hint-note-text-left {
-	left: 0;
+	position-area: bottom span-right;
 }
 
 /* Hung from the mark's right edge, which is what keeps a note in a right-aligned column on screen */
 .hint-note-text-right {
-	right: 0;
+	position-area: bottom span-left;
 }
 
 .hint-note:hover .hint-note-text,

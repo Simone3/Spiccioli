@@ -1,6 +1,5 @@
 import 'src/components/returns/ReturnsScreen.css';
 import { useMemo, useState, type ReactElement } from 'react';
-import { Link } from 'react-router';
 import { AppLinkButton } from 'src/components/common/AppButton';
 import { EmptyState } from 'src/components/common/EmptyState';
 import { ReturnKindsTable } from 'src/components/returns/ReturnKindsTable';
@@ -10,7 +9,6 @@ import { ReturnYearDetail } from 'src/components/returns/ReturnYearDetail';
 import { ReturnYearsTable } from 'src/components/returns/ReturnYearsTable';
 import { APP_ROUTES } from 'src/components/shell/AppRoutes';
 import { ScreenLayout } from 'src/components/shell/ScreenLayout';
-import { useChecks } from 'src/contexts/ChecksContext';
 import { useLedger } from 'src/contexts/LedgerContext';
 import { usePreferences } from 'src/contexts/PreferencesContext';
 import { useRemembered } from 'src/contexts/ScreenMemoryContext';
@@ -43,7 +41,6 @@ export const ReturnsScreen = (): ReactElement => {
 	const translator = useTranslator();
 	const { t } = translator;
 	const { document } = useLedger();
-	const { failingCount } = useChecks();
 	const { preferences } = usePreferences();
 	const { priceStalenessDays } = preferences;
 
@@ -77,13 +74,6 @@ export const ReturnsScreen = (): ReactElement => {
 
 	return (
 		<ScreenLayout title={t('screens.returns')}>
-			{failingCount > 0 && (
-				<div className='returns-screen-banner' role='status'>
-					<p>{t('returns.failingChecks', { count: failingCount })}</p>
-					<Link className='returns-screen-link' to={APP_ROUTES.checks}>{t('returns.reviewChecks')}</Link>
-				</div>
-			)}
-
 			<ReturnsHeadline returns={returns}/>
 			<ReturnKindsTable returns={returns}/>
 

@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { DataTable, type DataTableColumn } from 'src/components/common/DataTable';
 import { HintNote } from 'src/components/common/HintNote';
+import { ReturnRate } from 'src/components/returns/ReturnRate';
 import { yearLabel } from 'src/components/returns/ReturnsFormat';
 import { useFormatter } from 'src/contexts/PreferencesContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
@@ -54,11 +55,7 @@ export const ReturnYearsTable = ({ years, kinds, selectedYear, pointedYear, pric
 			return <span className='returns-screen-quiet'>{t('table.notApplicable')}</span>;
 		}
 
-		if(figures.rate === undefined) {
-			return t('table.undefined');
-		}
-
-		return <span className={figures.rate < 0 ? 'returns-screen-negative' : undefined}>{formatter.percentage(figures.rate)}</span>;
+		return <ReturnRate rate={figures.rate} measure='period'/>;
 	};
 
 	const columns: DataTableColumn<ReturnYear>[] = [

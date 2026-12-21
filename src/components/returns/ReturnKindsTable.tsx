@@ -1,11 +1,12 @@
 import type { ReactElement } from 'react';
 import { DataTable, type DataTableColumn } from 'src/components/common/DataTable';
 import { HintNote } from 'src/components/common/HintNote';
+import { ReturnRate } from 'src/components/returns/ReturnRate';
 import { useFormatter } from 'src/contexts/PreferencesContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
 import { MONEY_SCALES, narrowFromWorkingScale, narrowPartsFromWorkingScale } from 'src/logic/money/Money';
 import type { LifetimeReturn, PortfolioReturns, ReturnKind } from 'src/logic/portfolio/Returns';
-import type { Cents, TenThousandths } from 'src/types/LedgerTypes';
+import type { Cents } from 'src/types/LedgerTypes';
 
 /**
  * The four kinds of money over the life of the file: what each is worth today, what it gained and the rate it gained it at.
@@ -57,20 +58,16 @@ export const ReturnKindsTable = ({ returns }: ReturnKindsTableProps): ReactEleme
 		return <span className={cents < 0 ? 'returns-screen-negative' : undefined}>{formatter.amount(cents, true)}</span>;
 	};
 
-	const rateText = (rate: TenThousandths | undefined): string => {
-		return rate === undefined ? t('table.undefined') : formatter.percentage(rate);
-	};
-
 	// What fewer than a year's days earned is not a yearly rate, and the mark is what tells it apart in a column of them
-	const rateCell = ({ rate, annualised }: LifetimeReturn): ReactElement | string => {
+	const rateCell = ({ rate, annualised }: LifetimeReturn): ReactElement => {
 		if(annualised) {
-			return rateText(rate);
+			return <ReturnRate rate={rate} measure='lifetime'/>;
 		}
 
 		return (
 			<span className='returns-screen-kind'>
-				<HintNote>{t('returns.kindsTable.notAnnualised')}</HintNote>
-				{rateText(rate)}
+				<HintNote align='right'>{t('returns.kindsTable.notAnnualised')}</HintNote>
+				<ReturnRate rate={rate} measure='period'/>
 			</span>
 		);
 	};

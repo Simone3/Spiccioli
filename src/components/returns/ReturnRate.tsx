@@ -1,0 +1,49 @@
+import type { ReactElement } from 'react';
+import { HintNote, type HintNoteAlignment } from 'src/components/common/HintNote';
+import { useFormatter } from 'src/contexts/PreferencesContext';
+import { useTranslator } from 'src/i18n/TranslationContext';
+import type { TenThousandths } from 'src/types/LedgerTypes';
+
+/**
+ * A rate on the Returns screen, or the mark that stands in for one that is not meaningful.
+ *
+ * **A rate that cannot be stated says why**, because on this screen it is withheld for reasons a reader cannot guess from the
+ * table: a period whose money was hardly there, or movements no yearly rate reconciles. The two have different notes, and which
+ * one applies is the caller's to say — a year, or a lifetime under a year, is a period; a lifetime of a year or more is a rate
+ * over the movements.
+ */
+
+// Why a rate was withheld: a period measured the way a year is, or the money-weighted search over the whole history
+export type ReturnRateMeasure = 'period' | 'lifetime';
+
+export interface ReturnRateProps {
+	rate: TenThousandths | undefined;
+	measure: ReturnRateMeasure;
+
+	// Which edge the note is hung from, the rates sitting in right-aligned columns everywhere but the headline
+	align?: HintNoteAlignment;
+}
+
+/**
+ * A rate, or *n/m* with the reason beside it.
+ * @param props The rate's props.
+ * @param props.rate The rate as a fraction in ten-thousandths, or undefined where it is not meaningful.
+ * @param props.measure Whether it was measured as a period or over the whole history.
+ * @param props.align Which edge of the mark the note is hung from.
+ * @returns The rate.
+ */
+export const ReturnRate = ({ rate, measure, align = 'right' }: ReturnRateProps): ReactElement => {
+	const { t } = useTranslator();
+	const formatter = useFormatter();
+
+	if(rate === undefined) {
+		return (
+			<span className='returns-screen-kind'>
+				<HintNote align={align}>{t(`returns.notMeaningful.${measure}`)}</HintNote>
+				<span className='returns-screen-quiet'>{t('table.undefined')}</span>
+			</span>
+		);
+	}
+
+	return <span className={rate < 0 ? 'returns-screen-negative' : undefined}>{formatter.percentage(rate)}</span>;
+};

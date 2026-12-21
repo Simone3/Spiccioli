@@ -241,12 +241,6 @@ export const EN_TRANSLATIONS = {
 	// The Returns screen: how well the money was kept, by kind and by year. Every note is one plain string, for the same reason
 	// as Portfolio's. The four kinds, the seven sources and the five the chart stacks are fixed by the specification.
 	returns: {
-		failingChecks: {
-			one: '1 check is failing.',
-			other: '{count} checks are failing.'
-		},
-		reviewChecks: 'Review',
-
 		// The headline, the gain beside it and the month the file starts in under both — and the same while the file is under a year old,
 		// when the rate is what those months earned and not a yearly one
 		headline: 'Annualised return',
@@ -254,8 +248,8 @@ export const EN_TRANSLATIONS = {
 		headlineGain: 'Gain',
 		since: 'since {month} {year}',
 		sinceShort: 'since {month} {year} · not annualised',
-		headlineNote: 'The yearly rate all of your money earned since the file began, counting when each euro came in and when it left. Pay, spending and moves between your own accounts are not gains; interest, dividends, price movement and revaluations are, less the fees and the taxes — those already paid and those selling would still carry.',
-		headlineNoteShort: 'What all of your money earned since the file began, over those months — not a yearly rate, there being less than a year to measure. Pay, spending and moves between your own accounts are not gains; interest, dividends, price movement and revaluations are, less the fees and the taxes — those already paid and those selling would still carry.',
+		headlineNote: 'The yearly rate all of your money has earned since your records begin, counting when each euro came in and when it left. Pay, spending and moves between your own accounts are not gains; interest, dividends, price movement and revaluations are, less the fees and the taxes — those already paid and those selling would still carry.',
+		headlineNoteShort: 'What all of your money has earned since your records begin, over those months — not a yearly rate, there being less than a year to measure. Pay, spending and moves between your own accounts are not gains; interest, dividends, price movement and revaluations are, less the fees and the taxes — those already paid and those selling would still carry.',
 
 		// The one statement of what every figure on the screen is measured on
 		basis: 'After every tax, including those still to come.',
@@ -265,6 +259,12 @@ export const EN_TRANSLATIONS = {
 			other: '{count} positions are left out — never priced, or sold beyond what was bought.'
 		},
 		omittedLink: 'Checks names them',
+
+		// Why a rate reads n/m: a period whose money was hardly there, or movements no yearly rate reconciles
+		notMeaningful: {
+			period: 'Not meaningful: too little money was here for a rate to say anything — none, less than none, or under a tenth of what it held at the start or the end, as when an account is emptied early or filled late. The gain is still counted.',
+			lifetime: 'Not meaningful: these movements cannot be turned into a yearly rate — they all fell on one day, money only went in or only came out, or the rate would be a loss of nearly everything or a gain of more than ten times over in a year.'
+		},
 
 		// The four kinds of money, in the order the specification fixes, and what each is made of
 		kinds: {
@@ -1886,8 +1886,8 @@ export const EN_TRANSLATIONS = {
 		// A column a record's type cannot carry: a field that cannot be filled rather than one nobody got round to
 		notApplicable: '—',
 
-		// A figure that cannot be evaluated. It is never zero and never blank, and whatever would make it computable is named by a check.
-		undefined: 'undefined'
+		// A figure that cannot be evaluated: not meaningful, the mark statements use. Never zero, never blank, and never the word undefined.
+		undefined: 'n/m'
 	},
 
 	// What a paged table's pager says, wherever one is: the transactions list and a security's price history. The four steps are

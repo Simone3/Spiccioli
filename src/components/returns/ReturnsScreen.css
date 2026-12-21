@@ -1,21 +1,3 @@
-/* The banner every failing check puts above everything else on the screen, exactly as on Portfolio */
-.returns-screen-banner {
-	display: flex;
-	gap: 16px;
-	align-items: baseline;
-	justify-content: space-between;
-	padding: 12px 14px;
-	background-color: var(--colors-danger-background-muted);
-	border: 1px solid var(--colors-danger-border);
-	border-radius: 6px;
-	color: var(--colors-danger-text);
-}
-
-.returns-screen-banner p {
-	margin: 0;
-	font-weight: 700;
-}
-
 /* One card, with what it is called above it. Five of them stack down the screen. */
 .returns-screen-card {
 	display: flex;

@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { DataTable, type DataTableColumn } from 'src/components/common/DataTable';
+import { ReturnRate } from 'src/components/returns/ReturnRate';
 import { yearLabel } from 'src/components/returns/ReturnsFormat';
 import { useFormatter } from 'src/contexts/PreferencesContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
@@ -89,7 +90,7 @@ export const ReturnYearDetail = ({ year, kinds }: ReturnYearDetailProps): ReactE
 			case 'gain':
 				return amount(figures.gain, true);
 			case 'rate':
-				return fraction(figures.rate);
+				return <ReturnRate rate={figures.rate} measure='period'/>;
 			case 'contribution':
 				return fraction(figures.contribution);
 			default:

@@ -141,7 +141,7 @@ describe('the Investments screen', () => {
 		const table = screen.getByRole('table', { name: 'Holdings' });
 
 		// No price at all, so a rate would be a performance claim nobody measured — the position is dropped instead
-		expect(within(table).getAllByText('undefined')).toHaveLength(2);
+		expect(within(table).getAllByText('n/m')).toHaveLength(2);
 		expect(within(table).getByText(/1 position is left out of the annualised return whole/u)).toBeInTheDocument();
 	});
 
@@ -256,7 +256,7 @@ describe('the Investments screen', () => {
 
 		// € 360,00 back against four units that cost € 50,00 each
 		expect(within(table).getByText('+ € 160,00')).toBeInTheDocument();
-		expect(within(table).getByText('undefined')).toBeInTheDocument();
+		expect(within(table).getByText('n/m')).toBeInTheDocument();
 	});
 
 	test('says nothing can be said about a security oversold in any account', async() => {

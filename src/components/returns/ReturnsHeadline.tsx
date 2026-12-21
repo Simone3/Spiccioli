@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { Link } from 'react-router';
 import { HintNote } from 'src/components/common/HintNote';
+import { ReturnRate } from 'src/components/returns/ReturnRate';
 import { sinceLabel } from 'src/components/returns/ReturnsFormat';
 import { APP_ROUTES } from 'src/components/shell/AppRoutes';
 import { useFormatter } from 'src/contexts/PreferencesContext';
@@ -44,7 +45,7 @@ export const ReturnsHeadline = ({ returns }: ReturnsHeadlineProps): ReactElement
 						<HintNote align='left'>{annualised ? t('returns.headlineNote') : t('returns.headlineNoteShort')}</HintNote>
 					</span>
 					<span className='returns-screen-hero-value'>
-						{rate === undefined ? t('table.undefined') : formatter.percentage(rate)}
+						<ReturnRate rate={rate} measure={annualised ? 'lifetime' : 'period'} align='left'/>
 					</span>
 				</div>
 				<div className='returns-screen-hero'>

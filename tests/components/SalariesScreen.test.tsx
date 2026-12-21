@@ -295,14 +295,14 @@ describe('the Salaries screen', () => {
 	test('reads the hourly figures as undefined until the working days are entered', async() => {
 		await openSalaries(withContract({ payslips: [ payslip({ id: 'january', month: 1, gross: 201600, netPayment: 100800 }) ] }));
 
-		expect(within(yearRow('2025')).getAllByText('undefined')).toHaveLength(2);
+		expect(within(yearRow('2025')).getAllByText('n/m')).toHaveLength(2);
 
 		await userEvent.click(within(yearRow('2025')).getByRole('button', { name: 'Edit the working days of 2025' }));
 		await userEvent.type(screen.getByRole('textbox', { name: 'Working days' }), '252');
 		await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
 		// 252 days of 8 hours is 2 016 hours, so € 2 016,00 of gross is exactly one euro an hour
-		expect(within(yearRow('2025')).queryByText('undefined')).not.toBeInTheDocument();
+		expect(within(yearRow('2025')).queryByText('n/m')).not.toBeInTheDocument();
 		expect(within(yearRow('2025')).getByText('€ 1,00')).toBeInTheDocument();
 	});
 
@@ -317,7 +317,7 @@ describe('the Salaries screen', () => {
 		await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
 		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-		expect(within(yearRow('2025')).getAllByText('undefined')).toHaveLength(2);
+		expect(within(yearRow('2025')).getAllByText('n/m')).toHaveLength(2);
 	});
 
 	test('orders a tredicesima after the December row it shares its month with', async() => {
