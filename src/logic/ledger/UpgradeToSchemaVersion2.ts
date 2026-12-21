@@ -6,8 +6,10 @@ import type { CategoryRole, LedgerId } from 'src/types/LedgerTypes';
  * Schema 1 to schema 2: *Interest, dividends & bonuses* is split into *Interest*, *Dividends* and *Bonuses & cashback*, and
  * the file gains the dividend records it had no room for.
  *
- * **Each of the three carries a role of its own** — `interest`, `dividends` and `bonuses` — where the retired category carried
- * one role, `interest-and-dividends`, that schema 2 no longer has. `dividends` is the one a check reads: check 15 pairs every
+ * **Two of the three carry a role of their own** — `interest` and `dividends` — where the retired category carried one role,
+ * `interest-and-dividends`, that schema 2 no longer has. **Bonuses & cashback carries none**: a cashback is a discount on spending
+ * and a sign-up bonus a payment for opening an account, so neither is something the money earned by being kept, and nothing reads
+ * the category by role. `dividends` is the one a check reads: check 15 pairs every
  * transaction under it with a dividend record. **The file arrives with no dividend records at all**, an empty `dividends` list
  * being the only thing schema 1 could have held.
  *
@@ -31,14 +33,14 @@ const RETIREMENT: LedgerCategoryRetirement = {
 interface AddedCategory {
 	id: LedgerId;
 	nameKey: SpiccioliTranslationKey;
-	role: CategoryRole;
+	role: CategoryRole | null;
 }
 
 // The three that take the retired one's place, all of them income and each carrying a role of its own
 const ADDED_CATEGORIES: readonly AddedCategory[] = [
 	{ id: 'interest', nameKey: 'categories.interest', role: 'interest' },
 	{ id: 'dividends', nameKey: 'categories.dividends', role: 'dividends' },
-	{ id: 'bonuses-and-cashback', nameKey: 'categories.bonusesAndCashback', role: 'bonuses' }
+	{ id: 'bonuses-and-cashback', nameKey: 'categories.bonusesAndCashback', role: null }
 ];
 
 // The report order of schema 2, which every category the file keeps is renumbered to

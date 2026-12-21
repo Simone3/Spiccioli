@@ -32,7 +32,7 @@ export const SEEDED_CATEGORIES: readonly SeededCategory[] = [
 	{ id: 'other-income', nameKey: 'categories.otherIncome', type: 'income', role: null, receiptTracked: false, order: 5 },
 	{ id: 'interest', nameKey: 'categories.interest', type: 'income', role: 'interest', receiptTracked: false, order: 6 },
 	{ id: 'dividends', nameKey: 'categories.dividends', type: 'income', role: 'dividends', receiptTracked: false, order: 7 },
-	{ id: 'bonuses-and-cashback', nameKey: 'categories.bonusesAndCashback', type: 'income', role: 'bonuses', receiptTracked: false, order: 8 },
+	{ id: 'bonuses-and-cashback', nameKey: 'categories.bonusesAndCashback', type: 'income', role: null, receiptTracked: false, order: 8 },
 	{ id: 'voucher-top-up', nameKey: 'categories.voucherTopUp', type: 'income', role: null, receiptTracked: false, order: 9 },
 	{ id: 'restaurants-and-bars', nameKey: 'categories.restaurantsAndBars', type: 'expense', role: null, receiptTracked: false, order: 10 },
 	{ id: 'groceries', nameKey: 'categories.groceries', type: 'expense', role: null, receiptTracked: false, order: 11 },

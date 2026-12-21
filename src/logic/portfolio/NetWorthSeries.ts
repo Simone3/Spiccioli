@@ -68,7 +68,7 @@ interface RunningAccount {
  * @param document The ledger.
  * @returns The earliest day anything in the file is dated, or undefined for a file with nothing dated in it at all.
  */
-const startOfFile = (document: LedgerDocument): IsoDate | undefined => {
+export const startOfFile = (document: LedgerDocument): IsoDate | undefined => {
 	let earliest: IsoDate | undefined;
 
 	const consider = (date: IsoDate): void => {

@@ -73,14 +73,17 @@ const daysBetween = (from: IsoDate, to: IsoDate): number => {
 
 /**
  * What the flows are worth at the earliest of their dates, discounted at a rate.
- * @param flows The flows, and the day each one happened.
- * @param earliest The day the exponents are measured from.
+ *
+ * **The day each flow falls on is counted once, before the search, and not on every halving**: it is the same subtraction every
+ * time, and the whole-portfolio return of [§11.9] reconciles thousands of flows rather than a position's few dozen.
+ * @param flows The flows.
+ * @param offsets How many days after the earliest flow each one falls, in the same order.
  * @param rate The rate being tried.
  * @returns The present value, which the rate is the root of.
  */
-const presentValueAt = (flows: readonly CashFlow[], earliest: IsoDate, rate: number): number => {
-	return flows.reduce((running, flow) => {
-		return running + flow.amount * (1 + rate) ** (-daysBetween(earliest, flow.date) / DAYS_PER_YEAR);
+const presentValueAt = (flows: readonly CashFlow[], offsets: readonly number[], rate: number): number => {
+	return flows.reduce((running, flow, index) => {
+		return running + flow.amount * (1 + rate) ** (-offsets[index] / DAYS_PER_YEAR);
 	}, 0);
 };
 
@@ -164,8 +167,12 @@ export const annualisedReturn = (flows: readonly CashFlow[]): TenThousandths | u
 		return undefined;
 	}
 
-	const atLowest = presentValueAt(flows, earliest, LOWEST_RATE);
-	const atHighest = presentValueAt(flows, earliest, HIGHEST_RATE);
+	const offsets = dates.map((date) => {
+		return daysBetween(earliest, date);
+	});
+
+	const atLowest = presentValueAt(flows, offsets, LOWEST_RATE);
+	const atHighest = presentValueAt(flows, offsets, HIGHEST_RATE);
 
 	const isPositiveAtLowest = atLowest > 0;
 
@@ -179,7 +186,7 @@ export const annualisedReturn = (flows: readonly CashFlow[]): TenThousandths | u
 	for(let halving = 0; halving < HALVINGS; halving += 1) {
 		const middle = (low + high) / 2;
 
-		if((presentValueAt(flows, earliest, middle) > 0) === isPositiveAtLowest) {
+		if((presentValueAt(flows, offsets, middle) > 0) === isPositiveAtLowest) {
 			low = middle;
 		}
 		else {

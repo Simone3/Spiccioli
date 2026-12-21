@@ -96,10 +96,11 @@ export const EN_TRANSLATIONS = {
 		retry: 'Retry'
 	},
 
-	// The sidebar and the eight screens it lists
+	// The sidebar and the nine screens it lists
 	screens: {
 		navigation: 'Screens',
 		portfolio: 'Portfolio',
+		returns: 'Returns',
 		accounts: 'Accounts',
 		transactions: 'Transactions',
 		bulkImport: 'Import transactions',
@@ -113,6 +114,7 @@ export const EN_TRANSLATIONS = {
 	// What a screen with nothing on it says. Every one of them names the action that fills it, and none of them says "no data".
 	emptyState: {
 		portfolio: 'Nothing here yet — add the accounts you want to track.',
+		returns: 'There is nothing to measure yet — add the accounts you want to track, and their returns build up as the money moves.',
 		accounts: 'Add the first account — a current account is the usual place to start.',
 		institutions: 'Add the first institution — the bank or broker an account is held at. Only a Cash account needs none.',
 		transactions: 'Import a bank export, or add a row by hand.',
@@ -176,7 +178,7 @@ export const EN_TRANSLATIONS = {
 			lines: {
 				'bank-fees': 'Bank fees',
 				'wealth-tax': 'Wealth tax',
-				'interest-dividends-and-bonuses': 'Interest, dividends & bonuses',
+				'interest-and-dividends': 'Interest & dividends',
 				'value-adjustment': 'Value adjustments'
 			},
 			realisedGain: 'Realised gain on sales',
@@ -233,6 +235,141 @@ export const EN_TRANSLATIONS = {
 			},
 			total: 'Total',
 			footer: '{accounts} · {closed} closed · {institutions}'
+		}
+	},
+
+	// The Returns screen: how well the money was kept, by kind and by year. Every note is one plain string, for the same reason
+	// as Portfolio's. The four kinds, the seven sources and the five the chart stacks are fixed by the specification.
+	returns: {
+		failingChecks: {
+			one: '1 check is failing.',
+			other: '{count} checks are failing.'
+		},
+		reviewChecks: 'Review',
+
+		// The headline, the gain beside it and the month the file starts in under both
+		headline: 'Annualised return',
+		headlineGain: 'Gain',
+		since: 'since {month} {year}',
+		headlineNote: 'The yearly rate all of your money earned since the file began, counting when each euro came in and when it left. Pay, spending and moves between your own accounts are not gains; interest, dividends, price movement and revaluations are, less the fees and the taxes already paid.',
+
+		// The one statement of what every figure on the screen is measured on
+		basis: 'After the taxes already paid, before the taxes still to come.',
+		basisNote: 'Counted: the tax withheld on interest, dividends and sales, the wealth tax, bank fees and commissions. Not taken off: {amount} — the tax that selling your holdings today would carry, their sell fees, and the pension funds’ exit tax. Net worth on Portfolio takes them off; these figures do not.',
+		omitted: {
+			one: '1 position is left out — never priced, or sold beyond what was bought.',
+			other: '{count} positions are left out — never priced, or sold beyond what was bought.'
+		},
+		omittedLink: 'Checks names them',
+
+		// The four kinds of money, in the order the specification fixes, and what each is made of
+		kinds: {
+			'idle-cash': 'Idle cash',
+			deposits: 'Deposits',
+			securities: 'Securities',
+			pension: 'Pension'
+		},
+		kindNotes: {
+			'idle-cash': 'Current accounts, cash and meal vouchers: money kept to be spent. Its gain is whatever interest it was paid, less its fees and its wealth tax.',
+			deposits: 'Deposit accounts and term deposits. Its gain is the interest credited, less the wealth tax. A term deposit that pays at maturity shows nothing until it does.',
+			securities: 'Every brokerage account and the broker’s cash account beside it, so money left uninvested there counts against the rate. Its gain is price movement and dividends, less commissions, the tax withheld and the wealth tax. Not the annualised return on Investments, which is the positions alone and before tax.',
+			pension: 'Every pension fund, before its exit tax. Its gain is the revaluations recorded on it; the contributions are money paid in, not gain.'
+		},
+
+		kindsTable: {
+			title: 'Kinds of money',
+			table: 'Returns by kind of money',
+			columns: {
+				kind: 'Kind',
+				value: 'Value today',
+				gain: 'Gain',
+				rate: 'Annualised return'
+			},
+			valueNote: 'Each kind before the tax that selling would carry and before the pension exit tax — the gross balance on Portfolio, account by account.',
+			total: 'Total'
+		},
+
+		// The five the chart stacks, the last being the three costs together
+		chart: {
+			title: 'Gain by source, year by year',
+			label: 'Gain by source in each year',
+			gain: 'Gain',
+			series: {
+				interest: 'Interest',
+				dividends: 'Dividends',
+				revaluations: 'Revaluations',
+				'price-movement': 'Price movement',
+				costs: 'Costs and taxes'
+			}
+		},
+
+		// A year is labelled with the months it covers wherever the file does not cover all of it
+		partialYear: '{year} · {from} – {to}',
+		monthDay: '{month} {day}',
+		monthsShort: {
+			jan: 'Jan',
+			feb: 'Feb',
+			mar: 'Mar',
+			apr: 'Apr',
+			may: 'May',
+			jun: 'Jun',
+			jul: 'Jul',
+			aug: 'Aug',
+			sep: 'Sep',
+			oct: 'Oct',
+			nov: 'Nov',
+			dec: 'Dec'
+		},
+		monthsLong: {
+			jan: 'January',
+			feb: 'February',
+			mar: 'March',
+			apr: 'April',
+			may: 'May',
+			jun: 'June',
+			jul: 'July',
+			aug: 'August',
+			sep: 'September',
+			oct: 'October',
+			nov: 'November',
+			dec: 'December'
+		},
+
+		years: {
+			title: 'Year by year',
+			table: 'Returns in each year',
+			columns: {
+				year: 'Year',
+				total: 'Total',
+				gain: 'Gain'
+			},
+			select: 'Show {year} in detail',
+			fromCost: 'At least one holding is valued at what it cost at the start or the end of this year, having no price yet.'
+		},
+
+		// The selected year, read down in three blocks
+		detail: {
+			title: 'In detail: {year}',
+			table: 'The year in detail',
+			line: 'Line',
+			total: 'Total',
+			lines: {
+				startValue: 'Value at the start',
+				flows: 'Money in and out',
+				endValue: 'Value at the end',
+				averageCapital: 'Average capital',
+				share: 'Share of the money',
+				interest: 'Interest',
+				dividends: 'Dividends',
+				revaluations: 'Revaluations',
+				'price-movement': 'Price movement',
+				'bank-fees': 'Bank fees',
+				'wealth-tax': 'Wealth tax',
+				'tax-on-sales': 'Tax on sales',
+				gain: 'Gain',
+				rate: 'Rate',
+				contribution: 'Contribution, in points of the total'
+			}
 		}
 	},
 

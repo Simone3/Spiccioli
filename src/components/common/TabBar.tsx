@@ -5,8 +5,8 @@ import type { ReactElement } from 'react';
  * The tabs a screen with more than one list is divided into.
  *
  * **A tab is a real button**, so the keyboard reaches it and activates it and the one focus ring has something to draw around.
- * Which tab is showing is the screen's own state and never a route: the eight routes are the eight sidebar entries and a tab is
- * not one of them.
+ * Which tab is showing is the screen's own state and never a route: every route is a screen, nine of them the sidebar's entries, and a tab
+ * is not one of them.
  */
 
 export interface TabBarTab {

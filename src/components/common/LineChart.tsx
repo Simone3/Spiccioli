@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { CartesianGrid, Line, LineChart as RechartsLineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 /**
- * The one chart, and the only file in the application that imports the charting library.
+ * The line chart, and the first of the three files in the application that import the charting library.
  *
  * **Every colour here is a variable of `src/index.css`**, which is what an SVG chart buys: a series is named by a tone rather
  * than by a colour, and the palette is fixed in one place so two charts never draw the same series two different ways. A caller

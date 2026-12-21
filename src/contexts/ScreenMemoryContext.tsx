@@ -42,6 +42,7 @@ export interface RememberedFields {
 	categories: 'tab' | 'reportFilters';
 	investments: 'tab' | 'purchaseFilters' | 'saleFilters' | 'dividendFilters' | 'holding' | 'security';
 	portfolio: 'chartWindow';
+	returns: 'year';
 	salaries: 'tab' | 'contract' | 'year' | 'chartWindow';
 	transactions: 'filters' | 'page';
 }

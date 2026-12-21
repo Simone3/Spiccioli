@@ -1,0 +1,174 @@
+/* The banner every failing check puts above everything else on the screen, exactly as on Portfolio */
+.returns-screen-banner {
+	display: flex;
+	gap: 16px;
+	align-items: baseline;
+	justify-content: space-between;
+	padding: 12px 14px;
+	background-color: var(--colors-danger-background-muted);
+	border: 1px solid var(--colors-danger-border);
+	border-radius: 6px;
+	color: var(--colors-danger-text);
+}
+
+.returns-screen-banner p {
+	margin: 0;
+	font-weight: 700;
+}
+
+/* One card, with what it is called above it. Five of them stack down the screen. */
+.returns-screen-card {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 16px;
+	background-color: var(--colors-background-secondary);
+	border: 1px solid var(--colors-border-subtle);
+	border-radius: 6px;
+}
+
+.returns-screen-card-title {
+	margin: 0;
+	font-family: var(--font-family-mono);
+	font-size: 10.5px;
+	font-weight: 400;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--colors-text-faint);
+}
+
+/* The rate and the gain it was earned on, side by side, the rate first and larger */
+.returns-screen-headline {
+	display: flex;
+	gap: 48px;
+	align-items: flex-end;
+	flex-wrap: wrap;
+}
+
+.returns-screen-hero {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.returns-screen-hero-label {
+	display: flex;
+	gap: 6px;
+	align-items: baseline;
+	font-family: var(--font-family-mono);
+	font-size: 10.5px;
+	font-weight: 400;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--colors-text-faint);
+}
+
+/* The one figure the screen exists to state, and the only place on it the display face is given a number */
+.returns-screen-hero-value {
+	font-family: var(--font-family-display);
+	font-size: 38px;
+	line-height: 1.1;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.015em;
+}
+
+.returns-screen-hero-amount {
+	font-family: var(--font-family-mono);
+	font-size: 20px;
+	line-height: 1.3;
+	font-variant-numeric: tabular-nums;
+}
+
+.returns-screen-since {
+	margin: 0;
+	font-size: 12.5px;
+	color: var(--colors-text-secondary);
+}
+
+.returns-screen-rule {
+	width: 100%;
+	height: 0;
+	margin: 0;
+	border: none;
+	border-top: 1px solid var(--colors-border-subtle);
+}
+
+/* The basis every figure on the screen is measured on, stated once */
+.returns-screen-basis {
+	display: flex;
+	gap: 6px;
+	align-items: baseline;
+	margin: 0;
+	font-size: 13px;
+}
+
+.returns-screen-note {
+	margin: 0;
+	max-width: 80ch;
+	font-size: 12px;
+	line-height: 1.6;
+	color: var(--colors-text-secondary);
+}
+
+/* A name and the note that says what it is */
+.returns-screen-kind {
+	display: inline-flex;
+	gap: 6px;
+	align-items: baseline;
+}
+
+/* The year that selects its row. It is a real button, so it draws the one focus ring. */
+.returns-screen-select {
+	padding: 0;
+	background: none;
+	border: none;
+	border-radius: 3px;
+	font: inherit;
+	color: inherit;
+	text-align: left;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.returns-screen-select:hover {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.returns-screen-row-selected td {
+	background-color: var(--colors-interactive-active-background);
+}
+
+/* The row whose bar the pointer is over on the chart */
+.returns-screen-row-pointed td {
+	background-color: var(--colors-interactive-hover-background);
+}
+
+/* The year's detail reads in three blocks, each opened by a rule */
+.returns-screen-row-block td {
+	border-top: 1px solid var(--colors-border-strong);
+}
+
+/* The gain, which is the sum of the seven sources above it */
+.returns-screen-row-sum td {
+	font-weight: 700;
+}
+
+.returns-screen-positive {
+	color: var(--colors-positive-text);
+}
+
+.returns-screen-negative {
+	color: var(--colors-danger-text);
+}
+
+.returns-screen-quiet {
+	color: var(--colors-text-secondary);
+}
+
+.returns-screen-link {
+	border-radius: 3px;
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}

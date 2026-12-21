@@ -9,13 +9,14 @@ import type { CategoryRole, Cents, LedgerDocument, LedgerId } from 'src/types/Le
  * total they make.
  *
  * **Nothing here is an estimate.** Four of the five are the lifetime sums of the categories carrying a role — `bank fees`,
- * `wealth tax`, `value adjustment`, and `interest`, `dividends` and `bonuses` summed on one line between them — and the fifth is
+ * `wealth tax`, `value adjustment`, and `interest` and `dividends` summed on one line between them — and the fifth is
  * the realised gain of the sales that have one.
  * Every line is a recorded fact, which is the whole of what this card has and the one above it has not: **the exit tax and the
  * unrealised gain are deliberately absent**, both being [§11.3] estimates.
  *
- * **The three roles on one line are kept apart for check 15 and the report, not for this card**, which asks one question of all
- * three: what the money was paid for being kept. **It sums transactions and never dividend records** — the cash the banks
+ * **The two roles on one line are kept apart for check 15 and the report, not for this card**, which asks one question of both:
+ * what the money was paid for being kept. **Bonuses and cashback are not on it**, a cashback being a discount on spending and a
+ * sign-up bonus a payment for opening an account — neither is something the money earned by being kept. **It sums transactions and never dividend records** — the cash the banks
  * credited, net of what they withheld — so a dividend is counted once.
  *
  * **The four line sums key off roles and never off names**, so a category renamed in the bundle changes nothing about what reads
@@ -28,7 +29,7 @@ import type { CategoryRole, Cents, LedgerDocument, LedgerId } from 'src/types/Le
  */
 
 // The four lines the card sums, in the order it reads them: what was taken, then what was added
-const SUMMED_LINES = [ 'bank-fees', 'wealth-tax', 'interest-dividends-and-bonuses', 'value-adjustment' ] as const;
+const SUMMED_LINES = [ 'bank-fees', 'wealth-tax', 'interest-and-dividends', 'value-adjustment' ] as const;
 
 export type GainsAndCostsLine = typeof SUMMED_LINES[number];
 
@@ -36,7 +37,7 @@ export type GainsAndCostsLine = typeof SUMMED_LINES[number];
 const LINE_ROLES: Readonly<Record<GainsAndCostsLine, readonly CategoryRole[]>> = {
 	'bank-fees': [ 'bank-fees' ],
 	'wealth-tax': [ 'wealth-tax' ],
-	'interest-dividends-and-bonuses': [ 'interest', 'dividends', 'bonuses' ],
+	'interest-and-dividends': [ 'interest', 'dividends' ],
 	'value-adjustment': [ 'value-adjustment' ]
 };
 
@@ -84,7 +85,7 @@ export const deriveGainsAndCosts = ({ document, walk }: GainsAndCostsOptions): G
 	const lineTotals: Record<GainsAndCostsLine, Cents> = {
 		'bank-fees': 0,
 		'wealth-tax': 0,
-		'interest-dividends-and-bonuses': 0,
+		'interest-and-dividends': 0,
 		'value-adjustment': 0
 	};
 

@@ -9,8 +9,8 @@ import type { LedgerDocument, LedgerId } from 'src/types/LedgerTypes';
 /**
  * Taking a file written by an older version up to this one.
  *
- * **One step is registered**, schema 1 to schema 2, which splits *Interest, dividends & bonuses* into three categories with a
- * role each and adds the dividend records ("UpgradeToSchemaVersion2.ts"). A new schema version adds one step of its own and nothing else about this module changes.
+ * **One step is registered**, schema 1 to schema 2, which splits *Interest, dividends & bonuses* into three categories, two of
+ * them with a role, and adds the dividend records ("UpgradeToSchemaVersion2.ts"). A new schema version adds one step of its own and nothing else about this module changes.
  *
  * Three rules hold whatever a step does, and they are the reason an upgrade is a piece of code rather than a conversion script.
  *

@@ -7,6 +7,7 @@ import { CategoriesScreen } from 'src/components/categories/CategoriesScreen';
 import { BulkImportScreen } from 'src/components/import/BulkImportScreen';
 import { InvestmentsScreen } from 'src/components/investments/InvestmentsScreen';
 import { PortfolioScreen } from 'src/components/portfolio/PortfolioScreen';
+import { ReturnsScreen } from 'src/components/returns/ReturnsScreen';
 import { SalariesScreen } from 'src/components/salaries/SalariesScreen';
 import { SettingsScreen } from 'src/components/settings/SettingsScreen';
 import { APP_ROUTES } from 'src/components/shell/AppRoutes';
@@ -62,6 +63,7 @@ export const AppShell = (): ReactElement => {
 				<StorageNotices/>
 				<Routes>
 					<Route path={APP_ROUTES.portfolio} element={<PortfolioScreen/>}/>
+					<Route path={APP_ROUTES.returns} element={<ReturnsScreen/>}/>
 					<Route path={APP_ROUTES.accounts} element={<AccountsScreen/>}/>
 					<Route path={APP_ROUTES.transactions} element={<TransactionsScreen/>}/>
 					<Route path={APP_ROUTES.bulkImport} element={<BulkImportScreen/>}/>

@@ -1,0 +1,95 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterAll, beforeAll } from 'vitest';
+import { makeAccount, makeInstitution, makeSeededDocument, makeTransaction, renderOpenLedger, stubChartLayout } from '../testUtils';
+import type { LedgerDocument } from 'src/types/LedgerTypes';
+
+/**
+ * The Returns screen: reached second from the sidebar, headed by the lifetime rate, and opening on the most recent complete year.
+ *
+ * The arithmetic is asserted in `Returns.test.ts` and the bars in `BarChart.test.tsx`; what is asserted here is that **the
+ * screen states the figures it was handed in the places the specification puts them**, and that **choosing a year in the table
+ * is what the detail follows**. The day is fixed because which year is complete depends on it.
+ */
+
+const TODAY = new Date('2026-08-20T09:00:00');
+
+beforeAll(stubChartLayout);
+
+beforeAll(() => {
+	vi.useFakeTimers({ toFake: [ 'Date' ], now: TODAY });
+});
+
+afterAll(() => {
+	vi.useRealTimers();
+});
+
+// A deposit opened at the end of 2023 and paid two per cent at the end of each year after, and a current account doing nothing
+const returnsDocument = (overrides: Partial<LedgerDocument> = {}): LedgerDocument => {
+	return {
+		...makeSeededDocument(),
+		institutions: [ makeInstitution({ id: 'bank', name: 'Banca', defaultSellFee: 0 }) ],
+		accounts: [
+			makeAccount({ id: 'current', name: 'Conto', institutionId: 'bank', type: 'current-account', openingBalance: 200000, openingDate: '2023-12-31' }),
+			makeAccount({ id: 'deposit', name: 'Deposito', institutionId: 'bank', type: 'deposit-account', openingBalance: 1000000, openingDate: '2023-12-31' })
+		],
+		transactions: [
+			makeTransaction({ id: 'first', accountId: 'deposit', categoryId: 'interest', date: '2024-12-31', amount: 20000 }),
+			makeTransaction({ id: 'second', accountId: 'deposit', categoryId: 'interest', date: '2025-12-31', amount: 20400 })
+		],
+		...overrides
+	};
+};
+
+const openReturns = async(document: LedgerDocument): Promise<void> => {
+	await renderOpenLedger(document);
+	await userEvent.click(screen.getByRole('link', { name: 'Returns' }));
+	await screen.findByRole('heading', { name: 'Returns', level: 1 });
+};
+
+describe('the Returns screen', () => {
+	test('says what fills it when there is no account to measure', async() => {
+		await openReturns(makeSeededDocument());
+
+		expect(screen.getByText(/There is nothing to measure yet/)).toBeInTheDocument();
+		expect(screen.getByRole('link', { name: 'Go to Accounts' })).toBeInTheDocument();
+	});
+
+	test('states the basis once and lists only the kinds the file holds, in the fixed order', async() => {
+		await openReturns(returnsDocument());
+
+		expect(screen.getByText('After the taxes already paid, before the taxes still to come.')).toBeInTheDocument();
+		expect(screen.getByText('since December 2023')).toBeInTheDocument();
+
+		const kinds = screen.getByRole('table', { name: 'Returns by kind of money' });
+		const rows = within(kinds).getAllByRole('row');
+
+		expect(rows[1]).toHaveTextContent(/^Idle cash/);
+		expect(rows[2]).toHaveTextContent(/^Deposits/);
+		expect(within(kinds).queryByText('Securities')).not.toBeInTheDocument();
+		expect(rows[2]).toHaveTextContent('+ € 404,00');
+	});
+
+	test('lists every year newest first and opens on the most recent complete one', async() => {
+		await openReturns(returnsDocument());
+
+		const years = screen.getByRole('table', { name: 'Returns in each year' });
+		const rows = within(years).getAllByRole('row');
+
+		expect(rows[1]).toHaveTextContent(/^2026 · Jan – Aug 20/);
+		expect(rows[2]).toHaveTextContent(/^2025/);
+		expect(rows[4]).toHaveTextContent(/^2023 · Dec 31 – Dec/);
+		expect(screen.getByRole('heading', { name: 'In detail: 2025' })).toBeInTheDocument();
+	});
+
+	test('shows the year chosen in the table in detail', async() => {
+		await openReturns(returnsDocument());
+		await userEvent.click(screen.getByRole('button', { name: 'Show 2024 in detail' }));
+
+		expect(screen.getByRole('heading', { name: 'In detail: 2024' })).toBeInTheDocument();
+
+		const detail = screen.getByRole('table', { name: 'The year in detail' });
+
+		expect(within(detail).getByRole('row', { name: /^Interest/ })).toHaveTextContent('+ € 200,00');
+	});
+});

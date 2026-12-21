@@ -206,7 +206,7 @@ Every field of every entity, in the order the application writes them. `→` mar
 | `id` | string | One of the twenty-nine above |
 | `name` | string | Wording. The application seeds it from its own translation bundle |
 | `type` | enum | `income` · `expense` · `investment` · `divestment` · `internal` · `revaluation` |
-| `role` | enum · null | `salary` · `pension-contribution` · `securities-purchase` · `securities-sale` · `internal-transfer` · `value-adjustment` · `bank-fees` · `wealth-tax` · `interest` · `dividends` · `bonuses`. **`null` on most categories** |
+| `role` | enum · null | `salary` · `pension-contribution` · `securities-purchase` · `securities-sale` · `internal-transfer` · `value-adjustment` · `bank-fees` · `wealth-tax` · `interest` · `dividends`. **`null` on most categories**, `bonuses-and-cashback` among them |
 | `receiptTracked` | boolean | |
 | `order` | integer | The report's row order, 1 – 29 |
 
@@ -235,7 +235,7 @@ Every field of every entity, in the order the application writes them. `→` mar
 
 | Step | What changed | What becomes of the old data |
 | --- | --- | --- |
-| **1 → 2** (`UpgradeToSchemaVersion2.ts`) | `interest-dividends-and-bonuses` is retired and split into `interest`, `dividends` and `bonuses-and-cashback`, all three `income`, carrying the roles `interest`, `dividends` and `bonuses`, which replace the role the retired category carried; every category after them moves two places down the report order. **The `dividends` entity is added**, after `trades` | Every transaction and every rule that pointed at the retired id points at `bonuses-and-cashback`, whatever its `categorySource`. The kept categories keep their names and take the schema 2 `order`; the three new ones take theirs from the translation bundle. **The `dividends` array starts empty** — a schema 1 file recorded none |
+| **1 → 2** (`UpgradeToSchemaVersion2.ts`) | `interest-dividends-and-bonuses` is retired and split into `interest`, `dividends` and `bonuses-and-cashback`, all three `income`; the first two carry the roles `interest` and `dividends`, which replace the role the retired category carried, and `bonuses-and-cashback` carries none; every category after them moves two places down the report order. **The `dividends` entity is added**, after `trades` | Every transaction and every rule that pointed at the retired id points at `bonuses-and-cashback`, whatever its `categorySource`. The kept categories keep their names and take the schema 2 `order`; the three new ones take theirs from the translation bundle. **The `dividends` array starts empty** — a schema 1 file recorded none |
 
 **A step carries its own copy of what its version looks like** — the order it renumbers to, the ids it adds — rather than reading the seed, because the seed is whatever the latest version writes and a step has to keep doing what it did when a later one is added. It also **declares the categories it retires**, so the upgrade dialog can name each one, where its rows go and how many there are before anything is written.
 

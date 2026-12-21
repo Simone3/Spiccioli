@@ -1,0 +1,97 @@
+.bar-chart {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+/* The plot is given a height of its own because the library measures the box it is put in, and a box that sizes itself to the
+   chart inside it would measure zero */
+.bar-chart-plot {
+	width: 100%;
+	height: 220px;
+}
+
+/* A chart whose bars select something says so where the pointer is */
+.bar-chart-selectable .recharts-surface {
+	cursor: pointer;
+}
+
+/* What a series is marked by where it is named, which is the tooltip: the chart itself carries no key */
+.bar-chart-mark {
+	display: block;
+	width: 8px;
+	height: 8px;
+	border-radius: 2px;
+}
+
+.bar-chart-mark-1 {
+	background-color: var(--colors-chart-series-1);
+}
+
+.bar-chart-mark-2 {
+	background-color: var(--colors-chart-series-2);
+}
+
+.bar-chart-mark-3 {
+	background-color: var(--colors-chart-series-3);
+}
+
+.bar-chart-mark-4 {
+	background-color: var(--colors-chart-series-4);
+}
+
+.bar-chart-mark-5 {
+	background-color: var(--colors-chart-series-5);
+}
+
+.bar-chart-tooltip {
+	padding: 8px 10px;
+	background-color: var(--colors-background-secondary);
+	border: 1px solid var(--colors-border-strong);
+	border-radius: 6px;
+	box-shadow: 0 8px 18px var(--colors-popup-shadow);
+	font-size: 12px;
+}
+
+.bar-chart-tooltip-label {
+	margin: 0 0 6px;
+	font-weight: 700;
+}
+
+.bar-chart-tooltip-figures {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0;
+}
+
+.bar-chart-tooltip-figure {
+	display: flex;
+	gap: 16px;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.bar-chart-tooltip-figure dt {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	color: var(--colors-text-secondary);
+}
+
+.bar-chart-tooltip-figure dd {
+	margin: 0;
+	font-family: var(--font-family-mono);
+	font-variant-numeric: tabular-nums;
+}
+
+/* The sum of the bar under a rule, since it is not one of the figures it stacks */
+.bar-chart-tooltip-total {
+	padding-top: 4px;
+	margin-top: 2px;
+	border-top: 1px solid var(--colors-border-strong);
+}
+
+.bar-chart-tooltip-total dt {
+	color: var(--colors-text-primary);
+}

@@ -294,11 +294,11 @@ describe('gains and costs', () => {
 
 		const gains = deriveGainsAndCosts({ document, walk: walkPositions(document.trades) });
 
-		// Two categories carry the bank-fees role, and the interest, dividends and bonuses roles share one line, which sums all three
+		// Two categories carry the bank-fees role, the interest and dividends roles share one line, and a cashback is on no line at all
 		expect(gains.lineTotals['bank-fees']).toBe(-2000);
 		expect(gains.lineTotals['wealth-tax']).toBe(-3450);
-		expect(gains.lineTotals['interest-dividends-and-bonuses']).toBe(11500);
-		expect(cents(gains.total)).toBe(6050);
+		expect(gains.lineTotals['interest-and-dividends']).toBe(11000);
+		expect(cents(gains.total)).toBe(5550);
 	});
 
 	test('leaves an oversold sale out of the realised gain and out of the total, and says how many', () => {

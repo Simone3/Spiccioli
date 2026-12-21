@@ -8,7 +8,7 @@ import { useUnsavedDraftGuard } from 'src/contexts/UnsavedDraftContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
 
 /**
- * The sidebar: the eight screens, the failing-check badge and the save state.
+ * The sidebar: the nine screens, the failing-check badge and the save state.
  *
  * **It does not carry the file's name** — the window title is where the current file is named, and its full path is on Settings.
  *

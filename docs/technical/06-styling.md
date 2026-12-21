@@ -47,7 +47,7 @@ Where the accent is a background rather than a color — the primary button, the
 
 **There are eleven slice colors because the breakdown by type has a ceiling of eleven** — the seven cash types and the four security types ([§3.1](../functional/specs/03-portfolio.md#31-behaviour)). **The first five are the series colors themselves**, by reference rather than by repeated value, so one chart never contradicts another; the six after them extend the same family rather than starting a second one.
 
-**The charts are SVG, which is what keeps them inside this rule** (D8). A `stroke` is written as `var(--colors-chart-series-1)` in the markup, exactly like every other color in the application, where a canvas library would have each one read out with `getComputedStyle` and passed in as a string. **Two files import the library and no others do** — `src/components/common/LineChart.tsx` and `src/components/common/PieChart.tsx` — and they are also the only two that turn a series number or a slice rank into a variable name.
+**The charts are SVG, which is what keeps them inside this rule** (D8). A `stroke` is written as `var(--colors-chart-series-1)` in the markup, exactly like every other color in the application, where a canvas library would have each one read out with `getComputedStyle` and passed in as a string. **Three files import the library and no others do** — `src/components/common/LineChart.tsx`, `src/components/common/PieChart.tsx` and `src/components/common/BarChart.tsx` — and they are also the only three that turn a series number or a slice rank into a variable name.
 
 **There are three families and each has one job.**
 

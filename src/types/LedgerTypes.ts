@@ -107,8 +107,7 @@ export const CATEGORY_ROLES = [
 	'bank-fees',
 	'wealth-tax',
 	'interest',
-	'dividends',
-	'bonuses'
+	'dividends'
 ] as const;
 
 export type CategoryRole = typeof CATEGORY_ROLES[number];

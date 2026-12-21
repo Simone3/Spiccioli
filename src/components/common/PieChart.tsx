@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { Pie, PieChart as RechartsPieChart, ResponsiveContainer } from 'recharts';
 
 /**
- * The one pie, and the second of the two files in the application that import the charting library.
+ * The one pie, and the second of the three files in the application that import the charting library.
  *
  * **Every colour here is a variable of `src/index.css`**, which is what an SVG chart buys: a slice is named by its rank rather
  * than by a colour, the eleven slice variables being fixed in one place. A caller hands over slices already in the order they
