@@ -1,0 +1,41 @@
+src/i18n/lang/en.ts
+  s_efa2c7a3edf6bd::t_4619e43e2e4659 124,847,855-866
+src/components/categories/RulesTable.tsx
+  s_efa2c7a3edf6bd::t_e9c937809ae14a 19,26-27,42-46,74,88,100,106,122-123,164-165,177-178,196-200,239,268,273,278
+src/logic/categories/RuleFilters.ts
+  s_efa2c7a3edf6bd::t_2dbb82a1c72b55 1-88
+src/contexts/ScreenMemoryContext.tsx
+  s_efa2c7a3edf6bd::t_4619e43e2e4659 42
+src/components/categories/CategoriesScreen.css
+  s_efa2c7a3edf6bd::t_b2f30dff96bf94 95,99,103-106
+  s_efa2c7a3edf6bd::t_f621c15bc460ae 107-108
+tests/components/CategoriesScreen.test.tsx
+  s_efa2c7a3edf6bd::t_d37bcd2244bf8f 180-223
+tests/logic/RuleFilters.test.ts
+  s_efa2c7a3edf6bd::t_c5596ac88c3c78 1-66
+src/components/categories/CategoriesScreen.tsx
+  s_efa2c7a3edf6bd::t_4619e43e2e4659 14,18,40-47,76-78,85,90,97,172-184,245-247,285,289-300,362-409
+docs/technical/02-repository-map.md
+  s_efa2c7a3edf6bd::t_46d8a40cb70bb3 87,105
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "008098a7fd55d8a1394ee43776d5d79fe62c6f56",
+  "prompts": {},
+  "humans": {
+    "h_08e8a5184a38af": {
+      "author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_efa2c7a3edf6bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "28062b1c-587f-466c-bff2-637debde99b3",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  }
+}
