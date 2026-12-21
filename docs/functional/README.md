@@ -2,7 +2,7 @@
 
 **Functional analysis · v1**
 
-Everything needed to build the application: the domain model, every screen, the forms behind each action, the calculations, the consistency checks, and what is deliberately left out. Self-contained — no other document is required to implement it. Sections 3 to 10 are the eight sidebar items, in sidebar order; where a screen has tabs, each tab is one of its subsections.
+Everything needed to build the application: the domain model, every screen, the forms behind each action, the calculations, the consistency checks, and what is deliberately left out. Self-contained — no other document is required to implement it. Sections 3 to 10 and 16 are the nine sidebar items: 3 to 10 in sidebar order, and 16, *Returns*, second in the sidebar, right after Portfolio — it came after the numbers were fixed, and the numbers never change. Where a screen has tabs, each tab is one of its subsections.
 
 ---
 
@@ -25,6 +25,7 @@ Everything needed to build the application: the domain model, every screen, the 
 | 13 | [Validation](specs/13-validation.md) | [why](why/13-validation.md) |
 | 14 | [Empty and error states](specs/14-empty-and-error-states.md) | [why](why/14-empty-and-error-states.md) |
 | 15 | [Out of scope for v1](specs/15-out-of-scope.md) | [why](why/15-out-of-scope.md) |
+| 16 | [Returns](specs/16-returns.md) | [why](why/16-returns.md) |
 
 ## How this is organised
 
@@ -39,7 +40,7 @@ docs/functional/
 - **The numbers are the specification's vocabulary and never change.** `§7.6` means section 7, subsection 6. File names carry the same number so a directory listing reads in document order.
 - **The specification and the reasoning are separate files.** `specs/NN-name.md` is the specification: what the application does, with no argument in it. `why/NN-name.md` — the same number, the same name, one folder across — is ***Why it is this way***: why each decision is the one taken, what was rejected and what it would have cost. **The why file introduces nothing new** — every fact lives in the specification. Read the spec to build the screen, read its why file before changing anything on it, and treat a disagreement between the two as a defect in this document.
 - **Implementing one screen means reading the spec for that section.** [§2](specs/02-domain-model.md) is the one other file worth having open, since every screen's fields come from it. The why file is not needed to build the screen; it is needed to change it.
-- **Sections 3 to 10 and 12 are the ones with screens.** The rest — 1, 2, 11, 13, 14 and 15 — are the model, the formulas and the cross-cutting rules.
+- **Sections 3 to 10, 12 and 16 are the ones with screens.** The rest — 1, 2, 11, 13, 14 and 15 — are the model, the formulas and the cross-cutting rules.
 
 ## Conventions
 

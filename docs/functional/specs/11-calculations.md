@@ -233,7 +233,7 @@ Records that ought to correspond are paired heuristically, with **no linking eff
 
 ## 11.8 Annualised return
 
-**The one figure in the application that says how *well* the investments have done rather than by how much.** `gainPct` is a ratio of two amounts with no time in it ([§2](02-domain-model.md)): +15% is excellent over one year and poor over ten, and on a position built by twenty purchases across eight years it is comparable with nothing at all, because most of the money has not been invested for most of the period. This is the figure that fixes that, and it is computed entirely from records the file already holds.
+**The figure that says how *well* a position has done rather than by how much** — the positions alone and before every tax, where [§11.9](#119-returns-on-the-whole-portfolio) says the same of all the money after the taxes paid. `gainPct` is a ratio of two amounts with no time in it ([§2](02-domain-model.md)): +15% is excellent over one year and poor over ten, and on a position built by twenty purchases across eight years it is comparable with nothing at all, because most of the money has not been invested for most of the period. This is the figure that fixes that, and it is computed entirely from records the file already holds.
 
 - **It is a money-weighted return**: the constant annual rate which, applied to every euro from the day it went in until it came out or until today, reproduces exactly what is held now. It answers *what did my money earn*, which is the question a ledger is for, and it is directly comparable with a deposit rate or an index.
 - **It is not a time-weighted return**, which removes the effect of when money was added and answers *how did the fund do* — the figure a factsheet quotes. That one needs a valuation on every contribution date, which this file's price history has only sometimes, and it is out of scope ([§15](15-out-of-scope.md)).
@@ -279,6 +279,113 @@ It reads *undefined* rather than 0, by the general rule of [§11](#11--calculati
   - **A holding whose price is merely stale is not left out.** It is valued at the price the file holds, like everywhere else, and check 3 ages it ([§7.1](07-investments.md#71-holdings)). The distinction is between a position nobody has ever valued and one valued a while ago.
 
 **The detail panel carries a line saying what the figure is**, because "annualised return" is not self-explanatory to someone who has not met it: that it is the yearly rate the money actually earned, that it accounts for when each purchase was made, that it counts the dividends, and that it is before tax. **Neither the column header nor the totals cell carries one** — a header has no room for a sentence and a totals row is read as figures — and the panel that does is one click from either.
+
+## 11.9 Returns on the whole portfolio
+
+**How well all of the money has done, and not only the part of it in securities.** [§11.8](#118-annualised-return) answers that question for the positions and nothing else; the *gains and costs* card of [§3.1](03-portfolio.md#31-behaviour) sums what being banked earned and cost, as an amount with no time in it. This section joins the two over everything net worth counts: it divides the portfolio into **four kinds of money**, measures what each kind earned **year by year** and **over the life of the file**, and states every figure both as an amount and as a rate. It is read by the Returns screen ([§16](16-returns.md)) and by nothing else.
+
+**The whole of it rests on one distinction: a flow against a gain.** Money that arrives from outside a kind of money or leaves it — pay landing on a current account, a card payment, a transfer to the broker — is a **flow**: it changes what the kind holds without saying anything about how well the kind did. Everything else that changes the kind's value is its **gain**: interest, dividends, a revaluation, a price that moved, and the fees and taxes charged for holding it. `gain = value at the end − value at the start − Σ flows`, over any period and for any kind, and **the rest of this section is what counts as a flow and what a kind is worth**.
+
+### The four kinds of money
+
+Every account belongs to exactly one kind, **by its type and by nothing else**:
+
+| Kind | Account types | What its gain is made of |
+| --- | --- | --- |
+| **Idle cash** | `Current account` · `Cash` · `Voucher` | Whatever interest a current account pays, less its fees and its wealth tax. Usually a little below zero, and **that is the figure this kind exists to show.** |
+| **Deposits** | `Deposit account` · `Term deposit` | The interest credited, less the wealth tax on it. |
+| **Securities** | `Brokerage` · `Brokerage cash` | Price movement, realised and unrealised, and dividends, less commissions, the tax withheld on sales and dividends and the wealth tax on the securities deposit. |
+| **Pension** | `Pension fund` | The fund's own revaluation, recorded as `value adjustment` transactions ([§2](02-domain-model.md)). |
+
+- **A broker is one kind, its cash leg included.** A `Brokerage cash` account is where the commissions are charged, the dividends land and the securities' wealth tax is levied ([§2](02-domain-model.md), [§11.6](#116-derived-matching)), so it is measured with the positions it funds, as a broker's own statement measures it. **Money left waiting there earns the Securities rate nothing**, and that drag is part of the rate rather than hidden from it.
+- **Closed accounts belong to their kind like open ones**, exactly as they belong to net worth ([§11.4](#114-balances-and-net-worth)).
+- **The kinds are not Portfolio's decomposition**, which splits net worth by what kind of claim each figure is ([§3.1](03-portfolio.md#31-behaviour)); these split it by what the money was *doing*. The two draw the same line around the pension fund and nowhere else, and even there this one is before the exit tax: Portfolio's *cash* line is three of these kinds' cash accounts, and its *securities at cost* is part of one of them.
+
+### What a kind is worth
+
+**`value(k, d)` is the sum, over the kind's accounts whose `openingDate ≤ d`, of each account's gross balance at the end of day `d`** — [§11.4](#114-balances-and-net-worth)'s gross balance, evaluated at `d` by the arithmetic of [§11.5](#115-net-worth-over-time):
+
+- a cash account other than a pension fund: `openingBalance + Σ transactions ≤ d`;
+- a pension fund: `contributions(d) + revaluation(d)` — its gross balance, **with no exit tax taken off**;
+- a brokerage account: `Σ quantity(d) × price` over its holdings, at the most recent Price record dated ≤ `d` — **with no sell fee and no capital-gains tax taken off** — and at `quantity(d) × avgCost(d)` for a holding whose security has prices but none dated ≤ `d` yet, the fallback of [§11.5](#115-net-worth-over-time).
+
+**Nothing hypothetical is subtracted anywhere in this section**, and that is the whole of what [What it is measured before and after](#what-it-is-measured-before-and-after) means by *before*. A position left out of the measurement, below, contributes nothing to any value.
+
+### What counts as a flow
+
+**Every transaction on a kind's accounts is a flow of that kind, except these:**
+
+- **A transaction in a category whose role is `interest`, `value adjustment`, `bank fees` or `wealth tax` is never a flow**, on whichever account it lands. It is the gain or the cost of keeping the money where it is.
+- **On the Securities kind's own accounts, `securities purchase` and `securities sale` are not flows** — the money changes shape inside the kind, from cash to a position and back — **and `dividends` is not one either**, being the position's return.
+
+**Four further rules complete the list:**
+
+- **An opening balance is a flow into its account's kind, on the account's `openingDate`.** It is money that was there before the file began, and it would otherwise read as a gain made on the day the account opened.
+- **A `securities purchase`, `securities sale` or `dividends` transaction on an account of another kind is a flow of that kind and the opposite flow of Securities.** A purchase settled from a current account is money leaving Idle cash for Securities, and a dividend credited there is the Securities kind paying its return out to Idle cash — so a broker whose cash leg is not a `Brokerage cash` account still has its trades and dividends measured where they belong. **Its commission and its wealth tax are not moved with them**, nothing in a `bank fees` or `wealth tax` row saying which securities it was paid for ([Known weaknesses](#known-weaknesses)).
+- **A position left out of the measurement turns its records into flows of Securities.** Two kinds of (security, account) are left out, on exactly [§11.8](#118-annualised-return)'s rule: one whose security has **no Price record at all**, whose value would be a cost nobody measured, and one that is **oversold**, which derives no holding at all ([§11.1](#111-weighted-average-cost)). Each of its purchases is a flow of `− quantity × unitPrice` out of Securities on its date, each sale a flow of `+ (quantity × unitPrice − taxes)` into it and each dividend a flow of `+ (amount − taxes)` into it — **the exact amounts of the bank movements they pair with** ([§11.6](#116-derived-matching)), so the cash that paid for the position leaves the measurement with it rather than reading as a loss. **How many positions were left out is stated** wherever a total is shown ([§16](16-returns.md)), and checks 3, 8 and 9 name them ([§9](09-checks.md)).
+- **Bonuses and cashback are a flow.** A cashback is a discount on spending and a sign-up bonus a payment for opening an account, and neither is a return on money kept; the category carries no role ([§6.3](06-categories.md#63-category-list)), and so is a flow like any other.
+
+**Everything else is a flow, and that is most of the file**: pay, spending, gifts, pension contributions, voucher top-ups, an internal transfer leg. **Flows between two kinds cancel in the total**: an internal transfer's two legs are opposite amounts ([§9](09-checks.md), check 1), and a securities movement on another kind is a flow of that kind and the opposite flow of Securities. **The total's flows are therefore exactly what came into the portfolio from outside it and what left it**, which is the boundary the whole-portfolio figure needs.
+
+### Where a gain comes from
+
+**A kind's gain over a period divides into seven sources, which add back to it exactly:**
+
+| Source | Amount over the period | Kinds it can occur in |
+| --- | --- | --- |
+| Interest | Σ transactions in an `interest` category on the kind's accounts | Any |
+| Dividends | Σ `amount − taxes` of the Dividend records of the positions measured ([§2](02-domain-model.md)) | Securities |
+| Value adjustments | Σ transactions in a `value adjustment` category on the kind's accounts | Any, and almost always Pension |
+| Price movement | The gain less the other six | Securities |
+| Bank fees | Σ transactions in a `bank fees` category on the kind's accounts — commissions included ([§11.6](#116-derived-matching)) | Any |
+| Wealth tax | Σ transactions in a `wealth tax` category on the kind's accounts | Any |
+| Tax on sales | `− Σ taxes` of the sales of the positions measured | Securities |
+
+- **Price movement is a remainder, and only Securities has one.** On the other three kinds the gain *is* the sum of the interest, value adjustment, bank fees and wealth tax transactions on their accounts, by construction — every other transaction on them is a flow — so their remainder is zero on a file whose checks pass and the line is not theirs ([§11](#11--calculations)).
+- **Price movement is realised and unrealised together, before the tax on sales.** A sale turns an unrealised gain into a realised one and changes nothing about how much the positions gained: the value of what is held drops by what was sold and the cash rises by what it fetched. **The two are one source and are never shown as two**, which is the reading that counts a decade of growth twice the year it is sold.
+- **Dividends are stated net**, as the bank credited them: the tax withheld on a dividend is inside the cash that landed and not a line of its own, exactly as the tax withheld on interest is inside the interest. **Tax on sales is the one tax stated apart**, because a sale's tax is recorded and the rest of the sale is not a gain.
+
+### A year: average capital and the rate
+
+**A year's rate is the gain divided by the money that was there to earn it** — the *Modified Dietz* method.
+
+- **The periods are calendar years**: 1 January to 31 December, except the **first**, which starts on the file's first day ([§11.5](#115-net-worth-over-time)), and the **current** one, which ends today. A period runs `N` days, counted actual.
+- `startValue = value(k, the day before the period's first day)` and `endValue = value(k, the period's last day)`. **The first period starts from nothing**, every account contributing nothing before its opening date.
+- `gain = endValue − startValue − Σ flowᵢ` over the flows dated inside the period.
+- `averageCapital = startValue + Σ wᵢ × flowᵢ`, where `wᵢ = (N − dᵢ) ÷ N` and `dᵢ` is the flow's day in the period, the first being day 1. **A flow counts from the end of its day**, like every value in this section: one on the last day weighs nothing, and one on the first day nearly everything.
+- `rate = gain ÷ averageCapital`, displayed as a percentage with one decimal ([§11](#11--calculations)). **It is *undefined* where `averageCapital` is zero or negative** — a kind that held no money that year, or less than none.
+- **A year's figures add up across the kinds, and that is why this method was chosen.** The total of a year is the four kinds summed — `Σ gain` and `Σ averageCapital` — and its rate is the one divided by the other. Every kind then has a **share** of the year, `averageCapital(k) ÷ averageCapital(total)`, and a **contribution** in percentage points, `gain(k) ÷ averageCapital(total)`, and **the contributions add up to the total rate exactly**: the rate of the whole is each kind's rate weighted by how much of the money it held. Idle cash holding half the money at 0% is half the money contributing nothing, stated as a figure.
+- **A partial year is not annualised.** The first year and the current one state what they earned over the months they cover and are labelled with those months ([§16](16-returns.md)); scaling a quarter's figure up to a year would multiply its noise by four and call the result a rate.
+- **A year whose start or end value carried a holding at cost is marked**, exactly as the chart of [§11.5](#115-net-worth-over-time) dashes a month: part of that year's Securities figure stands on what the position cost rather than on a price, and the year in which it is first priced takes the whole of its movement since purchase.
+
+### Over the life of the file
+
+**The lifetime rate is a money-weighted return, by [§11.8](#118-annualised-return)'s method exactly** — the same equation, the same bracket, the same hundred halvings in the same arithmetic — over different flows: every flow of the kind across the whole file, **a flow into the kind entering the equation negative and a flow out of it positive**, as a purchase and a sale do in [§11.8](#118-annualised-return), and the kind's value today as one final positive flow. The total's flows are the four kinds' together, those between kinds cancelling.
+
+- **It reads *undefined* in the cases [§11.8](#118-annualised-return) lists that can arise here**: fewer than two flows or every flow of one sign, every flow on one day, and no sign change across the bracket. The other two are not cases here — a position without a price or oversold is left out above rather than read as undefined.
+- **The lifetime gain is `value today − Σ every flow`**, the sum of every year's gain.
+- **The lifetime rate is not the average of the yearly ones, and it does not add up across the kinds.** It is the constant rate that turns every flow into what is there today, which weighs a year by how much money was in it — the early years of a small portfolio count for little, as they should. **The yearly figures are where the parts add up; the lifetime figure is the one that answers *what did my money earn* in one number**, and both are needed because no single method does both.
+- **The lifetime Securities rate is not the Holdings totals row** of [§7.1](07-investments.md#71-holdings), and the two are not meant to agree. The totals row is the positions alone and before every tax ([§11.8](#118-annualised-return)); this one includes the cash waiting at the broker and is after the taxes already paid.
+
+### What it is measured before and after
+
+**After every tax and cost that has happened, before every one that has not.** The two halves of [§11.3](#113-hypothetical-liquidation) are the line between them.
+
+- **After:** the tax withheld on interest, on dividends and on sales — the first two inside the cash that landed, the third its own source — the wealth tax, the bank fees and every commission. All of them are recorded facts, and every one of them is in the gain.
+- **Before:** the capital-gains tax and the sell fee that selling the holdings today would carry, and the exit tax a pension fund's payout would. **None of the three is taken off any value here**, and how much they come to today is `grossNetWorth − netWorth` ([§11.4](#114-balances-and-net-worth)), which the screen states beside the figures it applies to ([§16](16-returns.md)).
+- **Why the line falls there.** A tax that would be due on a sale nobody has made is a figure that moves with every price; taken off at every year end it would charge each year the tax on its own gain at today's rates, and the pension's exit tax would read as a loss of its rate on every contribution the day it was paid in — when the deduction that made the contribution worthwhile appears nowhere in the file. Gross values have neither problem, and **no rate or fee of today's is applied to any past figure**, which is the one caveat the chart of [§11.5](#115-net-worth-over-time) carries that this section does not.
+- **So the three readings of the same money in the application sit in a row**: the Holdings figure of [§11.8](#118-annualised-return), before every tax; this one, after the taxes paid; and the Portfolio headline, after every tax including those not yet due ([§3.1](03-portfolio.md#31-behaviour)).
+- **Every figure is nominal** ([§15](15-out-of-scope.md)): a 2% year of 5% inflation reads 2%.
+
+### Known weaknesses
+
+**Each is recorded with the direction it errs in**, as the estimate of [§11.3](#113-hypothetical-liquidation) records its own.
+
+- **A term deposit that pays at maturity earns nothing for years and then all of it at once.** Its interest is a transaction on the day it lands ([§15](15-out-of-scope.md)), so the years before read 0% and the year of maturity reads the whole term's interest. **The lifetime figure is right; the yearly ones are lumpy.**
+- **A pension fund's revaluation arrives when it is recorded**, which is as often as check 10 insists on and no oftener ([§9](09-checks.md)). A revaluation recorded in January for the year before lands in the wrong year, by the same lumpiness.
+- **A commission or a wealth tax paid from an account that is not `Brokerage cash` is a cost of the kind it was paid from.** The trade and the dividend move to Securities by their role; the fee beside them has no role that says what it was for. **It errs towards flattering Securities and understating Idle cash**, and it does not arise for a broker recorded as the two accounts [§2](02-domain-model.md) describes.
+- **A sale whose tax is settled with the annual return**, under the *regime dichiarativo*, records its tax as an ordinary *Income & other taxes* expense months later ([§15](15-out-of-scope.md)) — a flow, not a cost — so the sale reads as untaxed. **It errs towards flattering Securities**, and it is the regime the application does not model.
+- **Every formula here assumes a file whose checks pass** ([§11](#11--calculations)), and this section is the one most exposed when they do not: **a transfer leg with no counterpart is a flow of one kind with nothing opposite it**, so the total reads it as money arriving from outside or leaving — never as a gain, but wrong all the same — and a purchase transaction with no trade behind it is cash spent on a position no value ever received, which **is** read as a loss. Checks 1, 6, 7 and 15 name both ([§9](09-checks.md)), and the Returns screen carries the same banner Portfolio does ([§16](16-returns.md)).
 
 ---
 

@@ -2,7 +2,7 @@
 
 *[Index](../README.md) · [why it is this way](../why/04-accounts.md)*
 
-Two tabs: Institutions, Accounts. The screen opens on Institutions. The spine of the file — transactions, balances and net worth all hang off an account, so it sits second in the sidebar and everything else refers back to it.
+Two tabs: Institutions, Accounts. The screen opens on Institutions. The spine of the file — transactions, balances and net worth all hang off an account, so it sits right after the two screens that read the file as a whole — Portfolio and Returns ([§16](16-returns.md)) — and everything else refers back to it.
 
 > **How an account is written, everywhere in the application.** *Institution · Account* — *Fineco · Conto Corrente*, never *Fineco* and never *Conto Corrente* on its own. Both halves earn their place: two banks may each hold a *Conto Corrente* and the name rules permit it ([§13](13-validation.md)), so the institution is what tells them apart, while which account of a bank's several a record sits on is what the matching of [§11.6](11-calculations.md#116-derived-matching) turns on. The order is the institution first, which is also the order the accounts table sorts in ([§4.1](#41-accounts)).
 >
