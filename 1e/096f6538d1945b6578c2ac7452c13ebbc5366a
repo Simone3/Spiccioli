@@ -1,0 +1,34 @@
+docs/functional/specs/11-calculations.md
+  s_13eb04918ace1e::t_72426eff3a4a22 343
+  s_13eb04918ace1e::t_24c5ae38644b14 236
+  s_13eb04918ace1e::t_9e23b629dc83f4 297-298,302,306,309-310,312,321,326,329,341,345-348,372,376,378-383,394-397
+docs/functional/specs/16-returns.md
+  s_13eb04918ace1e::t_158ced2cf1df54 19,21-22,28,30,34-35,39,57,59
+docs/functional/why/16-returns.md
+  s_13eb04918ace1e::t_1d363817edf106 11-13
+docs/functional/specs/02-domain-model.md
+  s_13eb04918ace1e::t_1d363817edf106 29
+docs/functional/why/11-calculations.md
+  s_13eb04918ace1e::t_1d363817edf106 65,70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "1e096f6538d1945b6578c2ac7452c13ebbc5366a",
+  "prompts": {},
+  "humans": {
+    "h_08e8a5184a38af": {
+      "author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_13eb04918ace1e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2cbc1e81-7869-4f8d-be1e-3c454a6ae8bc",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  }
+}
