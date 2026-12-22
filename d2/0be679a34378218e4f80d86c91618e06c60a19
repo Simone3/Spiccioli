@@ -1,0 +1,49 @@
+src/components/session/UnsavedDraftPrompt.tsx
+  s_6b230ca848126d::t_bf8476855088a8 9-13,30-32
+docs/technical/02-repository-map.md
+  s_6b230ca848126d::t_bf8476855088a8 82
+src/components/import/BulkImportScreen.tsx
+  s_6b230ca848126d::t_bf8476855088a8 15,66-68,129-137
+  s_6b230ca848126d::t_dd2519eda15b71 138
+tests/components/UnwrittenChanges.test.tsx
+  s_6b230ca848126d::t_bf8476855088a8 180
+src/components/categories/CategoriesScreen.tsx
+  s_6b230ca848126d::t_bf8476855088a8 135
+tests/components/BulkImportScreen.test.tsx
+  s_6b230ca848126d::t_bf8476855088a8 268-337
+src/components/shell/Sidebar.tsx
+  s_6b230ca848126d::t_efa3a9003d46aa 20-21
+docs/functional/why/06-categories.md
+  s_6b230ca848126d::t_bf8476855088a8 19
+src/i18n/lang/en.ts
+  s_6b230ca848126d::t_bf8476855088a8 1813-1814,1816-1825
+docs/technical/01-architecture.md
+  s_6b230ca848126d::t_bf8476855088a8 74
+docs/functional/why/05-transactions.md
+  s_6b230ca848126d::t_bf8476855088a8 27
+src/contexts/UnsavedDraftContext.tsx
+  s_6b230ca848126d::t_bf8476855088a8 4,7-9,11-14,19-23,25,31,53-54,85,114,143,147,160,170
+docs/functional/specs/05-transactions.md
+  s_6b230ca848126d::t_bf8476855088a8 92
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "d20be679a34378218e4f80d86c91618e06c60a19",
+  "prompts": {},
+  "humans": {
+    "h_08e8a5184a38af": {
+      "author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_6b230ca848126d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8aac02d6-01ed-4b0e-ad2c-ac495f7d6b89",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  }
+}
