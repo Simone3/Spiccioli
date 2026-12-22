@@ -1,0 +1,27 @@
+src/components/import/BulkImportScreen.css
+  s_4a5bfd7912d617::t_8f35d4897639bd 2-3,8,32-33,35
+src/components/import/BulkImportScreen.tsx
+  s_4a5bfd7912d617::t_8f35d4897639bd 350-381
+  s_4a5bfd7912d617::t_42d3e49efba6ae 349
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "460c5a651522b6a93e4c71ad3597bf87efa2d4d0",
+  "prompts": {},
+  "humans": {
+    "h_08e8a5184a38af": {
+      "author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_4a5bfd7912d617": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ccbf2292-47e2-4971-a0d0-a3fa0f2c983e",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  }
+}
