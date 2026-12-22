@@ -1,5 +1,7 @@
 import type { ImportSource } from 'src/types/ImportIpcTypes';
 import type { ImportTemplate } from 'src/logic/import/ImportTemplate';
+import { ITALIAN_MONTHS } from 'src/logic/import/PrintedLines';
+import type { PrintedImportTemplate } from 'src/logic/import/PrintedImportTemplate';
 
 /**
  * The templates the application ships, which are the whole of what *Upload* offers.
@@ -11,7 +13,7 @@ import type { ImportTemplate } from 'src/logic/import/ImportTemplate';
  *
  * **Each one was written against a real export of that bank's**, and the fixture `scripts/write-sample-imports.js` writes for
  * it is that export's shape with the figures replaced. The preamble rows, the repeated headings, the date that is a day count
- * and the date that is a timestamp are all things one of these five actually does.
+ * and the date that is a timestamp are all things one of these six actually does.
  *
  * **What a template is named is not here.** Every string a user reads lives in the translation bundle, so a template carries
  * an id and the screen looks its name up by it.
@@ -86,7 +88,7 @@ const EDENRED_VOUCHERS = /^(\d+)\s*da\s+(.+)$/iu;
 /**
  * Edenred, the voucher account.
  *
- * **The oddest of the five, and it needs two things nothing else does.** It prints its headings again before every movement,
+ * **The oddest of the six, and it needs two things nothing else does.** It prints its headings again before every movement,
  * with a second pair of rows under each carrying details this import has no column for — so the rows taken are the ones
  * directly under a heading row and nothing else on the sheet is a row at all. And it states no figure: what it prints is a
  * count and the value of one voucher, which are multiplied, with **the direction taken from the movement type** — a use of
@@ -120,7 +122,7 @@ const EDENRED: ImportTemplate = {
 /**
  * Trade Republic, the CSV export.
  *
- * The only delimited one of the five, and the plainest: headings on the first line, commas, UTF-8, ISO dates, and figures
+ * The only delimited one of the six, and the plainest: headings on the first line, commas, UTF-8, ISO dates, and figures
  * written to six decimal places — which the box reads, places past the cent being zeros on every one of them.
  *
  * **`amount` is the movement before the tax withheld from it**, which is printed beside it in `tax`, as money out: a dividend
@@ -139,14 +141,41 @@ const TRADE_REPUBLIC: ImportTemplate = {
 	stopAtBlankRow: false
 };
 
-export const IMPORT_TEMPLATES: readonly ImportTemplate[] = [ ISYBANK, ING, DIRECTA, EDENRED, TRADE_REPUBLIC ];
+/**
+ * Unicredit Buddy, *Lista Transazioni*.
+ *
+ * **The only one that is a printed document**, a PDF being the one export Buddy offers. Each day is a heading in words with its
+ * movements under it, newest first, and the year is printed nowhere on the exports this was written against — a heading that
+ * does carry one is read as it stands. The account's own details stand above the first day and the total under the last.
+ */
+const UNICREDIT_BUDDY: PrintedImportTemplate = {
+	id: 'unicredit-buddy',
+	source: { kind: 'pdf' },
+	months: ITALIAN_MONTHS,
+	totalLabel: 'TOTALE',
+	format: { dateFormat: 'DD/MM/YYYY', decimalSeparator: 'comma', thousandsSeparator: 'dot' }
+};
+
+// A bank template of either kind: one over the grid an export tabulates, or one over the lines it prints
+export type BankImportTemplate = ImportTemplate | PrintedImportTemplate;
+
+export const IMPORT_TEMPLATES: readonly BankImportTemplate[] = [ ISYBANK, ING, DIRECTA, EDENRED, TRADE_REPUBLIC, UNICREDIT_BUDDY ];
+
+/**
+ * Says which of the two kinds a template is, which is said by what it reads and by nothing else.
+ * @param template The template.
+ * @returns Whether it reads a printed document.
+ */
+export const isPrintedImportTemplate = (template: BankImportTemplate): template is PrintedImportTemplate => {
+	return template.source.kind === 'pdf';
+};
 
 /**
  * Finds a template by the id a picker hands back.
  * @param id The id.
  * @returns The template, or undefined where nothing ships under that id.
  */
-export const findImportTemplate = (id: string): ImportTemplate | undefined => {
+export const findImportTemplate = (id: string): BankImportTemplate | undefined => {
 	return IMPORT_TEMPLATES.find((template) => {
 		return template.id === id;
 	});

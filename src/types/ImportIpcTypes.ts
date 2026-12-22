@@ -38,7 +38,7 @@ export type ImportSource = {
 } | {
 
 	/**
-	 * A document that prints its figures rather than tabulating them, which is what a payslip is.
+	 * A document that prints its figures rather than tabulating them, which is what a payslip and one bank's export are.
 	 *
 	 * **There is nothing to declare.** A workbook has sheets and a delimited file has a delimiter; a PDF has neither, and the
 	 * lines it prints are the whole of what crosses — one entry per line, holding the pieces of text along it and the point

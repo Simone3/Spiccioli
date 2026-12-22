@@ -145,15 +145,16 @@ export type ImportAmount = {
  * The templates the application ships, as a closed set: a template's id is what names it in the translation bundle, so adding
  * one is adding a name here and an entry beside it there.
  */
-export const IMPORT_TEMPLATE_IDS = [ 'isybank', 'ing', 'directa', 'edenred', 'trade-republic' ] as const;
+export const IMPORT_TEMPLATE_IDS = [ 'isybank', 'ing', 'directa', 'edenred', 'trade-republic', 'unicredit-buddy' ] as const;
 
 export type ImportTemplateId = typeof IMPORT_TEMPLATE_IDS[number];
 
 export interface ImportTemplate {
 	id: ImportTemplateId;
 
-	// How the bytes become a grid, which is the only part of a template the main process is told
-	source: ImportSource;
+	// How the bytes become a grid, which is the only part of a template the main process is told. A document that prints its
+	// movements is no grid and has a template of its own kind (`PrintedImportTemplate.ts`).
+	source: Exclude<ImportSource, { kind: 'pdf' }>;
 
 	header: ImportHeader;
 	date: ImportDateColumn;
@@ -237,7 +238,7 @@ export const importCellAt = (row: readonly string[], index: number): string => {
  * @param dateFormat The order the template declared.
  * @returns The day as that order writes it.
  */
-const formatDate = (date: Date, dateFormat: DateFormat): string => {
+export const writeImportDate = (date: Date, dateFormat: DateFormat): string => {
 	const year = String(date.getUTCFullYear()).padStart(4, '0');
 	const month = String(date.getUTCMonth() + 1).padStart(2, '0');
 	const day = String(date.getUTCDate()).padStart(2, '0');
@@ -272,7 +273,7 @@ export const dateFromSpreadsheetSerial = (text: string, dateFormat: DateFormat):
 		return trimmed;
 	}
 
-	return formatDate(new Date(SPREADSHEET_EPOCH_UTC + serial * MILLISECONDS_PER_DAY), dateFormat);
+	return writeImportDate(new Date(SPREADSHEET_EPOCH_UTC + serial * MILLISECONDS_PER_DAY), dateFormat);
 };
 
 /**

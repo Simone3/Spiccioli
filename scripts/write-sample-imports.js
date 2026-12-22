@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
 const { projectRoot } = require('./electron-bundle');
+const { buildPdf } = require('./sample-pdf');
 
 // Writes one sample export per template the Bulk import screen ships — and, since a broker's movements list is one file read by two
 // imports, the Directa and Trade Republic ones carry the trades *Import from broker…* reads out of them too.
@@ -14,7 +15,7 @@ const { projectRoot } = require('./electron-bundle');
 // It imports nothing from "src", and "tests/main/SampleImports.test.ts" runs it and hands each file to the application's own reader — so a
 // template that cannot read its own bank's shape fails there rather than in front of whoever tried to import it.
 //
-// What is deliberately *not* here is a file with one row and three tidy columns. Every awkwardness below is one of these five exports
+// What is deliberately *not* here is a file with one row and three tidy columns. Every awkwardness below is one of these six exports
 // actually doing it: eleven rows of account details above the headings, a first column that holds nothing, dates written as text with
 // hyphens, a timestamp where a date belongs, and a sheet that prints its headings again before every movement.
 
@@ -270,7 +271,52 @@ const TRADE_REPUBLIC = {
 	]
 };
 
-const SAMPLES = [ ISYBANK, ING, DIRECTA, EDENRED, TRADE_REPUBLIC ];
+// Where the pieces of the Buddy document sit: the margin every heading and description starts at, the figures and their marker set against the
+// other edge, and the page number beyond them
+const BUDDY_X = { margin: 15, figure: 505, marker: 546, total: 497, pageNumber: 560 };
+
+const BUDDY_FONT_SIZE = 10;
+
+const buddyLine = (y, text, figure) => {
+	return { y, pieces: [ [ BUDDY_X.margin, text ], ...figure === undefined ? [] : [ [ BUDDY_X.figure, figure ], [ BUDDY_X.marker, '€' ] ] ] };
+};
+
+/**
+ * Unicredit Buddy, "Lista Transazioni".
+ *
+ * **It is a printed document and not a grid**: each day is a heading in words with its movements under it, newest first, and a long
+ * description runs over several lines with the figure at the end of the last. No year is printed, so the December under the January below is
+ * a year crossed and nothing on the page says so. The second page opens in the middle of a movement, with the first one's number between.
+ */
+const UNICREDIT_BUDDY = {
+	id: 'unicredit-buddy',
+	fileName: 'unicredit-buddy.pdf',
+	kind: 'pdf',
+	pages: [
+		[
+			{ y: 671, pieces: [ [ 47, 'Paese' ], [ 83, 'Eur' ], [ 107, 'Cin' ], [ 131, 'Abi' ], [ 171, 'Cab' ], [ 211, 'N°Conto' ] ] },
+			{ y: 658, pieces: [ [ 15, 'IBAN' ], [ 47, 'IT' ], [ 83, '00' ], [ 107, 'X' ], [ 131, '00000' ], [ 171, '00000' ], [ 211, '000000000000EUR' ] ] },
+			{ y: 621, pieces: [ [ 15, 'Conto Corrente:' ], [ 96, '00000000000000' ], [ 189, '- Valuta in' ], [ 243, 'EUR' ] ] },
+			{ y: 608, pieces: [ [ 15, 'ESEMPIO MARIO' ] ] },
+			buddyLine(533, '7 gennaio'),
+			buddyLine(512, 'PAGAMENTO POS LIBRERIA DI ESEMPIO', '-18,40'),
+			buddyLine(491, 'ACCREDITO STIPENDIO IMPRESA DI ESEMPIO SPA', '1.850,25'),
+			buddyLine(470, '31 dicembre'),
+			buddyLine(449, 'COMPETENZE DI ESEMPIO', '0,00'),
+			buddyLine(428, '4 dicembre'),
+			buddyLine(407, 'BONIFICO A VOSTRO FAVORE DEL 04.12.2025 DA: Mario'),
+			{ y: 8, pieces: [ [ BUDDY_X.pageNumber, '1' ] ] }
+		],
+		[
+			buddyLine(800, 'Esempio PER: Rimborso di 12,00 € COMM:', '12,00'),
+			{ y: 770, pieces: [ [ BUDDY_X.total, 'TOTALE:' ] ] },
+			{ y: 756, pieces: [ [ BUDDY_X.figure, '1.843,85' ], [ BUDDY_X.marker, '€' ] ] },
+			{ y: 8, pieces: [ [ BUDDY_X.pageNumber, '2' ] ] }
+		]
+	]
+};
+
+const SAMPLES = [ ISYBANK, ING, DIRECTA, EDENRED, TRADE_REPUBLIC, UNICREDIT_BUDDY ];
 
 /**
  * Escapes the five characters XML cannot carry as themselves.
@@ -512,6 +558,10 @@ const buildSampleImport = (id) => {
 
 	if(!sample) {
 		throw new Error(`No sample export is written for "${id}"`);
+	}
+
+	if(sample.kind === 'pdf') {
+		return { fileName: sample.fileName, data: buildPdf(sample.pages, BUDDY_FONT_SIZE) };
 	}
 
 	return {

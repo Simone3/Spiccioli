@@ -25,7 +25,7 @@ import type {
  * **Nothing here knows what a column is for.** Which of them carries a date and which carries an amount is the template's
  * business and the template is the renderer's, so what this answers with is the text the cells hold and no reading of it. A
  * printed document has no cells at all, so the point each piece of a line starts at crosses beside the text and is read by the
- * payslip template and by nothing before it.
+ * template over it and by nothing before that.
  *
  * **What it writes to the log is a path, a count and a reason, and never a cell** ([§8.4](../../../docs/technical/08-decisions.md#84-what-d14-logs)):
  * an export is somebody's spending, line by line, and the log is the one place in the application it must not reach.

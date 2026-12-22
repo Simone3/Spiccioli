@@ -21,7 +21,8 @@ const SAMPLE_FILE_NAMES: Record<string, string> = {
 	ing: 'ing.xlsx',
 	directa: 'directa.xlsx',
 	edenred: 'edenred.xlsx',
-	'trade-republic': 'trade-republic.csv'
+	'trade-republic': 'trade-republic.csv',
+	'unicredit-buddy': 'unicredit-buddy.pdf'
 };
 
 /**

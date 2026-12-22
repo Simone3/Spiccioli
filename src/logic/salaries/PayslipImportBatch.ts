@@ -1,4 +1,5 @@
-import { applyPayslipTemplate, payslipLinesOf, PAYSLIP_FIGURES, type PayslipFigure, type PayslipLabels, type PayslipTemplate } from 'src/logic/import/PayslipTemplate';
+import { applyPayslipTemplate, PAYSLIP_FIGURES, type PayslipFigure, type PayslipLabels, type PayslipTemplate } from 'src/logic/import/PayslipTemplate';
+import { printedLinesOf } from 'src/logic/import/PrintedLines';
 import { isMonthInContract } from 'src/logic/salaries/Contracts';
 import type { ImportFileOutcome, ImportFileRefusal } from 'src/types/ImportIpcTypes';
 import type { Contract, LedgerId, Payslip } from 'src/types/LedgerTypes';
@@ -187,7 +188,7 @@ const readRow = (file: ImportFileOutcome, key: string, options: PayslipBatchOpti
 		return { ...named, outcome: 'refused', refusal: { reason: 'file', refusal: file.refusal }, period: undefined };
 	}
 
-	const applied = applyPayslipTemplate(payslipLinesOf(file.rows, file.positions), options.template, options.labels);
+	const applied = applyPayslipTemplate(printedLinesOf(file.rows, file.positions), options.template, options.labels);
 
 	if(applied.outcome === 'refused') {
 		return { ...named, outcome: 'refused', refusal: { reason: applied.refusal.reason }, period: undefined };

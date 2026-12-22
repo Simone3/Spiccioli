@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { projectRoot } = require('./electron-bundle');
+const { buildPdf } = require('./sample-pdf');
 
 // Writes the sample payslips the shipped payslip template reads.
 //
@@ -16,79 +17,13 @@ const { projectRoot } = require('./electron-bundle');
 // It imports nothing from "src", and "tests/main/SamplePayslips.test.ts" runs it and hands each file to the application's own reader — so a
 // template that cannot read its own shape fails there rather than in front of whoever tried to import one.
 //
-// The PDF written here is the plainest one the format admits: one page, one standard font, an uncompressed content stream. That is enough
-// to exercise the reader, which asks the library for the text a document prints and never for anything drawn.
+// The PDF itself is written by "sample-pdf.js", which the sample bank export that is a printed document is written by too.
 
 const DEFAULT_OUTPUT_DIRECTORY = path.join(projectRoot, 'dist', 'sample-payslips');
 
-// The page, in the points a PDF measures everything in. A payroll form is set small, and the type size is what keeps the boxes of one band
-// from running into each other: a piece placed at the start of its own box has to end before the next box begins.
-const PAGE_SIZE = { width: 595, height: 842 };
-
+// The size a payroll form is set at, which is what keeps the boxes of one band from running into each other: a piece placed at the start of
+// its own box has to end before the next box begins.
 const FONT_SIZE = 6;
-
-// A PDF's own encoding for the bytes below: every character these samples use is one byte in it
-const PDF_ENCODING = 'latin1';
-
-/**
- * Escapes the three characters a PDF string cannot carry as they are.
- * @param text The text.
- * @returns The text as a PDF string's contents.
- */
-const escaped = (text) => {
-	return text.replace(/[\\()]/gu, (character) => {
-		return `\\${character}`;
-	});
-};
-
-/**
- * Writes the lines out as the one-page PDF that prints them.
- * @param lines The lines, each a baseline and the pieces printed along it as [x, text] pairs.
- * @returns The file's bytes.
- */
-const buildPdf = (lines) => {
-	const content = [
-		'BT',
-		`/F1 ${FONT_SIZE} Tf`,
-		...lines.flatMap((line) => {
-			return line.pieces.flatMap(([ x, text ]) => {
-				return [ `1 0 0 1 ${x} ${line.y} Tm`, `(${escaped(text)}) Tj` ];
-			});
-		}),
-		'ET'
-	].join('\n');
-
-	// The five objects a page of text takes: the catalogue, the page list, the page, its font, and the stream that prints on it
-	const objects = [
-		'<< /Type /Catalog /Pages 2 0 R >>',
-		'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-		`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_SIZE.width} ${PAGE_SIZE.height}] ` +
-			'/Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
-		'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
-		`<< /Length ${Buffer.byteLength(content, PDF_ENCODING)} >>\nstream\n${content}\nendstream`
-	];
-
-	let file = '%PDF-1.4\n';
-	const offsets = [];
-
-	objects.forEach((body, index) => {
-		offsets.push(Buffer.byteLength(file, PDF_ENCODING));
-		file += `${index + 1} 0 obj\n${body}\nendobj\n`;
-	});
-
-	// The table of where each object starts, which is what a reader opens the file by, and the trailer that points at it
-	const tableOffset = Buffer.byteLength(file, PDF_ENCODING);
-
-	file += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
-
-	offsets.forEach((offset) => {
-		file += `${String(offset).padStart(10, '0')} 00000 n \n`;
-	});
-
-	file += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${tableOffset}\n%%EOF\n`;
-
-	return Buffer.from(file, PDF_ENCODING);
-};
 
 /**
  * One line of the entry table, printed with its figure in the column that says what the figure is.
@@ -254,7 +189,7 @@ const buildSamplePayslip = (id) => {
 		throw new Error(`No sample payslip is written for "${id}"`);
 	}
 
-	return { fileName: sample.fileName, data: buildPdf(linesOf(sample)) };
+	return { fileName: sample.fileName, data: buildPdf([ linesOf(sample) ], FONT_SIZE) };
 };
 
 /**

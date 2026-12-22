@@ -63,7 +63,7 @@ const SAMPLE_GRID: string[][] = [
 	[ '46238', 'Pagamento POS', 'Esselunga', '-84.2' ]
 ];
 
-const uploadSample = async(result?: ReadImportFileResult): Promise<void> => {
+const uploadSample = async(result?: ReadImportFileResult, template = 'Isybank Excel'): Promise<void> => {
 	stubImportBridge({
 		readFile: () => {
 			return Promise.resolve(result ?? { outcome: 'read', fileName: 'statement.xlsx', rows: SAMPLE_GRID });
@@ -71,7 +71,7 @@ const uploadSample = async(result?: ReadImportFileResult): Promise<void> => {
 	});
 
 	await userEvent.click(screen.getByRole('button', { name: 'Upload…' }));
-	await userEvent.click(screen.getByRole('button', { name: 'Isybank Excel' }));
+	await userEvent.click(screen.getByRole('button', { name: template }));
 	await userEvent.click(screen.getByRole('button', { name: 'Choose file…' }));
 };
 
@@ -179,6 +179,24 @@ describe('the Bulk import screen', () => {
 		expect(await screen.findByText('2 rows pasted · 2 selected')).toBeInTheDocument();
 	});
 
+	test('fills the paste box from a printed document, reading the year its headings leave out back from today', async() => {
+		await openImport();
+		await uploadSample({
+			outcome: 'read',
+			fileName: 'movements.pdf',
+			rows: [ [ '3 agosto' ], [ 'PAGAMENTO POS DI ESEMPIO', '-1.084,20', '€' ], [ '30 dicembre' ], [ 'RIMBORSO DI ESEMPIO', '12,00', '€' ] ],
+			positions: [ [ 15 ], [ 15, 505, 546 ], [ 15 ], [ 15, 505, 546 ] ]
+		}, 'Unicredit Buddy PDF');
+
+		expect(await screen.findByText('Read 2 rows from movements.pdf.')).toBeInTheDocument();
+		expect(screen.getByRole('combobox', { name: 'Decimal separator' })).toHaveValue('comma');
+		expect(screen.getByRole('combobox', { name: 'Thousands separator' })).toHaveValue('dot');
+		expect(within(preview()).getByText('03/08/2026')).toBeInTheDocument();
+		expect(within(preview()).getByText('30/12/2025')).toBeInTheDocument();
+		expect(within(preview()).getByText('− € 1.084,20')).toBeInTheDocument();
+		expect(await screen.findByText('2 rows pasted · 2 selected')).toBeInTheDocument();
+	});
+
 	test('asks before it replaces a box that already holds something', async() => {
 		await openImport();
 		await paste(PASTE);
@@ -215,11 +233,11 @@ describe('the Bulk import screen', () => {
 		await openImport();
 		await userEvent.click(screen.getByRole('button', { name: 'Upload…' }));
 
-		expect(screen.getAllByRole('button', { pressed: false })).toHaveLength(5);
+		expect(screen.getAllByRole('button', { pressed: false })).toHaveLength(6);
 
 		await userEvent.type(screen.getByRole('textbox', { name: 'Search templates' }), 'excel');
 
-		// The four workbooks are called that and the one CSV is not, and none of them is chosen by having been typed towards
+		// The four workbooks are called that and the CSV and the PDF are not, and none of them is chosen by having been typed towards
 		expect(screen.getAllByRole('button', { pressed: false })).toHaveLength(4);
 		expect(screen.getByRole('button', { name: 'Isybank Excel' })).toBeInTheDocument();
 		expect(screen.queryByRole('button', { name: 'Trade Republic CSV' })).not.toBeInTheDocument();

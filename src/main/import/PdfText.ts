@@ -24,7 +24,7 @@ import { PDF_TEXT_CONFIG } from 'src/config/AppConfig';
  * photograph — comes back with no lines at all and is refused above, and no font, image or colour is ever decoded.
  *
  * **The library is loaded the first time a document is read and not when the process starts.** It is a megabyte of code that
- * announces on the console what it would need to draw a page with, and a run that never imports a payslip has no use for
+ * announces on the console what it would need to draw a page with, and a run that never imports a PDF has no use for
  * either — so the import is where the reading is, and the start-up of a session that opens a file and looks at it carries
  * nothing of this.
  */

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { makeContract, makePayslip } from '../testUtils';
-import type { PayslipLabels, PayslipLine } from 'src/logic/import/PayslipTemplate';
+import type { PayslipLabels } from 'src/logic/import/PayslipTemplate';
+import type { PrintedLine } from 'src/logic/import/PrintedLines';
 import { PAYSLIP_TEMPLATES } from 'src/logic/import/PayslipTemplates';
 import {
 	buildPayslipBatch,
@@ -24,7 +25,7 @@ const LABELS: PayslipLabels = { thirteenth: 'the thirteenth month' };
 
 const CONTRACT = makeContract({ id: 'contract-1', startDate: '2026-01-01', endDate: '2026-12-31' });
 
-const line = (...printed: readonly (readonly [ number, string ])[]): PayslipLine => {
+const line = (...printed: readonly (readonly [ number, string ])[]): PrintedLine => {
 	return printed.map(([ x, text ]) => {
 		return { text, x };
 	});
@@ -37,8 +38,8 @@ const line = (...printed: readonly (readonly [ number, string ])[]): PayslipLine
  * @param entries The lines of the entry table, which is where the figures that are not in a box of their own are printed.
  * @returns The document.
  */
-const documentOf = (fileName: string, month: string, entries: readonly PayslipLine[] = []): ImportFileOutcome => {
-	const lines: PayslipLine[] = [
+const documentOf = (fileName: string, month: string, entries: readonly PrintedLine[] = []): ImportFileOutcome => {
+	const lines: PrintedLine[] = [
 		line([ 27, 'MESE RETRIBUITO' ], [ 113, 'COD.' ]),
 		line([ 25, month ], [ 85, '2026' ], [ 121, '000' ]),
 		line([ 27, 'RETRIBUZIONE DI FATTO' ], [ 140, 'QUAL.' ]),

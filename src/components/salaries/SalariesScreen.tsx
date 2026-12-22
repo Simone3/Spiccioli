@@ -24,13 +24,13 @@ import { DateUtils } from 'src/framework/utils/DateUtils';
 import { extensionsForImportSource } from 'src/logic/import/ImportTemplates';
 import {
 	applyPayslipTemplate,
-	payslipLinesOf,
 	type PayslipFigure,
 	type PayslipImportValues,
 	type PayslipTemplate,
 	type PayslipTemplateId
 } from 'src/logic/import/PayslipTemplate';
 import { findPayslipTemplate, PAYSLIP_TEMPLATES } from 'src/logic/import/PayslipTemplates';
+import { printedLinesOf } from 'src/logic/import/PrintedLines';
 import { createLedgerId } from 'src/logic/ledger/LedgerDocument';
 import { formatMinorUnitsAsPlainDecimal, MONEY_SCALES } from 'src/logic/money/Money';
 import { countPayslipsPerContract, contractYearRange, sortContracts } from 'src/logic/salaries/Contracts';
@@ -417,7 +417,7 @@ export const SalariesScreen = (): ReactElement => {
 			return;
 		}
 
-		const applied = applyPayslipTemplate(payslipLinesOf(file.rows, file.positions), template, {
+		const applied = applyPayslipTemplate(printedLinesOf(file.rows, file.positions), template, {
 			thirteenth: t('payslips.import.labels.thirteenth')
 		});
 

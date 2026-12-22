@@ -132,7 +132,11 @@ export const IMPORT_FILE_CONFIG = {
 // point off the words beside it, and a reader would still call that one line; the tolerance is a fraction of a line's height, so
 // two lines of an ordinary payslip are never folded into one.
 export const PDF_TEXT_CONFIG = {
-	lineTolerancePoints: 2
+	lineTolerancePoints: 2,
+
+	// How far apart two lines may start and still be against the same margin, which is what a printed bank export tells the text of
+	// a movement from a page number by
+	marginTolerancePoints: 2
 } as const;
 
 // The transactions list, one of the two paginated tables in the application. Every other table is shown in full.

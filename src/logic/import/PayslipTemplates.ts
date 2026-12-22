@@ -1,4 +1,5 @@
 import type { PayslipTemplate } from 'src/logic/import/PayslipTemplate';
+import { ITALIAN_MONTHS } from 'src/logic/import/PrintedLines';
 
 /**
  * The payslip templates the application ships, which are the whole of what *Import payslip* offers.
@@ -11,27 +12,6 @@ import type { PayslipTemplate } from 'src/logic/import/PayslipTemplate';
  * **What a template is named is not here.** Every string a user reads lives in the translation bundle, so a template carries an
  * id and the screen looks its name up by it.
  */
-
-/**
- * The twelve months as an Italian payroll form prints them, which two parts of the template below are built out of.
- *
- * **They are written once and joined into both patterns**, so the month a period is read as and the month an expense claim is
- * named for can never come to disagree about what the twelve are.
- */
-const ITALIAN_MONTHS = [
-	'GENNAIO',
-	'FEBBRAIO',
-	'MARZO',
-	'APRILE',
-	'MAGGIO',
-	'GIUGNO',
-	'LUGLIO',
-	'AGOSTO',
-	'SETTEMBRE',
-	'OTTOBRE',
-	'NOVEMBRE',
-	'DICEMBRE'
-] as const;
 
 /**
  * What the period box says on the payslip of a *tredicesima*, which the form names after the payment and not after the month.

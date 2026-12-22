@@ -1,8 +1,9 @@
 // @vitest-environment node
 
 import { buildSamplePayslip } from './SamplePayslipFixtures';
-import { applyPayslipTemplate, payslipLineText } from 'src/logic/import/PayslipTemplate';
+import { applyPayslipTemplate } from 'src/logic/import/PayslipTemplate';
 import { PAYSLIP_TEMPLATES } from 'src/logic/import/PayslipTemplates';
+import { printedLineText } from 'src/logic/import/PrintedLines';
 import { readPdfLines } from 'src/main/import/PdfText';
 
 /**
@@ -40,7 +41,7 @@ describe('readPdfLines', () => {
 			return;
 		}
 
-		const texts = document.lines.map(payslipLineText);
+		const texts = document.lines.map(printedLineText);
 
 		expect(texts).toContain('MESE RETRIBUITO COD. MATRICOLA INPS AZIENDA COGNOME E NOME');
 		expect(texts.indexOf('TOTALE LORDO IMPON. CONTR. SOC. CONTRIBUTO 1 TOTALE CONTRIBUTI SOCIALI')).toBeGreaterThan(
@@ -49,7 +50,7 @@ describe('readPdfLines', () => {
 
 		// The withholding for the car and the fine beside it are printed in the same column, which is what says they are two of one thing
 		const withheld = document.lines.filter((line) => {
-			return payslipLineText(line).includes('USO AUTO') || payslipLineText(line).includes('ADDEBITO MULTE');
+			return printedLineText(line).includes('USO AUTO') || printedLineText(line).includes('ADDEBITO MULTE');
 		});
 
 		expect(withheld).toHaveLength(2);

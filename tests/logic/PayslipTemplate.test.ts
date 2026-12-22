@@ -1,13 +1,10 @@
 import {
 	applyPayslipTemplate,
-	payslipLinesOf,
-	payslipLineText,
 	type PayslipLabels,
-	type PayslipLine,
-	type PayslipPiece,
 	type PayslipTemplate
 } from 'src/logic/import/PayslipTemplate';
 import { findPayslipTemplate, PAYSLIP_TEMPLATES } from 'src/logic/import/PayslipTemplates';
+import { printedLinesOf, printedLineText, type PrintedLine, type PrintedPiece } from 'src/logic/import/PrintedLines';
 
 /**
  * Reading a payslip document under a template: what is found, what is missing, and what is refused.
@@ -32,8 +29,8 @@ const TABLE_COLUMNS = { competenze: 382, trattenute: 463, statistici: 534 };
  * @param printed Each piece as the point it starts at and what it says.
  * @returns The line.
  */
-const line = (...printed: readonly (readonly [ number, string ])[]): PayslipLine => {
-	return printed.map(([ x, text ]): PayslipPiece => {
+const line = (...printed: readonly (readonly [ number, string ])[]): PrintedLine => {
+	return printed.map(([ x, text ]): PrintedPiece => {
 		return { text, x };
 	});
 };
@@ -45,7 +42,7 @@ const line = (...printed: readonly (readonly [ number, string ])[]): PayslipLine
  * @param amount The figure.
  * @returns The line.
  */
-const entry = (label: string, column: keyof typeof TABLE_COLUMNS, amount: string): PayslipLine => {
+const entry = (label: string, column: keyof typeof TABLE_COLUMNS, amount: string): PrintedLine => {
 	return line([ 43, label ], [ TABLE_COLUMNS[column], amount ]);
 };
 
@@ -66,7 +63,7 @@ const ENTRIES = [
  * @param entries The lines of the entry table.
  * @returns The document.
  */
-const documentOf = (entries: readonly PayslipLine[] = ENTRIES): PayslipLine[] => {
+const documentOf = (entries: readonly PrintedLine[] = ENTRIES): PrintedLine[] => {
 	return [
 		line([ 27, 'MESE RETRIBUITO' ], [ 113, 'COD.' ], [ 336, 'COGNOME E NOME' ]),
 		line([ 25, 'OTTOBRE' ], [ 85, '2026' ], [ 121, '000' ], [ 313, '000 ESEMPIO ESEMPI' ]),
@@ -91,26 +88,26 @@ const documentOf = (entries: readonly PayslipLine[] = ENTRIES): PayslipLine[] =>
  */
 const LABELS: PayslipLabels = { thirteenth: 'the thirteenth month' };
 
-const read = (lines: readonly PayslipLine[] = documentOf(), template: PayslipTemplate = REPLY_ITALY): ReturnType<typeof applyPayslipTemplate> => {
+const read = (lines: readonly PrintedLine[] = documentOf(), template: PayslipTemplate = REPLY_ITALY): ReturnType<typeof applyPayslipTemplate> => {
 	return applyPayslipTemplate(lines, template, LABELS);
 };
 
-describe('payslipLineText', () => {
+describe('printedLineText', () => {
 	it('joins the pieces of a line with one space and collapses what is between them', () => {
-		expect(payslipLineText(line([ 27, '  NETTO BUSTA ' ], [ 100, '' ], [ 200, '  2.010,33  ' ]))).toBe('NETTO BUSTA 2.010,33');
+		expect(printedLineText(line([ 27, '  NETTO BUSTA ' ], [ 100, '' ], [ 200, '  2.010,33  ' ]))).toBe('NETTO BUSTA 2.010,33');
 	});
 });
 
-describe('payslipLinesOf', () => {
+describe('printedLinesOf', () => {
 	it('puts the text and the points it was printed at back together', () => {
-		expect(payslipLinesOf([ [ 'NETTO BUSTA', '2.010,33' ] ], [ [ 488, 523 ] ])).toEqual([
+		expect(printedLinesOf([ [ 'NETTO BUSTA', '2.010,33' ] ], [ [ 488, 523 ] ])).toEqual([
 			[ { text: 'NETTO BUSTA', x: 488 }, { text: '2.010,33', x: 523 } ]
 		]);
 	});
 
 	// A row of a grid was never printed anywhere, so nothing is invented for it: a template looking for a column finds nothing
 	it('puts a row that was never printed at the start of the page', () => {
-		expect(payslipLinesOf([ [ 'Città', '12' ] ], undefined)).toEqual([ [ { text: 'Città', x: 0 }, { text: '12', x: 0 } ] ]);
+		expect(printedLinesOf([ [ 'Città', '12' ] ], undefined)).toEqual([ [ { text: 'Città', x: 0 }, { text: '12', x: 0 } ] ]);
 	});
 });
 

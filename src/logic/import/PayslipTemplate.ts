@@ -1,3 +1,4 @@
+import { printedLineText, type PrintedLine } from 'src/logic/import/PrintedLines';
 import { readAmount, type ImportNumberFormat } from 'src/logic/transactions/TransactionImport';
 import type { ImportSource } from 'src/types/ImportIpcTypes';
 import type { Cents } from 'src/types/LedgerTypes';
@@ -77,21 +78,6 @@ export interface PayslipLabelSource {
 	pattern: RegExp;
 	name: PayslipLabelName;
 }
-
-/**
- * One piece of text along a printed line: what it says, and where it starts across the page.
- *
- * **The point is in the points a PDF measures in**, which is the unit it crossed the bridge in. Nothing here compares one
- * against a constant: a column is the distance between two headings of the document itself, so a form printed at another size
- * is read by the same template.
- */
-export interface PayslipPiece {
-	text: string;
-	x: number;
-}
-
-// One printed line, as its pieces from left to right
-export type PayslipLine = readonly PayslipPiece[];
 
 /**
  * Where the period a payslip is for is printed.
@@ -266,38 +252,6 @@ interface PayslipColumn {
 }
 
 /**
- * Puts one printed line back together as the text a pattern matches against.
- *
- * **The pieces are joined with one space and the whitespace is collapsed**, because where a document breaks a line into pieces
- * is a fact about how it was typeset and not about what it says: a heading printed as three pieces and one printed whole have
- * to match the same pattern.
- * @param line The pieces of text along the line, left to right.
- * @returns The line as one string.
- */
-export const payslipLineText = (line: PayslipLine): string => {
-	return line.map((piece) => {
-		return piece.text;
-	}).join(' ').trim().replace(WHITESPACE_RUN, ' ');
-};
-
-/**
- * Puts the two arrays a read hands back together into the lines a template is applied to.
- *
- * **A row with no positions beside it is a row of a grid and not a printed line**, and it comes through with every piece at the
- * start of the page: nothing is invented, and a template looking for a column finds nothing rather than something.
- * @param rows The text of each line, piece by piece.
- * @param positions Where each of those pieces starts across the page.
- * @returns The lines.
- */
-export const payslipLinesOf = (rows: readonly string[][], positions: readonly number[][] | undefined): PayslipLine[] => {
-	return rows.map((row, index) => {
-		return row.map((text, piece) => {
-			return { text, x: positions?.[index]?.[piece] ?? 0 };
-		});
-	});
-};
-
-/**
  * The first token of a piece of text, which is what a figure is when the document runs two boxes into one piece.
  *
  * **A page states where a piece begins and nothing about where it ends**, and a form that prints two neighbouring boxes close
@@ -338,7 +292,7 @@ const firstMatch = (texts: readonly string[], pattern: RegExp): RegExpExecArray 
  * @param heading Which heading on it.
  * @returns The column, or undefined where the line carries no such heading.
  */
-const columnOf = (line: PayslipLine, heading: RegExp): PayslipColumn | undefined => {
+const columnOf = (line: PrintedLine, heading: RegExp): PayslipColumn | undefined => {
 	const found = line.find((piece) => {
 		return heading.test(piece.text);
 	});
@@ -360,7 +314,7 @@ const columnOf = (line: PayslipLine, heading: RegExp): PayslipColumn | undefined
  * @param heading What is being looked for.
  * @returns Where the heading line is and what it opens, or undefined where the document carries no such heading.
  */
-const headingColumn = (lines: readonly PayslipLine[], heading: RegExp): { line: number; column: PayslipColumn } | undefined => {
+const headingColumn = (lines: readonly PrintedLine[], heading: RegExp): { line: number; column: PayslipColumn } | undefined => {
 	for(const [ index, line ] of lines.entries()) {
 		const column = columnOf(line, heading);
 
@@ -379,7 +333,7 @@ const headingColumn = (lines: readonly PayslipLine[], heading: RegExp): { line: 
  * @param format What the document's figures look like.
  * @returns The amount, or undefined where the column holds nothing this reads as one.
  */
-const amountIn = (line: PayslipLine, column: PayslipColumn, format: ImportNumberFormat): Cents | undefined => {
+const amountIn = (line: PrintedLine, column: PayslipColumn, format: ImportNumberFormat): Cents | undefined => {
 	const inside = line.find((piece) => {
 		return piece.x >= column.from && piece.x < column.to;
 	});
@@ -393,7 +347,7 @@ const amountIn = (line: PayslipLine, column: PayslipColumn, format: ImportNumber
  * @param format What the document's figures look like.
  * @returns Whether anything on it reads as an amount.
  */
-const carriesAmount = (line: PayslipLine, format: ImportNumberFormat): boolean => {
+const carriesAmount = (line: PrintedLine, format: ImportNumberFormat): boolean => {
 	return line.some((piece) => {
 		return readAmount(firstToken(piece.text), format) !== undefined;
 	});
@@ -406,7 +360,7 @@ const carriesAmount = (line: PayslipLine, format: ImportNumberFormat): boolean =
  * @param format What the document's figures look like.
  * @returns The amount, or undefined where the heading is not there or the box under it is empty.
  */
-const boxFigure = (lines: readonly PayslipLine[], heading: RegExp, format: ImportNumberFormat): Cents | undefined => {
+const boxFigure = (lines: readonly PrintedLine[], heading: RegExp, format: ImportNumberFormat): Cents | undefined => {
 	const found = headingColumn(lines, heading);
 
 	if(found === undefined) {
@@ -431,7 +385,7 @@ const boxFigure = (lines: readonly PayslipLine[], heading: RegExp, format: Impor
  * @returns The sum of every line that matched, or undefined where none did or one of them could not be read.
  */
 const tableFigure = (
-	lines: readonly PayslipLine[],
+	lines: readonly PrintedLine[],
 	table: RegExp | undefined,
 	source: Extract<PayslipFigureSource, { in: 'table' }>,
 	format: ImportNumberFormat
@@ -455,7 +409,7 @@ const tableFigure = (
 	let total: Cents | undefined;
 
 	for(const line of lines.slice(heading.line + 1)) {
-		if(!source.label.test(payslipLineText(line))) {
+		if(!source.label.test(printedLineText(line))) {
 			continue;
 		}
 
@@ -479,7 +433,7 @@ const tableFigure = (
  * @param figure Which of the eight.
  * @returns The amount, or undefined where the template names nowhere for it or the document printed nothing there.
  */
-const figureOf = (lines: readonly PayslipLine[], template: PayslipTemplate, figure: PayslipFigure): Cents | undefined => {
+const figureOf = (lines: readonly PrintedLine[], template: PayslipTemplate, figure: PayslipFigure): Cents | undefined => {
 	const source = template.figures[figure];
 
 	if(source === undefined) {
@@ -577,19 +531,19 @@ const readPeriod = (texts: readonly string[], period: PayslipPeriod): { year: nu
  * @returns The values the form opens on, or why the document could not be read at all.
  */
 export const applyPayslipTemplate = (
-	lines: readonly PayslipLine[],
+	lines: readonly PrintedLine[],
 	template: PayslipTemplate,
 	labels: PayslipLabels
 ): ApplyPayslipTemplateResult => {
 	const printed = lines.filter((line) => {
-		return payslipLineText(line) !== '';
+		return printedLineText(line) !== '';
 	});
 
 	if(printed.length === 0) {
 		return { outcome: 'refused', refusal: { reason: 'no-text' } };
 	}
 
-	const texts = printed.map(payslipLineText);
+	const texts = printed.map(printedLineText);
 	const period = readPeriod(texts, template.period);
 
 	if(!period) {

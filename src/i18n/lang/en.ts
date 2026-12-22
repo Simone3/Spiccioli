@@ -671,7 +671,8 @@ export const EN_TRANSLATIONS = {
 			ing: { name: 'ING Excel' },
 			directa: { name: 'Directa Excel' },
 			edenred: { name: 'Edenred Excel' },
-			'trade-republic': { name: 'Trade Republic CSV' }
+			'trade-republic': { name: 'Trade Republic CSV' },
+			'unicredit-buddy': { name: 'Unicredit Buddy PDF' }
 		},
 		replaceTitle: 'Replace what is in the box?',
 		replaceMessage: {

@@ -1,12 +1,16 @@
+// @vitest-environment node
+
 import { makeSecurity } from '../testUtils';
 import { buildSampleImport } from './SampleImportFixtures';
-import { applyImportTemplate, type ImportTemplate } from 'src/logic/import/ImportTemplate';
-import { findImportTemplate, IMPORT_TEMPLATES } from 'src/logic/import/ImportTemplates';
+import { applyImportTemplate, type ApplyImportTemplateResult } from 'src/logic/import/ImportTemplate';
+import { findImportTemplate, IMPORT_TEMPLATES, isPrintedImportTemplate, type BankImportTemplate } from 'src/logic/import/ImportTemplates';
+import { applyPrintedImportTemplate } from 'src/logic/import/PrintedImportTemplate';
 import { applyTradeImportTemplate, tradeImportReadingOf } from 'src/logic/import/TradeImportTemplate';
 import { findTradeImportTemplate, TRADE_IMPORT_TEMPLATES } from 'src/logic/import/TradeImportTemplates';
 import { buildTradeImportRows, type TradeImportRow } from 'src/logic/investments/TradeImport';
 import { isReadImportRow, parseImportRows, type ImportValues } from 'src/logic/transactions/TransactionImport';
 import { decodeDelimitedText, parseDelimitedRows } from 'src/main/import/DelimitedGrid';
+import { readPdfLines } from 'src/main/import/PdfText';
 import { readXlsxGrid } from 'src/main/import/XlsxGrid';
 import type { Security } from 'src/types/LedgerTypes';
 
@@ -17,27 +21,32 @@ import type { Security } from 'src/types/LedgerTypes';
  * **This is the check the feature rests on.** A template exists to produce rows the box accepts, so a template whose rows the
  * box marks is a template that does not work — and the four steps only ever meet here. Each fixture is that bank's real shape
  * with invented figures, so a bank that moves a column, renames a heading or starts writing its dates differently fails here.
+ *
+ * It runs under Node rather than under a browser, because one of the exports is a PDF and those are read in the main process.
  */
 
-const readWith = (template: ImportTemplate): ImportValues[] => {
-	const bytes = buildSampleImport(template.id);
-	let grid: string[][] = [];
+// The day a printed export naming no year is read back from
+const TODAY = '2026-01-10';
 
-	if(template.source.kind === 'csv') {
-		grid = parseDelimitedRows(decodeDelimitedText(bytes, template.source.encoding), template.source.delimiter);
+const readWith = async(template: BankImportTemplate): Promise<ImportValues[]> => {
+	const bytes = buildSampleImport(template.id);
+	let applied: ApplyImportTemplateResult;
+
+	if(isPrintedImportTemplate(template)) {
+		const document = await readPdfLines(bytes);
+
+		expect(document.outcome).toBe('lines');
+		applied = applyPrintedImportTemplate(document.outcome === 'lines' ? document.lines : [], template, TODAY);
 	}
-	else if(template.source.kind === 'xlsx') {
+	else if(template.source.kind === 'csv') {
+		applied = applyImportTemplate(parseDelimitedRows(decodeDelimitedText(bytes, template.source.encoding), template.source.delimiter), template);
+	}
+	else {
 		const read = readXlsxGrid(bytes, template.source.sheet);
 
 		expect(read.outcome).toBe('grid');
-		grid = read.outcome === 'grid' ? read.rows : [];
+		applied = applyImportTemplate(read.outcome === 'grid' ? read.rows : [], template);
 	}
-	else {
-		// No bank export is a PDF, the shape being the payslip templates' and not these ones'
-		throw new Error(`The "${template.id}" template reads a shape this test does not build`);
-	}
-
-	const applied = applyImportTemplate(grid, template);
 
 	expect(applied.outcome).toBe('rows');
 
@@ -53,7 +62,7 @@ const readWith = (template: ImportTemplate): ImportValues[] => {
 	});
 };
 
-const templateFor = (id: string): ImportTemplate => {
+const templateFor = (id: string): BankImportTemplate => {
 	const template = findImportTemplate(id);
 
 	if(!template) {
@@ -64,14 +73,14 @@ const templateFor = (id: string): ImportTemplate => {
 };
 
 describe('every shipped template against its own export', () => {
-	test('ships one sample export per template, and reads every row of each into rows the box accepts', () => {
+	test('ships one sample export per template, and reads every row of every row of each into rows the box accepts', async() => {
 		for(const template of IMPORT_TEMPLATES) {
-			expect(readWith(template).length).toBeGreaterThan(0);
+			expect((await readWith(template)).length).toBeGreaterThan(0);
 		}
 	});
 
-	test('Isybank: a real date, a real figure, and a description printed across two columns', () => {
-		expect(readWith(templateFor('isybank'))).toEqual([
+	test('Isybank: a real date, a real figure, and a description printed across two columns', async() => {
+		expect(await readWith(templateFor('isybank'))).toEqual([
 			{
 				date: '2026-09-11',
 				description: 'Addebito diretto disposto a favore di ILIAD MANDATO ILIAD FG7XV1 2 - Cod. Disp. 3526090121470892 Nome Iliad Mandato Iliad FG7XV1 2',
@@ -84,8 +93,8 @@ describe('every shipped template against its own export', () => {
 		]);
 	});
 
-	test('ING: the value date and not the booking date, under eleven rows of preamble', () => {
-		const values = readWith(templateFor('ing'));
+	test('ING: the value date and not the booking date, under eleven rows of preamble', async() => {
+		const values = await readWith(templateFor('ing'));
 
 		// The row was booked on the 21st and valued on the 24th, and it is the second of those the import takes
 		expect(values[0].date).toBe('2026-08-24');
@@ -93,8 +102,8 @@ describe('every shipped template against its own export', () => {
 		expect(values[1]).toEqual({ date: '2026-08-28', description: 'Accredito bonifico SEPA', amount: 32000 });
 	});
 
-	test('Directa: dates written as text with hyphens, and four description columns of which three may be empty', () => {
-		expect(readWith(templateFor('directa'))).toEqual([
+	test('Directa: dates written as text with hyphens, and four description columns of which three may be empty', async() => {
+		expect(await readWith(templateFor('directa'))).toEqual([
 			{ date: '2026-07-10', description: 'Bollo portafoglio titoli*', amount: -1270 },
 			{ date: '2026-06-26', description: 'Vendita - CRPE - LU1829219127 - Amundi EUR Corporate Bond Clim', amount: 23456 },
 
@@ -108,8 +117,8 @@ describe('every shipped template against its own export', () => {
 		]);
 	});
 
-	test('Edenred: the rows under the repeated headings, the count times the price, and the sign off the movement type', () => {
-		expect(readWith(templateFor('edenred'))).toEqual([
+	test('Edenred: the rows under the repeated headings, the count times the price, and the sign off the movement type', async() => {
+		expect(await readWith(templateFor('edenred'))).toEqual([
 
 			// One voucher at € 9,00, used
 			{ date: '2026-09-06', description: 'Utilizzo BUONI/VOUCHER presso CARREFOUR - MILANO', amount: -900 },
@@ -119,8 +128,8 @@ describe('every shipped template against its own export', () => {
 		]);
 	});
 
-	test('Trade Republic: ISO dates, six decimal places, a description carrying the delimiter, and the tax taken off', () => {
-		expect(readWith(templateFor('trade-republic'))).toEqual([
+	test('Trade Republic: ISO dates, six decimal places, a description carrying the delimiter, and the tax taken off', async() => {
+		expect(await readWith(templateFor('trade-republic'))).toEqual([
 			{ date: '2026-09-10', description: 'SpotifyIT', amount: -1199 },
 			{ date: '2026-09-08', description: 'Rimborso "spese" , settembre', amount: 15000 },
 			{ date: '2026-09-02', description: 'Savings plan execution', amount: -366 },
@@ -128,6 +137,19 @@ describe('every shipped template against its own export', () => {
 			// What reached the account: the gross less the tax withheld from it, and never less the fee
 			{ date: '2026-09-01', description: 'Cash Dividend for ISIN US67066G1040', amount: 14 },
 			{ date: '2026-08-28', description: 'Sell trade US0378331005 Apple Inc.', amount: 40758 }
+		]);
+	});
+
+	test('Unicredit Buddy: a printed list, the day off its heading, a year crossed unsaid, and a movement over two pages', async() => {
+		expect(await readWith(templateFor('unicredit-buddy'))).toEqual([
+			{ date: '2026-01-07', description: 'PAGAMENTO POS LIBRERIA DI ESEMPIO', amount: -1840 },
+			{ date: '2026-01-07', description: 'ACCREDITO STIPENDIO IMPRESA DI ESEMPIO SPA', amount: 185025 },
+			{ date: '2025-12-31', description: 'COMPETENZE DI ESEMPIO', amount: 0 },
+			{
+				date: '2025-12-04',
+				description: 'BONIFICO A VOSTRO FAVORE DEL 04.12.2025 DA: Mario Esempio PER: Rimborso di 12,00 € COMM:',
+				amount: 1200
+			}
 		]);
 	});
 });

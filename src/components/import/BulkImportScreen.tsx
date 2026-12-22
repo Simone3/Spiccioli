@@ -13,8 +13,17 @@ import { useHandOverToTransactions } from 'src/components/shell/ScreenHandoff';
 import { useLedger } from 'src/contexts/LedgerContext';
 import { useFormatter, usePreferences } from 'src/contexts/PreferencesContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
-import { applyImportTemplate, type ImportTemplate } from 'src/logic/import/ImportTemplate';
-import { extensionsForImportSource, findImportTemplate, IMPORT_TEMPLATES } from 'src/logic/import/ImportTemplates';
+import { DateUtils } from 'src/framework/utils/DateUtils';
+import { applyImportTemplate } from 'src/logic/import/ImportTemplate';
+import {
+	extensionsForImportSource,
+	findImportTemplate,
+	IMPORT_TEMPLATES,
+	isPrintedImportTemplate,
+	type BankImportTemplate
+} from 'src/logic/import/ImportTemplates';
+import { applyPrintedImportTemplate } from 'src/logic/import/PrintedImportTemplate';
+import { printedLinesOf } from 'src/logic/import/PrintedLines';
 import { separatorsCollide } from 'src/logic/preferences/Preferences';
 import {
 	buildImportedTransactions,
@@ -79,7 +88,7 @@ export const BulkImportScreen = (): ReactElement => {
 	// What the upload is doing: which panel is up, which template it is waiting on an answer about, and what the last attempt
 	// left behind. None of it is remembered — an upload is something the screen is doing, not something it is showing.
 	const [ templateDialogOpen, setTemplateDialogOpen ] = useState(false);
-	const [ templateToReplaceWith, setTemplateToReplaceWith ] = useState<ImportTemplate | undefined>(undefined);
+	const [ templateToReplaceWith, setTemplateToReplaceWith ] = useState<BankImportTemplate | undefined>(undefined);
 	const [ reading, setReading ] = useState(false);
 	const [ uploadRefusal, setUploadRefusal ] = useState<string | undefined>(undefined);
 	const [ uploaded, setUploaded ] = useState<{ fileName: string; rowCount: number } | undefined>(undefined);
@@ -161,7 +170,6 @@ export const BulkImportScreen = (): ReactElement => {
 		}
 
 		if(refusal.reason === 'not-a-workbook' || refusal.reason === 'not-a-pdf') {
-			// No template on this screen reads a PDF, so the second of them is here to be exhaustive rather than to be shown
 			return t(refusal.reason === 'not-a-workbook' ? 'import.uploadRefusal.notAWorkbook' : 'import.uploadRefusal.notAPdf');
 		}
 
@@ -176,7 +184,7 @@ export const BulkImportScreen = (): ReactElement => {
 	 * wrote readable without touching anything.
 	 * @param template The template the user chose.
 	 */
-	const readWithTemplate = async(template: ImportTemplate): Promise<void> => {
+	const readWithTemplate = async(template: BankImportTemplate): Promise<void> => {
 		setTemplateDialogOpen(false);
 		setTemplateToReplaceWith(undefined);
 		setUploadRefusal(undefined);
@@ -201,7 +209,9 @@ export const BulkImportScreen = (): ReactElement => {
 				return;
 			}
 
-			const applied = applyImportTemplate(result.rows, template);
+			const applied = isPrintedImportTemplate(template) ?
+				applyPrintedImportTemplate(printedLinesOf(result.rows, result.positions), template, DateUtils.toStandardYearMonthDay(new Date())) :
+				applyImportTemplate(result.rows, template);
 
 			if(applied.outcome === 'refused') {
 				setUploadRefusal(applied.refusal.reason === 'column-missing' ?
@@ -228,7 +238,7 @@ export const BulkImportScreen = (): ReactElement => {
 
 	// Filling a box that already holds something replaces it, so the question is asked before the chooser opens rather than
 	// after a file has been read and there is nothing left to go back to
-	const chooseTemplate = (template: ImportTemplate): void => {
+	const chooseTemplate = (template: BankImportTemplate): void => {
 		if(pasted.trim() === '') {
 			void readWithTemplate(template);
 
