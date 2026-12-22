@@ -1,0 +1,97 @@
+docs/functional/specs/05-transactions.md
+  s_accb2f48f2343d::t_2c7eccf626d041 108
+src/components/investments/InvestmentsScreen.tsx
+  s_accb2f48f2343d::t_761ec068ed7d6e 607-609,618,628
+src/logic/investments/AnnualisedReturn.ts
+  s_accb2f48f2343d::t_761ec068ed7d6e 91,109,114
+tests/logic/TradeImport.test.ts
+  s_accb2f48f2343d::t_9a9bd2839d57b7 81
+  s_accb2f48f2343d::t_189264209c2a26 119-122
+src/logic/import/ImportTemplates.ts
+  s_accb2f48f2343d::t_761ec068ed7d6e 130-132
+src/types/LedgerTypes.ts
+  s_accb2f48f2343d::t_7834a2ab848604 196
+src/components/investments/HoldingDetailPanel.tsx
+  s_accb2f48f2343d::t_761ec068ed7d6e 16,122-125,158
+  s_accb2f48f2343d::t_7834a2ab848604 22-24
+src/components/investments/TradeForm.tsx
+  s_accb2f48f2343d::t_761ec068ed7d6e 31-33,118,128,143,231-233
+docs/functional/specs/07-investments.md
+  s_accb2f48f2343d::t_2c7eccf626d041 15,20,26,33-34,40,44,79,173
+docs/functional/why/02-domain-model.md
+  s_accb2f48f2343d::t_2c7eccf626d041 13
+src/logic/portfolio/Returns.ts
+  s_accb2f48f2343d::t_761ec068ed7d6e 347,352-354
+docs/functional/why/11-calculations.md
+  s_accb2f48f2343d::t_2c7eccf626d041 45-46
+src/components/investments/TradesTable.tsx
+  s_accb2f48f2343d::t_761ec068ed7d6e 14-16,148-155
+src/logic/investments/TradeImport.ts
+  s_accb2f48f2343d::t_761ec068ed7d6e 383,391
+scripts/write-sample-imports.js
+  s_accb2f48f2343d::t_189264209c2a26 270-276
+tests/logic/AnnualisedReturn.test.ts
+  s_accb2f48f2343d::t_189264209c2a26 110-115
+tests/logic/Trades.test.ts
+  s_accb2f48f2343d::t_189264209c2a26 40-44,57-59
+  s_accb2f48f2343d::t_4e3331a9b0501c 60
+docs/functional/specs/11-calculations.md
+  s_accb2f48f2343d::t_2c7eccf626d041 32,34,36,98,118,167,191-192,244,250,300,328,344,350,382
+tests/logic/Holdings.test.ts
+  s_accb2f48f2343d::t_189264209c2a26 195,205,209-216,226,238
+tests/logic/Returns.test.ts
+  s_accb2f48f2343d::t_189264209c2a26 182-207
+tests/components/InvestmentsScreen.test.tsx
+  s_accb2f48f2343d::t_9a9bd2839d57b7 70-71,81-82,698
+scripts/write-sample-ledger.js
+  s_accb2f48f2343d::t_7834a2ab848604 276-277
+tests/logic/Matching.test.ts
+  s_accb2f48f2343d::t_189264209c2a26 333-350
+docs/functional/specs/03-portfolio.md
+  s_accb2f48f2343d::t_2c7eccf626d041 15,23
+tests/main/SampleImports.test.ts
+  s_accb2f48f2343d::t_189264209c2a26 139-142,232,235,246,258-261
+  s_accb2f48f2343d::t_233a0611c947eb 262
+src/logic/portfolio/NetWorth.ts
+  s_accb2f48f2343d::t_761ec068ed7d6e 57
+src/logic/investments/Holdings.ts
+  s_accb2f48f2343d::t_761ec068ed7d6e 86-87,348-349,383-384,407
+src/logic/investments/Trades.ts
+  s_accb2f48f2343d::t_761ec068ed7d6e 140-141,149,165-166,172
+src/logic/import/TradeImportTemplates.ts
+  s_accb2f48f2343d::t_761ec068ed7d6e 56-57
+docs/functional/specs/13-validation.md
+  s_accb2f48f2343d::t_2c7eccf626d041 78
+docs/technical/09-file-format.md
+  s_accb2f48f2343d::t_761ec068ed7d6e 139
+docs/functional/specs/16-returns.md
+  s_accb2f48f2343d::t_2c7eccf626d041 21,35
+docs/functional/specs/02-domain-model.md
+  s_accb2f48f2343d::t_2c7eccf626d041 110,113,119
+  s_accb2f48f2343d::t_ce909e4227ce14 120
+src/i18n/lang/en.ts
+  s_accb2f48f2343d::t_761ec068ed7d6e 170,259,282,999,1016-1018,1060,1119-1120,2106
+docs/functional/specs/09-checks.md
+  s_accb2f48f2343d::t_2c7eccf626d041 16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "ed25e62146deb1e37c4f45bb3d4382fd53e7ae24",
+  "prompts": {},
+  "humans": {
+    "h_08e8a5184a38af": {
+      "author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_accb2f48f2343d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2a26fecc-c6d3-446d-a38c-38d38d867d45",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  }
+}
