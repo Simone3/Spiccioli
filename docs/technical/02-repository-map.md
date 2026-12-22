@@ -99,7 +99,7 @@ Thirty files that know nothing about Spiccioli. Listed and explained in [§4](04
 | `i18n/TranslationContext.tsx` | The React binding of that translator |
 | `i18n/lang/en.ts` | Every word the user can read |
 | `logic/accounts/Accounts.ts` | Everything pure about accounts and institutions: the two orderings, *Institution · Account*, the two counts, the uniqueness rules and what an account picker offers |
-| `logic/categories/Categories.ts` | The two category orderings — alphabetical, which every picker, filter and list reads, and the stored `order`, which only the report does — the index a chip reaches a name through, and the live count the list tab shows |
+| `logic/categories/Categories.ts` | The two category orderings — alphabetical, which every picker, filter and list reads, and the stored `order`, which only the report does — the index a chip reaches a name through, the live count the list tab shows, and the one definition of a missing receipt that check 13 and the receipt filter share |
 | `logic/categories/Categorisation.ts` | The rule engine: what a rule compares, which rule claims a description, the pass that keeps an `automatic` category the one the rules produce, what each rule accounts for, and the four figures applying a list would produce |
 | `logic/categories/RuleDraft.ts` | The draft the rule list is edited as, and what tells it apart from the list the file holds |
 | `logic/categories/RuleFilters.ts` | The search and *Applies to* the rule list is narrowed by, each kept row carrying its position in the whole draft, and *None* reading the applied list rather than the draft |
