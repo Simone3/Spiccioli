@@ -143,6 +143,22 @@ describe('the Transactions screen', () => {
 		expect(within(table()).getByText('PAGAMENTO POS ESSELUNGA MILANO')).toBeInTheDocument();
 	});
 
+	test('lists the rows missing the receipt their category expects apart from the ones that need none', async() => {
+		await openTransactions(withRecords({ transactions: [ groceries, salary ] }));
+
+		const receipt = screen.getByRole('combobox', { name: 'Receipt' });
+
+		await userEvent.selectOptions(receipt, 'N/A (missing)');
+
+		expect(within(table()).getByText('STIPENDIO LUGLIO 2026')).toBeInTheDocument();
+		expect(within(table()).queryByText('PAGAMENTO POS ESSELUNGA MILANO')).not.toBeInTheDocument();
+
+		await userEvent.selectOptions(receipt, 'N/A (not required)');
+
+		expect(within(table()).getByText('PAGAMENTO POS ESSELUNGA MILANO')).toBeInTheDocument();
+		expect(within(table()).queryByText('STIPENDIO LUGLIO 2026')).not.toBeInTheDocument();
+	});
+
 	test('duplicates a row, resetting the receipt state and taking a new sequence, and opens the copy on the form', async() => {
 		await openTransactions(withRecords({ transactions: [ makeTransaction({ ...groceries, receiptState: 'checked' }) ] }));
 		await userEvent.click(screen.getByRole('button', { name: 'What can be done to PAGAMENTO POS ESSELUNGA MILANO' }));

@@ -1,6 +1,6 @@
 import { CHECKS_CONFIG } from 'src/config/AppConfig';
 import { formatAccountName, indexInstitutions, isAccountClosed, sortAccounts } from 'src/logic/accounts/Accounts';
-import { categoryIdsWithRole, indexCategories } from 'src/logic/categories/Categories';
+import { categoryIdsWithRole, indexCategories, isReceiptMissing, isReceiptTracked } from 'src/logic/categories/Categories';
 import { addDaysToIsoDate, addMonthsToIsoDate, daysBetweenIsoDates } from 'src/logic/checks/CheckDates';
 import { formatPensionPeriod, payslipWindow, pensionFigureKey, pensionPeriodWindow, type DerivedMatching, type MatchWindow, type PensionClaim, type PensionPeriod } from 'src/logic/checks/Matching';
 import { dividendNet, dividendsWithoutPurchase, sortDividends } from 'src/logic/investments/Dividends';
@@ -1110,12 +1110,12 @@ const checkReceiptTrackedHaveState = (context: CheckContext): CheckOutcome => {
 	const categories = indexCategories(document.categories);
 
 	const tracked = document.transactions.filter((transaction) => {
-		return transaction.categoryId !== null && (categories.get(transaction.categoryId)?.receiptTracked ?? false);
+		return isReceiptTracked(transaction, categories);
 	});
 
 	const reach = translator.t('checks.reach.trackedTransactions', { count: tracked.length });
 	const untracked = sortTransactions(tracked.filter((transaction) => {
-		return transaction.receiptState === 'na';
+		return isReceiptMissing(transaction, categories);
 	}));
 
 	if(untracked.length === 0) {

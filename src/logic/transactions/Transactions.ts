@@ -1,8 +1,9 @@
 import { TRANSACTIONS_CONFIG } from 'src/config/AppConfig';
 import { FIRST_PAGE, pageCountOf, pageHolding, pageOf } from 'src/framework/utils/Paging';
 import { categoriseTransaction, normalizeForMatching } from 'src/logic/categories/Categorisation';
+import { isReceiptMissing } from 'src/logic/categories/Categories';
 import { createLedgerId, nextInsertionSeq } from 'src/logic/ledger/LedgerDocument';
-import type { CategorySource, Cents, IsoDate, LedgerId, ReceiptState, Rule, Transaction } from 'src/types/LedgerTypes';
+import type { Category, CategorySource, Cents, IsoDate, LedgerId, Rule, Transaction } from 'src/types/LedgerTypes';
 
 /**
  * Everything pure about the transactions list: the one order it is in, the seven filters, the page it lands on and what a
@@ -26,6 +27,12 @@ export const UNCATEGORISED_FILTER = 'uncategorised';
 // A category's id, or "UNCATEGORISED_FILTER". No category ever carries that id: the twenty-nine are seeded and written down.
 export type TransactionCategoryFilter = LedgerId;
 
+// What the receipt filter offers. The stored "na" is two entries here and nowhere else: a row whose category expects a receipt
+// state is missing one, and every other row simply has none, the uncategorised ones included.
+export const RECEIPT_FILTERS = [ 'pending', 'checked', 'naMissing', 'naNotRequired' ] as const;
+
+export type ReceiptFilter = typeof RECEIPT_FILTERS[number];
+
 /**
  * The seven filters, each holding one value or none. An undefined value is a filter that is not set, and an empty search is not
  * a search.
@@ -44,7 +51,7 @@ export interface TransactionFilters {
 	minimumAmount: Cents | undefined;
 	maximumAmount: Cents | undefined;
 
-	receiptState: ReceiptState | undefined;
+	receipt: ReceiptFilter | undefined;
 
 	// Case- and accent-insensitive, on the description only, matching anywhere in it
 	search: string;
@@ -71,7 +78,7 @@ export const NO_TRANSACTION_FILTERS: TransactionFilters = {
 	categorySource: undefined,
 	minimumAmount: undefined,
 	maximumAmount: undefined,
-	receiptState: undefined,
+	receipt: undefined,
 	search: ''
 };
 
@@ -89,7 +96,7 @@ export const isAnyTransactionFilterSet = (filters: TransactionFilters): boolean 
 		filters.categorySource !== undefined ||
 		filters.minimumAmount !== undefined ||
 		filters.maximumAmount !== undefined ||
-		filters.receiptState !== undefined ||
+		filters.receipt !== undefined ||
 		filters.search.trim() !== '';
 };
 
@@ -126,13 +133,31 @@ const matchesCategory = (transaction: Transaction, category: TransactionCategory
 	return category === UNCATEGORISED_FILTER ? transaction.categoryId === null : transaction.categoryId === category;
 };
 
+const matchesReceipt = (transaction: Transaction, receipt: ReceiptFilter, categories: ReadonlyMap<LedgerId, Category>): boolean => {
+	switch(receipt) {
+		case 'naMissing':
+			return isReceiptMissing(transaction, categories);
+		case 'naNotRequired':
+			return transaction.receiptState === 'na' && !isReceiptMissing(transaction, categories);
+		case 'pending':
+		case 'checked':
+		default:
+			return transaction.receiptState === receipt;
+	}
+};
+
 /**
  * Keeps the transactions the filters select, which is the ones every filter that is set agrees on.
  * @param transactions The transactions, in whatever order they were given in.
  * @param filters The filters.
+ * @param categories The categories, by id, which is what tells a missing receipt from one nothing asks for.
  * @returns The transactions the filters match, in the order they arrived in.
  */
-export const filterTransactions = (transactions: readonly Transaction[], filters: TransactionFilters): Transaction[] => {
+export const filterTransactions = (
+	transactions: readonly Transaction[],
+	filters: TransactionFilters,
+	categories: ReadonlyMap<LedgerId, Category>
+): Transaction[] => {
 	const search = normalizeForMatching(filters.search.trim());
 
 	return transactions.filter((transaction) => {
@@ -164,7 +189,7 @@ export const filterTransactions = (transactions: readonly Transaction[], filters
 			return false;
 		}
 
-		if(filters.receiptState !== undefined && transaction.receiptState !== filters.receiptState) {
+		if(filters.receipt !== undefined && !matchesReceipt(transaction, filters.receipt, categories)) {
 			return false;
 		}
 

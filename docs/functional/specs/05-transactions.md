@@ -41,6 +41,12 @@ Filters affect the footer totals and the page count. **No filter is applied when
 
 **Set by** filters on `categorySource`: *anything*, *a rule*, *by hand*.
 
+**Receipt** filters on `receiptState`, and tells the two kinds of *N/A* apart: *any*, *Pending*, *Checked*, *N/A (missing)*, *N/A (not required)*.
+
+- **N/A (missing)** is a row that is `na` in a category with `receiptTracked` ([§6.3](06-categories.md#63-category-list)). It selects exactly the rows check 13 names ([§9](09-checks.md)).
+- **N/A (not required)** is every other row that is `na`, **an uncategorised one included**: no category says it needs a receipt. Between them the two hold every `na` row once.
+- **The distinction is the filter's alone.** It is derived from the row's category and never stored, and the column and the add-transaction form go on offering the one *N/A* ([§5.1](#51-columns)). A row whose category changes moves from one to the other by itself.
+
 ## 5.4 Editing
 
 - **A row is corrected on the form it was recorded on**, opened by *Edit* in the row menu and carrying the same seven fields ([§5.5](#55-add-transaction)) filled in with what the row holds. **Nothing on a row is edited where it sits**: the table states the record and the form is what changes it. The account picker offers only cash accounts; a transaction can never be moved onto a brokerage one.

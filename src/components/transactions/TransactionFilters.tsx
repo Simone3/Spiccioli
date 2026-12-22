@@ -7,8 +7,8 @@ import { AmountField } from 'src/components/common/NumericFields';
 import { SelectField, type SelectOption } from 'src/components/common/SelectField';
 import { TextField } from 'src/components/common/TextField';
 import { useTranslator } from 'src/i18n/TranslationContext';
-import { isAnyTransactionFilterSet, type TransactionFilters } from 'src/logic/transactions/Transactions';
-import { CATEGORY_SOURCES, RECEIPT_STATES, type CategorySource, type ReceiptState } from 'src/types/LedgerTypes';
+import { isAnyTransactionFilterSet, RECEIPT_FILTERS, type ReceiptFilter, type TransactionFilters } from 'src/logic/transactions/Transactions';
+import { CATEGORY_SOURCES, type CategorySource } from 'src/types/LedgerTypes';
 
 /**
  * The seven filters, each taking one value or none, combined with AND.
@@ -52,8 +52,8 @@ export const TransactionFiltersBar = ({ filters, onChange, onClear }: Transactio
 
 	const receiptOptions: readonly SelectOption<string>[] = [
 		{ value: NOT_FILTERED, label: t('transactions.filters.receiptAny') },
-		...RECEIPT_STATES.map((state) => {
-			return { value: state, label: t(`receiptStates.${state}`) };
+		...RECEIPT_FILTERS.map((receipt) => {
+			return { value: receipt, label: t(`transactions.filters.receiptOptions.${receipt}`) };
 		})
 	];
 
@@ -129,11 +129,11 @@ export const TransactionFiltersBar = ({ filters, onChange, onClear }: Transactio
 
 			<FilterBarFilter label={t('transactions.filters.receipt')}>
 				<SelectField
-					value={filters.receiptState ?? NOT_FILTERED}
+					value={filters.receipt ?? NOT_FILTERED}
 					options={receiptOptions}
 					label={t('transactions.filters.receipt')}
-					onChange={(state) => {
-						onChange({ ...filters, receiptState: state === NOT_FILTERED ? undefined : state as ReceiptState });
+					onChange={(receipt) => {
+						onChange({ ...filters, receipt: receipt === NOT_FILTERED ? undefined : receipt as ReceiptFilter });
 					}}/>
 			</FilterBarFilter>
 

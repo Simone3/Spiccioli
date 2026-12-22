@@ -22,6 +22,16 @@ export const indexCategories = (categories: readonly Category[]): Map<LedgerId, 
 };
 
 /**
+ * Says whether a transaction sits in a category whose rows are expected to carry a receipt state other than *N/A*.
+ * @param transaction The transaction.
+ * @param categories The categories, by id.
+ * @returns Whether its category is receipt-tracked, which a row with no category never is.
+ */
+export const isReceiptTracked = (transaction: Transaction, categories: ReadonlyMap<LedgerId, Category>): boolean => {
+	return transaction.categoryId !== null && (categories.get(transaction.categoryId)?.receiptTracked ?? false);
+};
+
+/**
  * The categories carrying one role, as the set of their identities.
  *
  * **The checks key off roles and never off names** — a category is seeded with the role that says what it is for, and renaming
@@ -36,6 +46,18 @@ export const categoryIdsWithRole = (categories: readonly Category[], role: Categ
 	}).map((category) => {
 		return category.id;
 	}));
+};
+
+/**
+ * Says whether a transaction is missing the receipt state its category expects: it reads *N/A* in a receipt-tracked category.
+ * This is the one definition check 13 and the receipt filter share. A row with no category is never missing one, nothing saying
+ * that it needs it.
+ * @param transaction The transaction.
+ * @param categories The categories, by id.
+ * @returns Whether the transaction ought to carry a receipt state and does not.
+ */
+export const isReceiptMissing = (transaction: Transaction, categories: ReadonlyMap<LedgerId, Category>): boolean => {
+	return transaction.receiptState === 'na' && isReceiptTracked(transaction, categories);
 };
 
 /**

@@ -584,6 +584,14 @@ export const EN_TRANSLATIONS = {
 			amountTo: 'Amount to',
 			receipt: 'Receipt',
 			receiptAny: 'Any',
+
+			// The one place N/A is two entries, the difference being what the row's category expects rather than anything stored
+			receiptOptions: {
+				pending: 'Pending',
+				checked: 'Checked',
+				naMissing: 'N/A (missing)',
+				naNotRequired: 'N/A (not required)'
+			},
 			search: 'Search',
 			searchPlaceholder: 'Search description…',
 			accountAll: 'All'

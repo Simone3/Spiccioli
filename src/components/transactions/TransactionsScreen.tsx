@@ -94,9 +94,13 @@ export const TransactionsScreen = (): ReactElement => {
 		return sortTransactionsNewestFirst(transactions);
 	}, [ transactions ]);
 
+	const categories = useMemo(() => {
+		return indexCategories(document?.categories ?? []);
+	}, [ document ]);
+
 	const matching = useMemo(() => {
-		return filterTransactions(ordered, filters);
-	}, [ filters, ordered ]);
+		return filterTransactions(ordered, filters, categories);
+	}, [ categories, filters, ordered ]);
 
 	// The first page of what the filters match, which is where a screen opened for the first time and an arrival both start
 	const [ requestedPage, setRequestedPage ] = useRemembered('transactions', 'page', FIRST_TRANSACTION_PAGE);
@@ -109,10 +113,6 @@ export const TransactionsScreen = (): ReactElement => {
 
 	const institutions = useMemo(() => {
 		return indexInstitutions(document?.institutions ?? []);
-	}, [ document ]);
-
-	const categories = useMemo(() => {
-		return indexCategories(document?.categories ?? []);
 	}, [ document ]);
 
 	// What the *Matched* column names, which is derived on the same run that reports what it left over
@@ -204,7 +204,9 @@ export const TransactionsScreen = (): ReactElement => {
 		});
 
 		if(created) {
-			setRequestedPage(pageHoldingTransaction(filterTransactions(sortTransactionsNewestFirst([ ...transactions, created ]), filters), created.id));
+			const matchingWithCreated = filterTransactions(sortTransactionsNewestFirst([ ...transactions, created ]), filters, categories);
+
+			setRequestedPage(pageHoldingTransaction(matchingWithCreated, created.id));
 			clearSelection();
 		}
 

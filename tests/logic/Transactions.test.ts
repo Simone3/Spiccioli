@@ -1,4 +1,5 @@
-import { makeRule, makeTransaction } from '../testUtils';
+import { makeRule, makeSeededDocument, makeTransaction } from '../testUtils';
+import { indexCategories } from 'src/logic/categories/Categories';
 import {
 	duplicateTransaction,
 	filterTransactions,
@@ -87,9 +88,10 @@ describe('the seven filters', () => {
 		receiptState: 'pending'
 	});
 	const all = [ groceries, salary, uncategorised ];
+	const categories = indexCategories(makeSeededDocument().categories);
 
 	const matching = (filters: Partial<TransactionFilters>): string[] => {
-		return identities(filterTransactions(all, withFilters(filters)));
+		return identities(filterTransactions(all, withFilters(filters), categories));
 	};
 
 	test('selects one account and never several', () => {
@@ -117,7 +119,21 @@ describe('the seven filters', () => {
 	});
 
 	test('selects one receipt state', () => {
-		expect(matching({ receiptState: 'pending' })).toEqual([ 'uncategorised' ]);
+		expect(matching({ receipt: 'pending' })).toEqual([ 'uncategorised' ]);
+		expect(matching({ receipt: 'checked' })).toEqual([ 'salary' ]);
+	});
+
+	test('tells an N/A its category does not accept from one nothing asks for, and holds every N/A row once between the two', () => {
+		const rows = [
+			makeTransaction({ id: 'tracked-na', categoryId: 'salary', receiptState: 'na' }),
+			makeTransaction({ id: 'tracked-pending', categoryId: 'salary', receiptState: 'pending' }),
+			makeTransaction({ id: 'untracked-na', categoryId: 'groceries', receiptState: 'na' }),
+			makeTransaction({ id: 'untracked-checked', categoryId: 'groceries', receiptState: 'checked' }),
+			makeTransaction({ id: 'uncategorised-na', categoryId: null, receiptState: 'na' })
+		];
+
+		expect(identities(filterTransactions(rows, withFilters({ receipt: 'naMissing' }), categories))).toEqual([ 'tracked-na' ]);
+		expect(identities(filterTransactions(rows, withFilters({ receipt: 'naNotRequired' }), categories))).toEqual([ 'untracked-na', 'uncategorised-na' ]);
 	});
 
 	test('searches the description case- and accent-insensitively, anywhere in it', () => {
@@ -133,6 +149,7 @@ describe('the seven filters', () => {
 		expect(isAnyTransactionFilterSet(NO_TRANSACTION_FILTERS)).toBe(false);
 		expect(isAnyTransactionFilterSet(withFilters({ search: 'enel' }))).toBe(true);
 		expect(isAnyTransactionFilterSet(withFilters({ minimumAmount: 0 }))).toBe(true);
+		expect(isAnyTransactionFilterSet(withFilters({ receipt: 'naMissing' }))).toBe(true);
 	});
 });
 
