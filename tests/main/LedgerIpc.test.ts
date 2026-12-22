@@ -2,6 +2,7 @@ import { makeTranslator } from '../testUtils';
 import { registerLedgerIpcHandlers } from 'src/main/ipc/LedgerIpc';
 import { SPICCIOLI_LEDGER_IPC_CHANNELS } from 'src/types/LedgerIpcChannels';
 import type { LedgerSession } from 'src/main/storage/LedgerSession';
+import type { RecentFiles } from 'src/main/config/RecentFiles';
 import type { SpiccioliConfigStore } from 'src/main/config/SpiccioliConfigStore';
 import type { ChooseLedgerFileResult } from 'src/types/LedgerIpcTypes';
 
@@ -51,6 +52,7 @@ const makeHarness = (): IpcHarness => {
 		} as never,
 		session: {} as LedgerSession,
 		configStore: {} as SpiccioliConfigStore,
+		recentFiles: {} as RecentFiles,
 		translator: makeTranslator(),
 		getWindow: () => {
 			return undefined;

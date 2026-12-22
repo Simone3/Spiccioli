@@ -1,8 +1,7 @@
-import { existsSync } from 'node:fs';
 import { RECENT_FILES_CONFIG } from 'src/config/AppConfig';
 import { createJsonConfigStore } from 'src/framework/main/config/JsonConfigStore';
 import { parsePreferences } from 'src/logic/preferences/Preferences';
-import type { Preferences, RecentLedgerFile, SpiccioliConfig } from 'src/types/PreferencesTypes';
+import type { Preferences, SpiccioliConfig, StoredRecentLedgerFile } from 'src/types/PreferencesTypes';
 
 /**
  * The preferences and the list of recently opened files, which belong to the installation rather than to any one ledger.
@@ -19,17 +18,16 @@ export interface SpiccioliConfigStore {
 	readPreferences: () => Preferences;
 	writePreferences: (preferences: Preferences) => void;
 
-	// The list as the launch screen shows it: most recent first, each entry saying whether its file is still there
-	readRecentFiles: () => RecentLedgerFile[];
+	// Most recent first. Whether each file is still there is not known here: "RecentFiles.ts" is what looks.
+	readRecentFiles: () => StoredRecentLedgerFile[];
 	rememberRecentFile: (filePath: string) => void;
 
 	// A recent entry whose file has moved stays in the list until it is dismissed, and this is the dismissal
-	dismissRecentFile: (filePath: string) => RecentLedgerFile[];
+	dismissRecentFile: (filePath: string) => void;
 }
 
 export interface CreateSpiccioliConfigStoreOptions {
 	configFilePath: string;
-	fileExists?: (filePath: string) => boolean;
 	now?: () => Date;
 }
 
@@ -64,7 +62,6 @@ const parseConfig = (content: unknown): SpiccioliConfig => {
 
 export const createSpiccioliConfigStore = ({
 	configFilePath,
-	fileExists = existsSync,
 	now = () => {
 		return new Date();
 	}
@@ -73,15 +70,6 @@ export const createSpiccioliConfigStore = ({
 		filePath: configFilePath,
 		parse: parseConfig
 	});
-
-	const decorateRecentFiles = (recentFiles: SpiccioliConfig['recentFiles']): RecentLedgerFile[] => {
-		return recentFiles.map((recentFile) => {
-			return {
-				...recentFile,
-				missing: !fileExists(recentFile.filePath)
-			};
-		});
-	};
 
 	return {
 		readPreferences: () => {
@@ -94,7 +82,7 @@ export const createSpiccioliConfigStore = ({
 			});
 		},
 		readRecentFiles: () => {
-			return decorateRecentFiles(store.read().recentFiles);
+			return store.read().recentFiles;
 		},
 		rememberRecentFile: (filePath) => {
 			const config = store.read();
@@ -116,8 +104,6 @@ export const createSpiccioliConfigStore = ({
 			});
 
 			store.write({ ...config, recentFiles });
-
-			return decorateRecentFiles(recentFiles);
 		}
 	};
 };

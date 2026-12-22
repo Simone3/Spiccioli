@@ -179,6 +179,11 @@ export const stubLedgerBridge = (overrides: Partial<SpiccioliLedgerApi> = {}): S
 		getRecentFiles: () => {
 			return Promise.resolve([]);
 		},
+
+		// Unless a test is about the check, looking again finds what was there already
+		refreshRecentFiles: () => {
+			return window.spiccioliLedger.getRecentFiles();
+		},
 		dismissRecentFile: () => {
 			return Promise.resolve([]);
 		},

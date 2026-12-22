@@ -17,6 +17,7 @@ export const SPICCIOLI_LEDGER_IPC_CHANNELS = {
 	pauseClose: 'spiccioli:ledger:pause-close',
 	getBackupDirectory: 'spiccioli:ledger:get-backup-directory',
 	getRecentFiles: 'spiccioli:ledger:get-recent-files',
+	refreshRecentFiles: 'spiccioli:ledger:refresh-recent-files',
 	dismissRecentFile: 'spiccioli:ledger:dismiss-recent-file',
 	getPreferences: 'spiccioli:ledger:get-preferences',
 	setPreferences: 'spiccioli:ledger:set-preferences',

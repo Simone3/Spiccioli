@@ -19,6 +19,9 @@ import type { SpiccioliMenu, SpiccioliMenuCommandRequest, SpiccioliMenuItem } fr
 export interface MenuBarProps {
 	menus: SpiccioliMenu[];
 	onCommand: (request: SpiccioliMenuCommandRequest) => void;
+
+	// A submenu has just opened, which is when what it says has to be true
+	onOpen: () => void;
 }
 
 // A row the keyboard can land on. A separator is not one, and neither is the row that says a recent file has moved: both say
@@ -43,7 +46,7 @@ const findRowIndex = (items: SpiccioliMenuItem[], fromIndex: number, step: numbe
 	return -1;
 };
 
-export const MenuBar = ({ menus, onCommand }: MenuBarProps): ReactElement => {
+export const MenuBar = ({ menus, onCommand, onOpen }: MenuBarProps): ReactElement => {
 	const { t } = useTranslator();
 
 	const [ openMenuId, setOpenMenuId ] = useState<string | undefined>();
@@ -82,6 +85,7 @@ export const MenuBar = ({ menus, onCommand }: MenuBarProps): ReactElement => {
 			setOpenMenuId(menu.id);
 			setHighlightedIndex(rowIndex);
 			closeNested();
+			onOpen();
 		}
 	};
 

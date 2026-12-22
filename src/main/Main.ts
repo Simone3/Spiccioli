@@ -8,7 +8,8 @@ import { installProcessCrashHandlers } from 'src/framework/main/logging/ProcessC
 import { installWindowNavigationGuard } from 'src/framework/main/window/WindowNavigationGuard';
 import { getErrorMessage } from 'src/framework/utils/ErrorUtils';
 import { createSpiccioliTranslator, resolveSpiccioliLanguage, type SpiccioliTranslator } from 'src/i18n/Translations';
-import { createSpiccioliConfigStore, type SpiccioliConfigStore } from 'src/main/config/SpiccioliConfigStore';
+import { createRecentFiles, type RecentFiles } from 'src/main/config/RecentFiles';
+import { createSpiccioliConfigStore } from 'src/main/config/SpiccioliConfigStore';
 import { resolveSpiccioliRuntimePaths } from 'src/main/config/SpiccioliRuntimePaths';
 import { logStartupConfiguration } from 'src/main/config/StartupConfigurationLog';
 import { registerAppInfoIpcHandlers } from 'src/main/ipc/AppInfoIpc';
@@ -17,7 +18,7 @@ import { registerDiagnosticsIpcHandlers } from 'src/main/ipc/DiagnosticsIpc';
 import { registerImportIpcHandlers } from 'src/main/ipc/ImportIpc';
 import { registerLedgerIpcHandlers } from 'src/main/ipc/LedgerIpc';
 import { registerPricesIpcHandlers } from 'src/main/ipc/PricesIpc';
-import { buildAppMenuTemplate, buildDrawnMenuBar, drawsOwnMenuBar } from 'src/main/menu/AppMenu';
+import { buildAppMenuTemplate, buildDrawnMenuBar, drawsOwnMenuBar, showRecentFileAvailability } from 'src/main/menu/AppMenu';
 import { createYahooPriceProvider } from 'src/main/prices/YahooPriceProvider';
 import { createFileOpenRequests, type FileOpenRequest, type FileOpenRequests } from 'src/main/startup/FileOpenRequests';
 import { findLedgerFileArgument } from 'src/main/startup/LedgerFileArguments';
@@ -27,6 +28,7 @@ import { SPICCIOLI_APP_MENU_IPC_EVENTS } from 'src/types/AppMenuIpcChannels';
 import type { SpiccioliMenu } from 'src/types/AppMenuTypes';
 import { SPICCIOLI_LEDGER_IPC_EVENTS } from 'src/types/LedgerIpcChannels';
 import type { LedgerCloseDoor, LedgerMenuCommand } from 'src/types/LedgerIpcTypes';
+import type { RecentLedgerFile } from 'src/types/PreferencesTypes';
 
 let mainWindow: BrowserWindow | undefined;
 
@@ -159,15 +161,20 @@ const sendMenuCommandToRenderer = (command: LedgerMenuCommand): void => {
 	sendToRenderer(SPICCIOLI_LEDGER_IPC_EVENTS.menuCommand, command);
 };
 
+// Nothing at all where the platform keeps its native menu bar, which is what tells the renderer to draw none
+const publishDrawnMenuBar = (translator: SpiccioliTranslator, recentFiles: readonly RecentLedgerFile[]): void => {
+	drawnMenuBar = drawsMenuBar ? buildDrawnMenuBar({ translator, recentFiles }) : [];
+	sendToRenderer(SPICCIOLI_APP_MENU_IPC_EVENTS.menuBarChanged, drawnMenuBar);
+};
+
 // Rebuilt rather than patched, because Open Recent changes every time a file is opened and Electron has no way to replace one
 // submenu. The drawn bar is rebuilt on the same call and for the same reason, and the window is told it changed.
-const installApplicationMenu = (translator: SpiccioliTranslator, configStore: SpiccioliConfigStore, isDevelopment: boolean): void => {
-	const recentFiles = configStore.readRecentFiles();
-
-	Menu.setApplicationMenu(Menu.buildFromTemplate(buildAppMenuTemplate({
+const installApplicationMenu = (translator: SpiccioliTranslator, recentFiles: RecentFiles, isDevelopment: boolean): void => {
+	const listedFiles = recentFiles.read();
+	const menu = Menu.buildFromTemplate(buildAppMenuTemplate({
 		translator,
 		isMac: process.platform === 'darwin',
-		recentFiles,
+		recentFiles: listedFiles,
 		isDevelopmentRun: isDevelopment,
 		onCommand: sendMenuCommandToRenderer,
 		onAbout: () => {
@@ -176,11 +183,28 @@ const installApplicationMenu = (translator: SpiccioliTranslator, configStore: Sp
 		onQuit: () => {
 			app.quit();
 		}
-	})));
+	}));
 
-	// Nothing at all where the platform keeps its native menu bar, which is what tells the renderer to draw none
-	drawnMenuBar = drawsMenuBar ? buildDrawnMenuBar({ translator, recentFiles }) : [];
-	sendToRenderer(SPICCIOLI_APP_MENU_IPC_EVENTS.menuBarChanged, drawnMenuBar);
+	// Electron says this on the whole menu and never on the submenu that is opening, so any of them looks for the recent files
+	// again. It is not waited for: the menu opens on the last answer and "applyRecentFileAvailability" corrects it underneath.
+	menu.on('menu-will-show', () => {
+		void recentFiles.refresh();
+	});
+
+	Menu.setApplicationMenu(menu);
+	publishDrawnMenuBar(translator, listedFiles);
+};
+
+// What a check of the recent files changes, in the menus as they stand. The native one is patched where a new list replaces it,
+// because the check is usually running underneath a menu that is open, and macOS holds a replacement back until that one closes.
+const applyRecentFileAvailability = (translator: SpiccioliTranslator, recentFiles: readonly RecentLedgerFile[]): void => {
+	const menu = Menu.getApplicationMenu();
+
+	if(menu) {
+		showRecentFileAvailability(menu, recentFiles);
+	}
+
+	publishDrawnMenuBar(translator, recentFiles);
 };
 
 const clearShutdownWait = (): void => {
@@ -478,14 +502,23 @@ const startApplication = (): void => {
 			logLevel: preferences.logLevel
 		});
 
+		const recentFiles = createRecentFiles({
+			configStore,
+			onListChanged: () => {
+				installApplicationMenu(translator, recentFiles, isDevelopment);
+			},
+			onAvailabilityChanged: (checkedFiles) => {
+				applyRecentFileAvailability(translator, checkedFiles);
+			}
+		});
+
 		const session = createLedgerSession({
 			translator,
 			readBackupCount: () => {
 				return configStore.readPreferences().backupCount;
 			},
 			rememberRecentFile: (filePath) => {
-				configStore.rememberRecentFile(filePath);
-				installApplicationMenu(translator, configStore, isDevelopment);
+				recentFiles.remember(filePath);
 			},
 			onWriteAttemptFailed: (event) => {
 				sendToRenderer(SPICCIOLI_LEDGER_IPC_EVENTS.writeAttemptFailed, event);
@@ -535,9 +568,7 @@ const startApplication = (): void => {
 					app.quit();
 				},
 				offersRecentFile: (filePath) => {
-					return configStore.readRecentFiles().some((recentFile) => {
-						return recentFile.filePath === filePath && !recentFile.missing;
-					});
+					return recentFiles.offers(filePath);
 				}
 			}
 		});
@@ -569,13 +600,14 @@ const startApplication = (): void => {
 			dialog,
 			session,
 			configStore,
+			recentFiles,
 			translator,
 			getWindow: () => {
 				return mainWindow;
 			},
 			onOpenFileChanged: (filePath) => {
 				setWindowTitleForFile(translator, filePath);
-				installApplicationMenu(translator, configStore, isDevelopment);
+				installApplicationMenu(translator, recentFiles, isDevelopment);
 			},
 			onCloseCancelled: cancelShutdown,
 			onClosePaused: pauseShutdown,
@@ -594,7 +626,10 @@ const startApplication = (): void => {
 			createWindow(loadTarget, translator, session);
 		};
 
-		installApplicationMenu(translator, configStore, isDevelopment);
+		installApplicationMenu(translator, recentFiles, isDevelopment);
+
+		// The menu starts on a list nobody has looked at yet, and this is the first look
+		void recentFiles.refresh();
 		createWindow(loadTarget, translator, session);
 
 		// **The launch's own command line is the third way in**, and the one a first launch uses on Windows and Linux, where a

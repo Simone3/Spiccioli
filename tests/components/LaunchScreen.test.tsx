@@ -1,9 +1,10 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { makeSeededDocument, renderApp, stubLedgerBridge } from '../testUtils';
 import { LEDGER_SCHEMA_VERSION } from 'src/logic/ledger/LedgerDocument';
 import { writeLedgerDocument } from 'src/logic/ledger/LedgerWriter';
 import type { LedgerWriteResult, UpgradeLedgerRequest } from 'src/types/LedgerIpcTypes';
+import type { RecentLedgerFile } from 'src/types/PreferencesTypes';
 
 describe('the launch screen', () => {
 	test('is what the application opens with, and never reopens the last file on its own', async() => {
@@ -39,7 +40,62 @@ describe('the launch screen', () => {
 		const entry = await screen.findByRole('button', { name: /test\.spiccioli/ });
 
 		expect(entry).toBeDisabled();
-		expect(screen.getByText(/not found — moved or deleted/)).toBeInTheDocument();
+		expect(screen.getByText(/not found — moved, deleted or not connected/)).toBeInTheDocument();
+	});
+
+	// A ledger on a share that was not connected yet: the file comes back while the screen is up, and nothing is restarted
+	test.each([
+		{
+			what: 'the window regains the focus',
+			lookAgain: () => {
+				fireEvent.focus(window);
+			}
+		},
+		{
+			what: 'Refresh is pressed',
+			lookAgain: () => {
+				fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+			}
+		}
+	])('looks for the files again when $what, with Refresh disabled meanwhile', async({ lookAgain }) => {
+		const missingFile: RecentLedgerFile = { filePath: '/Volumes/share/finances.spiccioli', lastOpenedAt: new Date(2026, 7, 7).toISOString(), missing: true };
+		const refreshRecentFiles = vi.fn<() => Promise<RecentLedgerFile[]>>(() => {
+			return Promise.resolve([ missingFile ]);
+		});
+
+		stubLedgerBridge({
+			getRecentFiles: () => {
+				return Promise.resolve([ missingFile ]);
+			},
+			refreshRecentFiles
+		});
+		renderApp();
+
+		// The check the screen makes as it appears
+		await waitFor(() => {
+			expect(refreshRecentFiles).toHaveBeenCalledTimes(1);
+			expect(screen.getByRole('button', { name: 'Refresh' })).toBeEnabled();
+		});
+		expect(screen.getByRole('button', { name: /finances\.spiccioli/ })).toBeDisabled();
+
+		let finishCheck: ((files: RecentLedgerFile[]) => void) | undefined;
+
+		refreshRecentFiles.mockImplementationOnce(() => {
+			return new Promise((resolve) => {
+				finishCheck = resolve;
+			});
+		});
+		lookAgain();
+
+		expect(screen.getByRole('button', { name: 'Refresh' })).toBeDisabled();
+
+		await act(async() => {
+			finishCheck?.([ { ...missingFile, missing: false } ]);
+			await Promise.resolve();
+		});
+
+		expect(screen.getByRole('button', { name: 'Refresh' })).toBeEnabled();
+		expect(screen.getByRole('button', { name: /finances\.spiccioli/ })).toBeEnabled();
 	});
 
 	test('opens a file the reader understands and lands on Portfolio', async() => {

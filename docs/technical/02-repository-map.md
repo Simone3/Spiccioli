@@ -28,6 +28,7 @@ Every non-generated file in the repository and what it is for. Generated folders
 | `Main.ts` | The entry point: **the single-instance lock**, crash handlers, language, load target, logger, configuration, the ledger session, IPC handlers, the menu, the window, **the three ways a ledger arrives from outside**, and the bounded shutdown |
 | `config/SpiccioliRuntimePaths.ts` | Where the preferences, the recent-file list and the log live ([§1.6](01-architecture.md#16-where-the-installations-own-files-live)) |
 | `config/SpiccioliConfigStore.ts` | The preferences and the recent-file list, through the framework's configuration store |
+| `config/RecentFiles.ts` | The recent list with whether each file is there: read at once on the last answer, looked for again in the background ([§1.6](01-architecture.md#16-where-the-installations-own-files-live)) |
 | `config/StartupConfigurationLog.ts` | The one entry that describes the run the rest of the log belongs to |
 | `ipc/AppInfoIpc.ts` | Answers what version and platform the running build is |
 | `ipc/AppMenuIpc.ts` | What the menu bar Spiccioli draws itself says, and the closed set of commands that come back from it |

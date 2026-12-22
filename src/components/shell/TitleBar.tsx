@@ -45,6 +45,14 @@ const useDrawnMenuBar = (): SpiccioliMenu[] => {
 	return menus;
 };
 
+// The drawn counterpart of the native menu looking for the recent files as it opens. Nothing comes back here: where a file came
+// back or went away the main process rebuilds the menu, and the subscription above is what hears about it.
+const checkRecentFiles = (): void => {
+	void window.spiccioliLedger.refreshRecentFiles().catch(() => {
+		// The menu keeps saying what it said
+	});
+};
+
 /**
  * The drawn title bar.
  * @returns The row, or nothing at all where the window keeps its own title bar.
@@ -64,7 +72,7 @@ export const TitleBar = (): ReactElement | null => {
 
 	return (
 		<div id='title-bar'>
-			<MenuBar menus={menus} onCommand={runMenuCommand}/>
+			<MenuBar menus={menus} onCommand={runMenuCommand} onOpen={checkRecentFiles}/>
 			<div className='title-bar-title'>{title}</div>
 		</div>
 	);

@@ -1,6 +1,6 @@
-import type { MenuItemConstructorOptions } from 'electron';
+import type { MenuItem, MenuItemConstructorOptions } from 'electron';
 import { makeTranslator } from '../testUtils';
-import { buildAppMenuTemplate, buildDrawnMenuBar, drawsOwnMenuBar, type BuildAppMenuTemplateOptions } from 'src/main/menu/AppMenu';
+import { buildAppMenuTemplate, buildDrawnMenuBar, drawsOwnMenuBar, showRecentFileAvailability, type BuildAppMenuTemplateOptions } from 'src/main/menu/AppMenu';
 import { SPICCIOLI_MENU_COMMANDS, type SpiccioliMenu, type SpiccioliMenuItem } from 'src/types/AppMenuTypes';
 import type { LedgerMenuCommand } from 'src/types/LedgerIpcTypes';
 import type { RecentLedgerFile } from 'src/types/PreferencesTypes';
@@ -123,8 +123,38 @@ describe('buildAppMenuTemplate', () => {
 			translator.t('menu.openRecent')
 		);
 
-		expect(recentItems[0]?.label).toBe(translator.t('menu.missingRecentFile', { name: 'finances.spiccioli' }));
-		expect(recentItems[0]?.enabled).toBe(false);
+		const shownItems = recentItems.filter((item) => {
+			return item.visible;
+		});
+
+		expect(getLabels(shownItems)).toEqual([ translator.t('menu.missingRecentFile', { name: 'finances.spiccioli' }) ]);
+		expect(shownItems[0]?.enabled).toBe(false);
+	});
+
+	// The files are looked for underneath a menu that is already open, where only what is visible can still be changed
+	test('corrects an installed menu when a file comes back, and when it goes away again', () => {
+		const items = findSubmenu(
+			findSubmenu(buildTemplate({ recentFiles: [ { ...RECENT_FILE, missing: true } ] }), translator.t('menu.file')),
+			translator.t('menu.openRecent')
+		);
+		const menu = {
+			getMenuItemById: (id: string) => {
+				return (items.find((item) => {
+					return item.id === id;
+				}) ?? null) as MenuItem | null;
+			}
+		};
+		const getShownLabels = (): (string | undefined)[] => {
+			return getLabels(items.filter((item) => {
+				return item.visible;
+			}));
+		};
+
+		showRecentFileAvailability(menu, [ RECENT_FILE ]);
+		expect(getShownLabels()).toEqual([ 'finances.spiccioli' ]);
+
+		showRecentFileAvailability(menu, [ { ...RECENT_FILE, missing: true } ]);
+		expect(getShownLabels()).toEqual([ translator.t('menu.missingRecentFile', { name: 'finances.spiccioli' }) ]);
 	});
 
 	// A File action ends the session, so it is asked of the renderer rather than performed here

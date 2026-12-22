@@ -8,7 +8,7 @@ import { createSpiccioliConfigStore, type SpiccioliConfigStore } from 'src/main/
 
 const tempDirectories: string[] = [];
 
-const makeStore = (presentFiles: string[] = []): { store: SpiccioliConfigStore; configFilePath: string } => {
+const makeStore = (): { store: SpiccioliConfigStore; configFilePath: string } => {
 	const directory = mkdtempSync(path.join(tmpdir(), 'spiccioli-config-'));
 	tempDirectories.push(directory);
 
@@ -18,9 +18,6 @@ const makeStore = (presentFiles: string[] = []): { store: SpiccioliConfigStore; 
 		configFilePath,
 		store: createSpiccioliConfigStore({
 			configFilePath,
-			fileExists: (filePath) => {
-				return presentFiles.includes(filePath);
-			},
 			now: () => {
 				return new Date(2026, 7, 8, 14, 32);
 			}
@@ -66,7 +63,7 @@ describe('the recent-file list', () => {
 	});
 
 	test('puts the most recently opened file first and never lists one twice', () => {
-		const { store } = makeStore([ '/a.spiccioli', '/b.spiccioli' ]);
+		const { store } = makeStore();
 
 		store.rememberRecentFile('/a.spiccioli');
 		store.rememberRecentFile('/b.spiccioli');
@@ -77,18 +74,20 @@ describe('the recent-file list', () => {
 		})).toEqual([ '/a.spiccioli', '/b.spiccioli' ]);
 	});
 
-	test('marks an entry whose file has moved, and keeps it until it is dismissed', () => {
-		const { store } = makeStore([ '/here.spiccioli' ]);
+	test('keeps an entry until it is dismissed', () => {
+		const { store } = makeStore();
 
 		store.rememberRecentFile('/here.spiccioli');
 		store.rememberRecentFile('/gone.spiccioli');
 
 		expect(store.readRecentFiles()).toEqual([
-			{ filePath: '/gone.spiccioli', lastOpenedAt: expect.any(String), missing: true },
-			{ filePath: '/here.spiccioli', lastOpenedAt: expect.any(String), missing: false }
+			{ filePath: '/gone.spiccioli', lastOpenedAt: expect.any(String) },
+			{ filePath: '/here.spiccioli', lastOpenedAt: expect.any(String) }
 		]);
 
-		expect(store.dismissRecentFile('/gone.spiccioli').map((recentFile) => {
+		store.dismissRecentFile('/gone.spiccioli');
+
+		expect(store.readRecentFiles().map((recentFile) => {
 			return recentFile.filePath;
 		})).toEqual([ '/here.spiccioli' ]);
 	});
@@ -104,7 +103,7 @@ describe('the recent-file list', () => {
 	});
 
 	test('keeps the preferences and the recent list in the one file, each surviving a write of the other', () => {
-		const { store, configFilePath } = makeStore([ '/a.spiccioli' ]);
+		const { store, configFilePath } = makeStore();
 
 		store.writePreferences({ ...DEFAULT_PREFERENCES, backupCount: 7 });
 		store.rememberRecentFile('/a.spiccioli');

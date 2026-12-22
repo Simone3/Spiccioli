@@ -1,5 +1,5 @@
 import path from 'node:path';
-import type { MenuItemConstructorOptions } from 'electron';
+import type { Menu, MenuItemConstructorOptions } from 'electron';
 import type { SpiccioliTranslator } from 'src/i18n/Translations';
 import { SPICCIOLI_MENU_COMMANDS, type SpiccioliMenu, type SpiccioliNestedMenuItem } from 'src/types/AppMenuTypes';
 import type { LedgerMenuCommand } from 'src/types/LedgerIpcTypes';
@@ -48,8 +48,17 @@ export interface BuildAppMenuTemplateOptions {
 	onQuit: () => void;
 }
 
+// The two items a recent file has in the native menu, of which one is shown
+const getRecentFileItemIds = (filePath: string): { available: string; missing: string } => {
+	return { available: `recent-file-available:${filePath}`, missing: `recent-file-missing:${filePath}` };
+};
+
 // A recent entry whose file has moved is offered struck through on the launch screen; in a menu there is no such thing, so it is
-// listed disabled instead and stays there until it is dismissed from the launch screen
+// listed disabled instead and stays there until it is dismissed from the launch screen.
+//
+// **Each file is two items, one for each thing it can say, and exactly one of them is visible.** The files are looked for while the
+// menu is already open, and at that point the menu cannot be replaced and a label cannot be rewritten: whether an item is visible
+// is what Electron lets change, so that is what "showRecentFileAvailability()" changes.
 const buildRecentFilesSubmenu = (
 	translator: SpiccioliTranslator,
 	recentFiles: readonly RecentLedgerFile[],
@@ -62,17 +71,45 @@ const buildRecentFilesSubmenu = (
 		} ];
 	}
 
-	return recentFiles.map((recentFile) => {
-		return {
-			label: recentFile.missing ?
-				translator.t('menu.missingRecentFile', { name: path.basename(recentFile.filePath) }) :
-				path.basename(recentFile.filePath),
-			enabled: !recentFile.missing,
-			click: () => {
-				onCommand({ command: 'open-recent-file', filePath: recentFile.filePath });
+	return recentFiles.flatMap(({ filePath, missing }) => {
+		const ids = getRecentFileItemIds(filePath);
+		const name = path.basename(filePath);
+
+		return [
+			{
+				id: ids.available,
+				label: name,
+				visible: !missing,
+				click: () => {
+					onCommand({ command: 'open-recent-file', filePath });
+				}
+			},
+			{
+				id: ids.missing,
+				label: translator.t('menu.missingRecentFile', { name }),
+				visible: missing,
+				enabled: false
 			}
-		};
+		];
 	});
+};
+
+/**
+ * Says in a menu that is already installed, and may be open, which of its recent files are there.
+ * @param menu The installed menu, built from the template below over the same files.
+ * @param recentFiles The files, each with the answer to show.
+ */
+export const showRecentFileAvailability = (menu: Pick<Menu, 'getMenuItemById'>, recentFiles: readonly RecentLedgerFile[]): void => {
+	for(const { filePath, missing } of recentFiles) {
+		const ids = getRecentFileItemIds(filePath);
+		const availableItem = menu.getMenuItemById(ids.available);
+		const missingItem = menu.getMenuItemById(ids.missing);
+
+		if(availableItem && missingItem) {
+			availableItem.visible = !missing;
+			missingItem.visible = missing;
+		}
+	}
 };
 
 // Zoom and full screen, and in a development run the three entries that belong to one

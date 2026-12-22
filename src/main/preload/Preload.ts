@@ -76,6 +76,9 @@ const spiccioliLedger: SpiccioliLedgerApi = {
 	getRecentFiles: () => {
 		return ipcRenderer.invoke(SPICCIOLI_LEDGER_IPC_CHANNELS.getRecentFiles);
 	},
+	refreshRecentFiles: () => {
+		return ipcRenderer.invoke(SPICCIOLI_LEDGER_IPC_CHANNELS.refreshRecentFiles);
+	},
 	dismissRecentFile: (filePath) => {
 		return ipcRenderer.invoke(SPICCIOLI_LEDGER_IPC_CHANNELS.dismissRecentFile, filePath);
 	},

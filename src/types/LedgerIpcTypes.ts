@@ -158,7 +158,11 @@ export interface SpiccioliLedgerApi {
 	 */
 	takeFileWaitingToOpen: () => Promise<string | undefined>;
 
+	// The list with the last answer about each file, which is immediate
 	getRecentFiles: () => Promise<RecentLedgerFile[]>;
+
+	// The same list once every file has been looked for again, which takes as long as the slowest drive is allowed to
+	refreshRecentFiles: () => Promise<RecentLedgerFile[]>;
 	dismissRecentFile: (filePath: string) => Promise<RecentLedgerFile[]>;
 	getPreferences: () => Promise<Preferences>;
 	setPreferences: (preferences: Preferences) => Promise<void>;

@@ -96,6 +96,22 @@ describe('the drawn title bar', () => {
 		expect(requests).toEqual([ { command: SPICCIOLI_MENU_COMMANDS.openRecentFile, filePath: RECENT_FILE_PATH } ]);
 	});
 
+	// The drawn menu looks for the recent files as it opens, the way the native one does, and is told what came of it
+	test('has the recent files looked for when a submenu opens', async() => {
+		const refreshRecentFiles = vi.fn(() => {
+			return Promise.resolve([]);
+		});
+
+		renderTitleBar(MENUS);
+		stubLedgerBridge({ refreshRecentFiles });
+		await screen.findByRole('menuitem', { name: 'File' });
+		expect(refreshRecentFiles).not.toHaveBeenCalled();
+
+		await userEvent.click(screen.getByRole('menuitem', { name: 'File' }));
+
+		expect(refreshRecentFiles).toHaveBeenCalledTimes(1);
+	});
+
 	// The keyboard walks the bar the way it walks the menu bar it replaces
 	test('walks the menu with the arrow keys', async() => {
 		const { requests } = renderTitleBar(MENUS);

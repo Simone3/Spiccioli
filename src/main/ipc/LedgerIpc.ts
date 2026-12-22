@@ -4,6 +4,7 @@ import type { BrowserWindow, Dialog, IpcMain } from 'electron';
 import { LEDGER_FILE_CONFIG } from 'src/config/AppConfig';
 import { SPICCIOLI_LEDGER_IPC_CHANNELS } from 'src/types/LedgerIpcChannels';
 import type { SpiccioliTranslator } from 'src/i18n/Translations';
+import type { RecentFiles } from 'src/main/config/RecentFiles';
 import type { SpiccioliConfigStore } from 'src/main/config/SpiccioliConfigStore';
 import type { LedgerSession } from 'src/main/storage/LedgerSession';
 import type {
@@ -33,6 +34,7 @@ export interface RegisterLedgerIpcHandlersOptions {
 	dialog: LedgerDialog;
 	session: LedgerSession;
 	configStore: SpiccioliConfigStore;
+	recentFiles: RecentFiles;
 	translator: SpiccioliTranslator;
 
 	// The window the dialogs are attached to, so that they open as sheets rather than as separate windows
@@ -72,6 +74,7 @@ export const registerLedgerIpcHandlers = ({
 	dialog,
 	session,
 	configStore,
+	recentFiles,
 	translator,
 	getWindow,
 	onOpenFileChanged,
@@ -221,11 +224,15 @@ export const registerLedgerIpcHandlers = ({
 	});
 
 	ipcMain.handle(SPICCIOLI_LEDGER_IPC_CHANNELS.getRecentFiles, () => {
-		return configStore.readRecentFiles();
+		return recentFiles.read();
+	});
+
+	ipcMain.handle(SPICCIOLI_LEDGER_IPC_CHANNELS.refreshRecentFiles, () => {
+		return recentFiles.refresh();
 	});
 
 	ipcMain.handle(SPICCIOLI_LEDGER_IPC_CHANNELS.dismissRecentFile, (_event, filePath: string) => {
-		return configStore.dismissRecentFile(filePath);
+		return recentFiles.dismiss(filePath);
 	});
 
 	ipcMain.handle(SPICCIOLI_LEDGER_IPC_CHANNELS.getPreferences, () => {

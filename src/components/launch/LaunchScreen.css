@@ -52,6 +52,22 @@
 	color: var(--colors-text-secondary);
 }
 
+.launch-screen-recent-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding-bottom: 6px;
+}
+
+.launch-screen-recent-title {
+	font-family: var(--font-family-mono);
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--colors-text-faint);
+}
+
 .launch-screen-recent {
 	margin: 0;
 	padding: 0;
@@ -149,6 +165,11 @@
 	color: var(--colors-accent-primary);
 	text-decoration: underline;
 	cursor: pointer;
+}
+
+.launch-screen-link:disabled {
+	cursor: default;
+	color: var(--colors-disabled);
 }
 
 .launch-screen-figures {

@@ -61,7 +61,15 @@ export const LOGGING_CONFIG = {
 // The list the launch screen and File › Open Recent both show. It is bounded so that the configuration file cannot grow without
 // limit; nothing in the functional analysis fixes the number.
 export const RECENT_FILES_CONFIG = {
-	maximumEntries: 10
+	maximumEntries: 10,
+
+	// How long a file is given to say whether it is there before it is shown as missing. One on this machine or on a share that is
+	// up answers in milliseconds; what this bounds is a share that has stopped answering.
+	checkTimeoutMs: 2000,
+
+	// How many files are looked for at once. Each check that never answers keeps one of the four threads Node shares between every
+	// asynchronous file operation, so this is half of them: the other half is always there for a save.
+	maximumConcurrentChecks: 2
 } as const;
 
 // The ledger file itself: one JSON document, read whole and written whole, with its backups in a folder beside it named after it

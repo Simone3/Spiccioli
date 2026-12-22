@@ -68,12 +68,16 @@ export interface RecentLedgerFile {
 	// Local time, as an ISO instant. Shown on the launch screen and used for nothing else.
 	lastOpenedAt: string;
 
-	// Whether the file is still where it was. A recent entry whose file moved is struck through and stays in the list until it is dismissed.
+	// Whether the file was not there the last time it was looked for. Such an entry is struck through, and stays in the list until it is
+	// dismissed.
 	missing: boolean;
 }
 
-// What the application-data file holds. The recent list is stored without the "missing" flag, which is a fact about right now.
+// A recent file as it is stored: without the "missing" flag, which is a fact about right now
+export type StoredRecentLedgerFile = Omit<RecentLedgerFile, 'missing'>;
+
+// What the application-data file holds
 export interface SpiccioliConfig {
 	preferences: Preferences;
-	recentFiles: Omit<RecentLedgerFile, 'missing'>[];
+	recentFiles: StoredRecentLedgerFile[];
 }

@@ -66,7 +66,9 @@ export const EN_TRANSLATIONS = {
 		open: 'Open…',
 		newFile: 'New file…',
 		recentFileDetail: '{directory} · {openedAt}',
-		recentFileMissing: '{directory} · not found — moved or deleted',
+		recentFileMissing: '{directory} · not found — moved, deleted or not connected',
+		recentFiles: 'Recent files',
+		refresh: 'Refresh',
 		forget: 'Remove from the list',
 		dismiss: 'Dismiss'
 	},
