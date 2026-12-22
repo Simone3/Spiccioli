@@ -347,6 +347,39 @@ export const BulkImportScreen = (): ReactElement => {
 			actions={actions}>
 			<div className='bulk-import-screen-columns'>
 				<section className='bulk-import-screen-card'>
+					<h2 className='bulk-import-screen-card-title'>{t('import.accountTitle')}</h2>
+					<AccountPicker
+						value={accountId}
+						side='cash'
+						label={t('import.account')}
+						placeholder={t('import.accountChoose')}
+						onChange={setAccountId}/>
+					<p className='bulk-import-screen-note'>{t('import.accountNote')}</p>
+
+					<h2 className='bulk-import-screen-card-title'>{t('import.outcomeTitle')}</h2>
+					<dl className='bulk-import-screen-figures'>
+						{outcomeFigures.map((figure) => {
+							return (
+								<div key={figure.key} className='bulk-import-screen-figure'>
+									<dt>{figure.label}</dt>
+									<dd className={`bulk-import-screen-figure-value${figure.value === 0 ? '' : figure.tone}`}>
+										{formatter.integer(figure.value)}
+									</dd>
+								</div>
+							);
+						})}
+					</dl>
+
+					<h2 className='bulk-import-screen-card-title'>{t('import.columnsTitle')}</h2>
+					<ol className='bulk-import-screen-expected'>
+						{EXPECTED_COLUMNS.map((column) => {
+							return <li key={column}>{t(`import.columns.${column}`)}</li>;
+						})}
+					</ol>
+					<p className='bulk-import-screen-note'>{t('import.columnsNote')}</p>
+				</section>
+
+				<section className='bulk-import-screen-card'>
 					<div className='bulk-import-screen-card-header'>
 						<h2 className='bulk-import-screen-card-title'>{t('import.pasteTitle')}</h2>
 						<AppButton
@@ -400,39 +433,6 @@ export const BulkImportScreen = (): ReactElement => {
 							onChange={changeThousandsSeparator}/>
 					</div>
 					<p className='bulk-import-screen-note'>{t('import.formatNote')}</p>
-				</section>
-
-				<section className='bulk-import-screen-card'>
-					<h2 className='bulk-import-screen-card-title'>{t('import.accountTitle')}</h2>
-					<AccountPicker
-						value={accountId}
-						side='cash'
-						label={t('import.account')}
-						placeholder={t('import.accountChoose')}
-						onChange={setAccountId}/>
-					<p className='bulk-import-screen-note'>{t('import.accountNote')}</p>
-
-					<h2 className='bulk-import-screen-card-title'>{t('import.outcomeTitle')}</h2>
-					<dl className='bulk-import-screen-figures'>
-						{outcomeFigures.map((figure) => {
-							return (
-								<div key={figure.key} className='bulk-import-screen-figure'>
-									<dt>{figure.label}</dt>
-									<dd className={`bulk-import-screen-figure-value${figure.value === 0 ? '' : figure.tone}`}>
-										{formatter.integer(figure.value)}
-									</dd>
-								</div>
-							);
-						})}
-					</dl>
-
-					<h2 className='bulk-import-screen-card-title'>{t('import.columnsTitle')}</h2>
-					<ol className='bulk-import-screen-expected'>
-						{EXPECTED_COLUMNS.map((column) => {
-							return <li key={column}>{t(`import.columns.${column}`)}</li>;
-						})}
-					</ol>
-					<p className='bulk-import-screen-note'>{t('import.columnsNote')}</p>
 				</section>
 			</div>
 

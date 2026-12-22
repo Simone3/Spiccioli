@@ -1,10 +1,11 @@
 
-/* The paste and the controls that read it on one side, what is about to happen on the other */
+/* The account and what is about to happen on one side, the paste and the controls that read it on the other. Side by side the
+   two cards are as tall as each other, whichever of them holds more. */
 .bulk-import-screen-columns {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
 	gap: 16px;
-	align-items: start;
+	align-items: stretch;
 }
 
 .bulk-import-screen-card {
@@ -28,8 +29,10 @@
 	color: var(--colors-text-faint);
 }
 
-/* The rows as the bank wrote them: monospaced, so a column that is out of place is visible before it is parsed */
+/* The rows as the bank wrote them: monospaced, so a column that is out of place is visible before it is parsed.
+   The box is what takes up the height its card is stretched to, so no gap is left under the controls. */
 .bulk-import-screen-paste {
+	flex: 1 0 auto;
 	width: 100%;
 	min-height: 180px;
 	padding: 10px;
