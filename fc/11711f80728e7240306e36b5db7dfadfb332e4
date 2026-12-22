@@ -1,0 +1,77 @@
+src/main/config/SpiccioliConfigStore.ts
+  s_e8227043db8033::t_c25e34727c90b6 4,21-22,26,85
+src/main/menu/AppMenu.ts
+  s_e8227043db8033::t_c25e34727c90b6 2,51-55,57-61,74-91,93,97-113
+  s_e8227043db8033::t_1375be0920b85e 114
+tests/main/LedgerIpc.test.ts
+  s_e8227043db8033::t_60040a0ae594a8 5,55
+tests/components/LaunchScreen.test.tsx
+  s_e8227043db8033::t_60040a0ae594a8 1,7,43-98
+tests/testUtils/AppTestFactory.tsx
+  s_e8227043db8033::t_60040a0ae594a8 182-186
+src/main/preload/Preload.ts
+  s_e8227043db8033::t_c25e34727c90b6 79-81
+src/main/ipc/LedgerIpc.ts
+  s_e8227043db8033::t_c25e34727c90b6 7,37,77,227-231,235
+src/components/launch/LaunchScreen.tsx
+  s_e8227043db8033::t_60040a0ae594a8 30-45,50,56-57,59-60,68-81,117-133,136-137,139,141-151,153-167
+docs/technical/01-architecture.md
+  s_e8227043db8033::t_5711d32aca7e2a 33,93,135-139
+src/main/config/RecentFiles.ts
+  s_e8227043db8033::t_c25e34727c90b6 1-66,69-182
+  s_e8227043db8033::t_60040a0ae594a8 67-68
+tests/main/SpiccioliConfigStore.test.ts
+  s_e8227043db8033::t_60040a0ae594a8 11,66,77-78,84-85,88-90,106
+tests/main/AppMenu.test.ts
+  s_e8227043db8033::t_60040a0ae594a8 1,3,126-157
+tests/main/RecentFiles.test.ts
+  s_e8227043db8033::t_60040a0ae594a8 1-149
+src/types/PreferencesTypes.ts
+  s_e8227043db8033::t_c25e34727c90b6 71-72,76-79,82
+docs/technical/02-repository-map.md
+  s_e8227043db8033::t_5711d32aca7e2a 31
+src/config/AppConfig.ts
+  s_e8227043db8033::t_c25e34727c90b6 64-72
+src/components/launch/LaunchScreen.css
+  s_e8227043db8033::t_60040a0ae594a8 55-70,170-173
+  s_e8227043db8033::t_3754943ca86321 174
+docs/functional/why/12-storage.md
+  s_e8227043db8033::t_d416e636795647 26-27
+src/main/Main.ts
+  s_e8227043db8033::t_c25e34727c90b6 11-12,21,31,164-169,172-174,177,186,188-207,505-514,521,571,603,610,629-632
+src/i18n/lang/en.ts
+  s_e8227043db8033::t_60040a0ae594a8 69-71
+src/components/shell/TitleBar.tsx
+  s_e8227043db8033::t_60040a0ae594a8 48-55,75
+docs/functional/specs/12-storage.md
+  s_e8227043db8033::t_d416e636795647 52-53,73-74
+src/types/LedgerIpcChannels.ts
+  s_e8227043db8033::t_c25e34727c90b6 20
+src/components/shell/MenuBar.tsx
+  s_e8227043db8033::t_60040a0ae594a8 22-24,49,88
+src/types/LedgerIpcTypes.ts
+  s_e8227043db8033::t_c25e34727c90b6 161,163-165
+tests/components/TitleBar.test.tsx
+  s_e8227043db8033::t_60040a0ae594a8 99-114
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "fc11711f80728e7240306e36b5db7dfadfb332e4",
+  "prompts": {},
+  "humans": {
+    "h_08e8a5184a38af": {
+      "author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_e8227043db8033": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6c0c3bc5-5775-4eb0-a98e-c9f639c28499",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  }
+}
