@@ -330,6 +330,24 @@ describe('trades against transactions', () => {
 		expect(matching.unmatchedTransactions).toHaveLength(1);
 	});
 
+	it('pairs a purchase with a transaction carrying the tax charged on it, and not with one that leaves it out', () => {
+		const taxed = { ...purchase, taxes: 132 };
+		const pairedWith = (amount: number): string | undefined => {
+			const document = withRecords({
+				institutions,
+				accounts,
+				securities: [ makeSecurity() ],
+				trades: [ taxed ],
+				transactions: [ settlement({ amount }) ]
+			});
+
+			return matchTradesToTransactions(document, 'purchase', 5).transactionByTrade.get('trade-1');
+		};
+
+		expect(pairedWith(-purchaseSettlement - 132)).toBe('settlement');
+		expect(pairedWith(-purchaseSettlement)).toBeUndefined();
+	});
+
 	it('pairs a sale with a transaction carrying the tax but not the commission', () => {
 		// The same units, with € 100,00 of tax withheld out of the proceeds and € 2,95 of fees debited separately
 		const sale = makeTrade({ id: 'trade-2', kind: 'sale', date: '2026-08-06', taxes: 10000 });

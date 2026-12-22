@@ -88,7 +88,7 @@ const presentValueAt = (flows: readonly CashFlow[], offsets: readonly number[], 
 };
 
 /**
- * Builds the flows one position produces: a purchase going out, a sale coming in with its tax added back, a dividend coming in at
+ * Builds the flows one position produces: a purchase going out with the tax charged on it, a sale coming in with its tax added back, a dividend coming in at
  * its gross, and what is still held coming in today.
  *
  * **A position sold in full contributes no terminal flow at all**, its sales and its dividends being the whole of what came back.
@@ -106,11 +106,12 @@ export const buildCashFlows = (
 ): CashFlow[] => {
 	const flows: CashFlow[] = trades.map((trade) => {
 		const fees = widenToWorkingScale(trade.fees, MONEY_SCALES.amount);
+		const taxes = widenToWorkingScale(trade.taxes, MONEY_SCALES.amount);
 		const gross = tradeGrossWorking(trade);
 
 		return {
 			date: trade.date,
-			amount: trade.kind === 'purchase' ? -(gross + fees) : gross - fees
+			amount: trade.kind === 'purchase' ? -(gross + taxes + fees) : gross - fees
 		};
 	});
 

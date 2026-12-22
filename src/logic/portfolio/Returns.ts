@@ -344,13 +344,14 @@ const classifyRecords = (
 		if(isOmitted(trade.securityId, trade.accountId)) {
 			const gross = tradeGrossWorking(trade);
 
-			flows.push({ date: trade.date, kind: SECURITIES, amount: trade.kind === 'purchase' ? -gross : gross - taxes });
+			flows.push({ date: trade.date, kind: SECURITIES, amount: trade.kind === 'purchase' ? -(gross + taxes) : gross - taxes });
 
 			continue;
 		}
 
-		if(trade.kind === 'sale' && taxes !== 0) {
-			sources.push({ date: trade.date, kind: SECURITIES, source: 'tax-on-gains', amount: -taxes });
+		// The tax on a purchase is a cost of buying and no tax on a gain, so it stands with the commission charged beside it
+		if(taxes !== 0) {
+			sources.push({ date: trade.date, kind: SECURITIES, source: trade.kind === 'purchase' ? 'bank-fees' : 'tax-on-gains', amount: -taxes });
 		}
 	}
 

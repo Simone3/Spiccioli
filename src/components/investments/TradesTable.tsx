@@ -11,9 +11,9 @@ import type { Account, Institution, IsoDate, LedgerId, Security, Trade, TradeKin
 /**
  * The trades themselves, one table for both tabs.
  *
- * **Sales carry three columns Purchases does not**: the tax the broker actually withheld, entered from the trade confirmation;
- * *Net proceeds* in place of *Total cost*; and the realised gain, which is the only figure on either tab that is neither entered
- * nor a restatement of what was.
+ * **Sales carry one column Purchases does not**, the realised gain, which is the only figure on either tab that is neither entered
+ * nor a restatement of what was — and two that mean something else there: *Taxes* is what the broker withheld rather than what it
+ * charged on buying, and *Net proceeds* stands in place of *Total cost*.
  *
  * **A row is corrected in the form the row menu opens**, which is the form it was recorded on. `kind` is not on it: a purchase
  * and a sale are two tabs and a trade never moves between them, so there is nothing to change it with.
@@ -145,16 +145,14 @@ export const TradesTable = ({
 				return formatter.amount(trade.fees);
 			}
 		},
-		isSale ?
-			{
-				key: 'taxes',
-				header: t('trades.columns.taxes'),
-				numeric: true,
-				render: (trade) => {
-					return formatter.amount(trade.taxes);
-				}
-			} :
-			undefined,
+		{
+			key: 'taxes',
+			header: t('trades.columns.taxes'),
+			numeric: true,
+			render: (trade) => {
+				return formatter.amount(trade.taxes);
+			}
+		},
 		{
 			key: 'total',
 			header: isSale ? t('trades.columns.netProceeds') : t('trades.columns.totalCost'),

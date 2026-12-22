@@ -28,9 +28,9 @@ import type { IsoDate, LedgerId, Millionths, TenThousandths, Trade, TradeKind } 
  * is no such thing as a security that came in by one path rather than the other. **A trade being corrected picks from the
  * securities that exist instead**: creating one belongs to the trade that first needs it, and every row already has its own.
  *
- * **The total is computed and shown live as the figures are typed, and never entered.** On a sale it is net proceeds instead,
- * with a *Taxes* field that defaults to zero and is never pre-filled from the hypothetical rate: what goes there is what the
- * broker actually withheld.
+ * **The total is computed and shown live as the figures are typed, and never entered.** On a sale it is net proceeds instead.
+ * *Taxes* defaults to zero on both and is never pre-filled from the hypothetical rate: what goes there is what the broker actually
+ * charged on the purchase or withheld from the sale, and the hint says which of the two it is.
  *
  * **The account picker lists brokerage accounts only and starts empty**, no picker in the application remembering what was
  * chosen last.
@@ -115,7 +115,7 @@ export const TradeForm = ({ kind, trade, onSave, onCancel }: TradeFormProps): Re
 	const isIsinAlreadyRecorded = newValues.isin !== '' && isIsinTaken({ securities, isin: newValues.isin });
 
 	const total = quantity !== undefined && unitPrice !== undefined ?
-		tradeTotal({ kind, quantity, unitPrice, fees: fees ?? 0, taxes: isSale ? taxes ?? 0 : 0 }) :
+		tradeTotal({ kind, quantity, unitPrice, fees: fees ?? 0, taxes: taxes ?? 0 }) :
 		undefined;
 
 	const canSave = date !== undefined &&
@@ -125,7 +125,7 @@ export const TradeForm = ({ kind, trade, onSave, onCancel }: TradeFormProps): Re
 		quantity > 0 &&
 		unitPrice !== undefined &&
 		fees !== undefined &&
-		(!isSale || taxes !== undefined);
+		taxes !== undefined;
 
 	const save = (): void => {
 		if(!canSave || date === undefined || accountId === undefined || quantity === undefined || unitPrice === undefined) {
@@ -140,7 +140,7 @@ export const TradeForm = ({ kind, trade, onSave, onCancel }: TradeFormProps): Re
 			quantity,
 			unitPrice,
 			fees: fees ?? 0,
-			taxes: isSale ? taxes ?? 0 : 0,
+			taxes: taxes ?? 0,
 			notes: notes.trim()
 		});
 	};
@@ -228,11 +228,9 @@ export const TradeForm = ({ kind, trade, onSave, onCancel }: TradeFormProps): Re
 				<AmountField value={fees} label={t('trades.form.fees')} required minimum={0} onChange={setFees}/>
 			</FormField>
 
-			{isSale && (
-				<FormField label={t('trades.form.taxes')} hint={t('trades.form.taxesHint')}>
-					<AmountField value={taxes} label={t('trades.form.taxes')} required minimum={0} onChange={setTaxes}/>
-				</FormField>
-			)}
+			<FormField label={t('trades.form.taxes')} hint={isSale ? t('trades.form.taxesHintSale') : t('trades.form.taxesHintPurchase')}>
+				<AmountField value={taxes} label={t('trades.form.taxes')} required minimum={0} onChange={setTaxes}/>
+			</FormField>
 
 			<FormField label={t('trades.form.notes')}>
 				<TextField value={notes} label={t('trades.form.notes')} placeholder={t('form.optional')} onChange={setNotes}/>

@@ -54,7 +54,7 @@ export interface NetWorthFigures {
 	// Σ balances of every cash account that is not a pension fund: money that is already money
 	cash: WorkingAmount;
 
-	// Σ holding invested — what was paid for the positions still held, purchase fees included
+	// Σ holding invested — what was paid for the positions still held, purchase fees and taxes included
 	securitiesAtCost: WorkingAmount;
 
 	// Σ (holding netProceeds − invested) — what the securities have made or lost, after the tax and the fee of [§11.3]

@@ -137,7 +137,8 @@ export const tradeGrossWorking = (trade: TradeFigures): WorkingAmount => {
 
 /**
  * The trade's total, at the working scale: what a purchase cost, or what a sale actually brought in.
- * Fees increase a purchase and reduce a sale; the tax a broker withheld only ever leaves a sale's proceeds.
+ * Fees increase a purchase and reduce a sale, and so does a tax: the one charged on buying is part of the cost, and the one withheld
+ * on a gain leaves the proceeds.
  * @param trade The trade, or the figures a form holds.
  * @returns The total, at the working scale.
  */
@@ -145,7 +146,7 @@ export const tradeTotalWorking = (trade: TradeFigures): WorkingAmount => {
 	const fees = widenToWorkingScale(trade.fees, MONEY_SCALES.amount);
 	const taxes = widenToWorkingScale(trade.taxes, MONEY_SCALES.amount);
 
-	return trade.kind === 'purchase' ? tradeGrossWorking(trade) + fees : tradeGrossWorking(trade) - taxes - fees;
+	return trade.kind === 'purchase' ? tradeGrossWorking(trade) + taxes + fees : tradeGrossWorking(trade) - taxes - fees;
 };
 
 /**
@@ -161,13 +162,14 @@ export const tradeTotal = (trade: TradeFigures): Cents => {
  * What the bank moved to settle the trade: **the total without the commission**, which is what the derived matching compares
  * against the transaction.
  * A commission is always its own transaction in a role `bank fees` category, so it is never inside the figure the statement
- * carries; the tax withheld on a sale is, the broker taking it out of the proceeds before they leave.
+ * carries; a tax is, on either side, the broker taking it out of a sale's proceeds before they leave and adding it to what a
+ * purchase debits.
  * @param trade The trade, or the figures a form holds.
  * @returns The settlement figure, in cents.
  */
 export const tradeSettlement = (trade: TradeFigures): Cents => {
 	const taxes = widenToWorkingScale(trade.taxes, MONEY_SCALES.amount);
-	const working = trade.kind === 'purchase' ? tradeGrossWorking(trade) : tradeGrossWorking(trade) - taxes;
+	const working = trade.kind === 'purchase' ? tradeGrossWorking(trade) + taxes : tradeGrossWorking(trade) - taxes;
 
 	return narrowFromWorkingScale(working, MONEY_SCALES.amount);
 };

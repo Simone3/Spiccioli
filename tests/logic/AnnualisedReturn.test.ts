@@ -107,6 +107,12 @@ describe('the flows a position produces', () => {
 		]);
 	});
 
+	test('take the tax charged on a purchase out with it, being money that never went to work', () => {
+		const trades = [ purchase({ date: '2020-01-10', quantity: 10 * QUANTITY_UNITS, unitPrice: 50 * UNITS, fees: 1900, taxes: 100 }) ];
+
+		expect(buildCashFlows(trades, 0, '2026-08-08')).toEqual([ { date: '2020-01-10', amount: euros(-520) } ]);
+	});
+
 	test('carry no terminal flow for a position that is closed', () => {
 		expect(buildCashFlows([ purchase({ quantity: 10 * QUANTITY_UNITS, unitPrice: 50 * UNITS }) ], 0, '2026-08-08')).toHaveLength(1);
 	});

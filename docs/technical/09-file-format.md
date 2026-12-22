@@ -136,7 +136,7 @@ Every field of every entity, in the order the application writes them. `→` mar
 | `quantity` | integer, millionths | Always positive; `kind` carries the direction |
 | `unitPrice` | integer, ten-thousandths | |
 | `fees` | integer, cents | Actually charged |
-| `taxes` | integer, cents | Withheld on a sale; always `0` on a purchase |
+| `taxes` | integer, cents | Withheld on a sale, charged on a purchase; `0` where there was none |
 | `notes` | string | |
 | `insertionSeq` | integer | Monotonic **among trades**, counted separately from transactions |
 

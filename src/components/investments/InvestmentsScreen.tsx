@@ -604,6 +604,9 @@ export const InvestmentsScreen = (): ReactElement => {
 		const fees = formatter.amount(sumTradeAmounts(matching, (trade) => {
 			return trade.fees;
 		}));
+		const taxes = formatter.amount(sumTradeAmounts(matching, (trade) => {
+			return trade.taxes;
+		}));
 		const total = formatter.amount(sumTradeAmounts(matching, tradeTotal));
 		const securityText = t('trades.securityCount', { count: countTradedSecurities(matching) });
 
@@ -612,6 +615,7 @@ export const InvestmentsScreen = (): ReactElement => {
 				purchases: t('trades.purchaseCount', { count: matching.length }),
 				securities: securityText,
 				fees,
+				taxes,
 				total
 			});
 		}
@@ -621,9 +625,7 @@ export const InvestmentsScreen = (): ReactElement => {
 			sales: t('trades.saleCount', { count: matching.length }),
 			securities: securityText,
 			fees,
-			taxes: formatter.amount(sumTradeAmounts(matching, (trade) => {
-				return trade.taxes;
-			})),
+			taxes,
 			total,
 			gain: formatter.amount(narrowFromWorkingScale(realised.total, MONEY_SCALES.amount), true)
 		});

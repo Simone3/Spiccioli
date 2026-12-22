@@ -78,7 +78,7 @@ describe('reading a row', () => {
 			securityId: 'swda',
 			duplicate: false,
 			tickerDiffers: false,
-			values: { date: '2026-01-15', quantity: 10000000, unitPrice: 985000, fees: 295, taxes: 0, zeroed: [], roundedFrom: undefined }
+			values: { date: '2026-01-15', quantity: 10000000, unitPrice: 985000, fees: 295, taxes: 0, zeroed: [ 'taxes' ], roundedFrom: undefined }
 		});
 	});
 
@@ -116,8 +116,10 @@ describe('reading a row', () => {
 		});
 	});
 
-	test('never reads a tax on a purchase, and never names one missing', () => {
-		expect(one(cellsOf({ taxes: [ '12,00' ] }))).toMatchObject({ outcome: 'read', values: { taxes: 0, zeroed: [] } });
+	test('reads a tax on a purchase as on a sale, and names one missing', () => {
+		expect(one(cellsOf({ taxes: [ '0,15' ] }))).toMatchObject({ outcome: 'read', values: { taxes: 15, zeroed: [] } });
+		expect(one(cellsOf({ taxes: [] }))).toMatchObject({ outcome: 'read', values: { taxes: 0, zeroed: [ 'taxes' ] } });
+		expect(one(cellsOf({ taxes: [ 'abc' ] }))).toMatchObject({ outcome: 'refused', refusal: { reason: 'taxes' } });
 	});
 
 	test('reads a fee and a tax written as debits, summing the rows an order printed them on, and refuses one written as a credit', () => {

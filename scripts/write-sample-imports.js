@@ -267,6 +267,13 @@ const TRADE_REPUBLIC = {
 			'2026-08-28T14:30:00.000000Z', '2026-08-28', 'DEFAULT', 'TRADING', 'SELL', 'STOCK', 'Apple Inc.',
 			'US0378331005', '2.0000000000', '205.5000000000', '411.000000', '-1.000000', '-3.420000', 'EUR', '', '', '',
 			'Sell trade US0378331005 Apple Inc.', '44d39d75-f781-0i84-1wgt-ig715fe514h1', '', '', '', ''
+		],
+
+		// An Italian share bought: the gross execution, with the commission and the financial transaction tax beside it
+		[
+			'2026-08-25T09:12:44.000000Z', '2026-08-25', 'DEFAULT', 'TRADING', 'BUY', 'STOCK', 'Enel',
+			'IT0003128367', '10.0000000000', '8.500000', '-85.00', '-1.00', '-0.17', 'EUR', '', '', '',
+			'Buy trade IT0003128367 ENEL S.P.A.', '66f50f97-1903-2k06-3yiv-ki937hg736j3', '', '', '', ''
 		]
 	]
 };

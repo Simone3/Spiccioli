@@ -193,7 +193,7 @@ export interface Trade {
 	unitPrice: TenThousandths;
 	fees: Cents;
 
-	// Withheld by the broker on a sale, and always 0 on a purchase
+	// Withheld by the broker on a sale, charged by it on a purchase, and 0 where there was none
 	taxes: Cents;
 	notes: string;
 	insertionSeq: number;

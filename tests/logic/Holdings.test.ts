@@ -192,7 +192,7 @@ describe('the realised gain on a sale', () => {
 	});
 });
 
-describe('the purchase fees', () => {
+describe('the purchase fees and taxes', () => {
 	test('are in the cost basis, so the gain is smaller than the one measured on the purchase price alone', () => {
 		const document = documentWith(
 			[ purchase({ quantity: 10 * QUANTITY_UNITS, unitPrice: 100 * UNITS, fees: 500 }) ],
@@ -202,11 +202,18 @@ describe('the purchase fees', () => {
 
 		expect(cents(holding.marketValue)).toBe(110000);
 		expect(cents(holding.invested)).toBe(100500);
-		expect(cents(holding.purchaseFees)).toBe(500);
+		expect(cents(holding.purchaseCharges)).toBe(500);
 
 		// € 95,00 and not the € 100,00 a broker quotes, the € 5,00 commission being inside what the position cost
 		expect(cents(holding.gain)).toBe(9500);
-		expect(cents(holding.gain) + cents(holding.purchaseFees)).toBe(10000);
+		expect(cents(holding.gain) + cents(holding.purchaseCharges)).toBe(10000);
+	});
+
+	test('count the tax charged on a purchase with its commission', () => {
+		const [ holding ] = holdingsOf(documentWith([ purchase({ quantity: QUANTITY_UNITS, unitPrice: 1513000, fees: 100, taxes: 15 }) ]));
+
+		expect(cents(holding.invested)).toBe(15245);
+		expect(cents(holding.purchaseCharges)).toBe(115);
 	});
 
 	test('sum every purchase of the position', () => {
@@ -216,7 +223,7 @@ describe('the purchase fees', () => {
 		]));
 
 		expect(holding.lotCount).toBe(2);
-		expect(cents(holding.purchaseFees)).toBe(750);
+		expect(cents(holding.purchaseCharges)).toBe(750);
 		expect(cents(holding.invested)).toBe(50000 + 70000 + 750);
 	});
 
@@ -228,7 +235,7 @@ describe('the purchase fees', () => {
 
 		// Half the position is left, so half the commission is still inside `invested` while the figure states all of it
 		expect(cents(holding.invested)).toBe(50250);
-		expect(cents(holding.purchaseFees)).toBe(500);
+		expect(cents(holding.purchaseCharges)).toBe(500);
 	});
 });
 

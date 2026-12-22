@@ -107,14 +107,16 @@ A security belongs to no institution — it is the same instrument everywhere. T
 | quantity | decimal(6) | Always positive; `kind` carries direction. **Six decimals, not four**: a broker that sells fractional shares states one to six, and a quantity truncated to four makes the trade total disagree with the bank ([§11.6](11-calculations.md#116-derived-matching)). |
 | unitPrice | decimal(4) | |
 | fees | amount | Actually charged, per trade. |
-| taxes | amount | Capital-gains tax actually withheld. Sales only; always 0 on a purchase. |
+| taxes | amount | On a sale, the capital-gains tax actually withheld. On a purchase, the tax charged on buying, which is zero on most of them. |
 | notes | text | |
 | insertionSeq | int | Monotonic among trades. |
-| *total* | *amount* | purchase: qty × price + fees · sale: qty × price − taxes − fees |
+| *total* | *amount* | purchase: qty × price + taxes + fees · sale: qty × price − taxes − fees |
 
 **A trade never generates a transaction, and a transaction never generates a trade.** Both are recorded independently; [§9](09-checks.md) compares them.
 
 **A sale carries the tax the broker actually withheld.** Under the Italian *regime amministrato* the broker withholds the tax at the moment of the sale, so the amount that reaches the account is already net of it. It is entered from the trade confirmation, never computed.
+
+**A purchase may carry a tax too, and it is a different one.** The Italian financial transaction tax is charged to whoever buys shares of a large Italian company, on what the shares cost and whether or not they ever gain anything; the broker takes it with the purchase, in the same movement of money. It is entered from the trade confirmation like the other, never computed, and it is part of what the position cost.
 
 ## Dividend
 

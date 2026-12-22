@@ -179,6 +179,32 @@ describe('a year', () => {
 		expect(yearOf(returns, 2025).kinds['idle-cash'].gain).toBe(0);
 	});
 
+	test('states the tax charged on a purchase with the bank fees, and not as a fall in the price', () => {
+		const returns = returnsOf(returnsDocument({
+			accounts: [ current, dossier ],
+			prices: [ makePrice({ securityId: 'swda', date: '2025-12-31', value: 110 * UNITS }) ],
+			transactions: [ makeTransaction({ id: 'settle', accountId: 'current', categoryId: 'securities-purchase', date: '2025-01-03', amount: -400400 }) ],
+			trades: [ { ...purchase, taxes: 400 } ]
+		}));
+
+		const { sources } = yearOf(returns, 2025).kinds.securities;
+
+		// The € 4,00 of tax and the € 19,00 sell fee the holding carries
+		expect(cents(sources['bank-fees'])).toBe(-2300);
+		expect(cents(sources['price-movement'])).toBe(40000);
+	});
+
+	test('takes a purchase nobody ever priced out with the tax its transaction carried', () => {
+		const returns = returnsOf(returnsDocument({
+			accounts: [ current, dossier ],
+			transactions: [ makeTransaction({ id: 'settle', accountId: 'current', categoryId: 'securities-purchase', date: '2025-01-03', amount: -400400 }) ],
+			trades: [ { ...purchase, taxes: 400 } ]
+		}));
+
+		expect(returns.omittedPositions).toBe(1);
+		expect(yearOf(returns, 2025).kinds.securities.gain).toBe(0);
+	});
+
 	test('moves a purchase settled from a current account to Securities, as a flow out of one and into the other', () => {
 		const returns = returnsOf(returnsDocument({
 			accounts: [ current, dossier ],

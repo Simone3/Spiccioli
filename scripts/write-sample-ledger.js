@@ -273,8 +273,8 @@ const buildSampleLedger = () => {
 			}
 		],
 
-		// Always on a brokerage account. The quantity is positive on both kinds — "kind" is what carries the direction — and "taxes" is 0
-		// on every purchase, a broker withholding nothing on the way in.
+		// Always on a brokerage account. The quantity is positive on both kinds — "kind" is what carries the direction — and "taxes" is
+		// what was withheld on a sale or charged on a purchase, which is 0 on most of them and on every fund.
 		trades: [
 			{
 				id: 'trade-1',

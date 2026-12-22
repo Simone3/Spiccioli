@@ -167,7 +167,7 @@ export const EN_TRANSLATIONS = {
 		// carry it open by saying so.
 		notes: {
 			cash: 'Every cash account that is not a pension fund, at its opening balance plus every transaction on it.',
-			securitiesAtCost: 'Every holding still open, valued at what was paid for it with the purchase fees included.',
+			securitiesAtCost: 'Every holding still open, valued at what was paid for it with the purchase fees and taxes included.',
 			unrealisedNetGain: 'An estimate. What selling every holding today would add to the portfolio or take out of it, after the capital-gains tax and the sell fee. The tax is worked out one holding at a time, so a loss on one does not reduce the tax on another, and the fee is charged once per holding — both push this figure down. The gross picture is on Investments.',
 			pensionNet: 'An estimate. Every pension fund at its balance less the exit tax, which falls on what was paid in rather than on what the fund earned, at a rate typed by hand. Netting a fund for tax does not make it liquid: this is still money that cannot be had before retirement.',
 			grossBalance: 'Gross value before taxes and sell fees. A pension fund at its balance before the exit tax, and a brokerage account at what its holdings are worth at their latest known price. No value for standard accounts, which only have the net balance. They are in the gross total all the same, so the two totals differ by exactly the tax and the fees.',
@@ -256,7 +256,7 @@ export const EN_TRANSLATIONS = {
 
 		// The one statement of what every figure on the screen is measured on
 		basis: 'After every tax, including those still to come.',
-		basisNote: 'Counted: the tax withheld on interest, dividends and sales, the wealth tax, bank fees and commissions, and the tax and sell fee that selling your holdings would carry, estimated at today’s rates. The pension funds’ exit tax is taken off what you pay in, being a tax on contributions rather than on what they earn. Every value here is the one net worth on Portfolio uses.',
+		basisNote: 'Counted: the tax withheld on interest, dividends and sales, the tax charged on purchases, the wealth tax, bank fees and commissions, and the tax and sell fee that selling your holdings would carry, estimated at today’s rates. The pension funds’ exit tax is taken off what you pay in, being a tax on contributions rather than on what they earn. Every value here is the one net worth on Portfolio uses.',
 		omitted: {
 			one: '1 position is left out — never priced, or sold beyond what was bought.',
 			other: '{count} positions are left out — never priced, or sold beyond what was bought.'
@@ -279,7 +279,7 @@ export const EN_TRANSLATIONS = {
 		kindNotes: {
 			'idle-cash': 'Current accounts, cash and meal vouchers: money kept to be spent. Its gain is whatever interest it was paid, less its fees and its wealth tax.',
 			deposits: 'Deposit accounts and term deposits. Its gain is the interest credited, less the wealth tax. A term deposit that pays at maturity shows nothing until it does.',
-			securities: 'Every brokerage account and the broker’s cash account beside it, so money left uninvested there counts against the rate. Its gain is price movement and dividends, less commissions, the wealth tax and the tax on gains — withheld on what was sold, estimated on what is still held. Not the annualised return on Investments, which is the positions alone and before tax.',
+			securities: 'Every brokerage account and the broker’s cash account beside it, so money left uninvested there counts against the rate. Its gain is price movement and dividends, less commissions, the taxes charged on purchases, the wealth tax and the tax on gains — withheld on what was sold, estimated on what is still held. Not the annualised return on Investments, which is the positions alone and before tax.',
 			pension: 'Every pension fund, after its exit tax. Its gain is the revaluations recorded on it. The contributions are money paid in, not gain, and the exit tax comes off them as they are paid in, being a tax on what was paid in rather than on what it earned.'
 		},
 
@@ -996,7 +996,7 @@ export const EN_TRANSLATIONS = {
 
 		// What the columns with nothing to total read, the last row of the table stating every total under its own column
 		total: 'Total',
-		footerDerived: 'Everything in this table is computed from your purchases, your sales, your dividends and your securities. Value and gain are before the capital-gains tax and the sell fee a sale would cost; the fees you paid to buy are already in what the positions cost. Gain is price only: the dividends are in the annualised return.',
+		footerDerived: 'Everything in this table is computed from your purchases, your sales, your dividends and your securities. Value and gain are before the capital-gains tax and the sell fee a sale would cost; the fees and taxes you paid to buy are already in what the positions cost. Gain is price only: the dividends are in the annualised return.',
 		footerReturnOmitted: {
 			one: '1 position is left out of the annualised return whole: it is oversold, or its security has never been priced.',
 			other: '{count} positions are left out of the annualised return whole: they are oversold, or their security has never been priced.'
@@ -1013,9 +1013,9 @@ export const EN_TRANSLATIONS = {
 			},
 			sold: 'Sold',
 			avgCost: 'Weighted average cost',
-			invested: 'Invested, incl. fees',
-			purchaseFees: 'Of which purchase fees',
-			purchaseFeesPartlySold: 'Purchase fees paid',
+			invested: 'Invested, incl. fees and taxes',
+			purchaseCharges: 'Of which purchase fees and taxes',
+			purchaseChargesPartlySold: 'Purchase fees and taxes paid',
 
 			// A price belongs to the security and not to this holding, which is why it is stated here and kept on Securities
 			latestPrice: 'Latest price',
@@ -1057,7 +1057,7 @@ export const EN_TRANSLATIONS = {
 		},
 		summaryFiltered: '{shown} of {trades}',
 		shownCount: '{shown} of {total} shown',
-		footerPurchases: '{purchases} · {securities} · fees {fees} · total cost {total}',
+		footerPurchases: '{purchases} · {securities} · fees {fees} · taxes {taxes} · total cost {total}',
 		footerSales: '{sales} · {securities} · fees {fees} · taxes {taxes} · net proceeds {total} · realised gain {gain}',
 		footerSalesOmitted: {
 			one: '{footer}, which leaves out 1 sale with no cost basis behind it',
@@ -1116,7 +1116,8 @@ export const EN_TRANSLATIONS = {
 			unitPrice: 'Unit price',
 			fees: 'Fees',
 			taxes: 'Taxes',
-			taxesHint: 'What the broker actually withheld, from the trade confirmation. Zero, not blank, when nothing was.',
+			taxesHintPurchase: 'What was charged on the purchase itself, such as the financial transaction tax on Italian shares. Zero, not blank, when nothing was.',
+			taxesHintSale: 'What the broker actually withheld, from the trade confirmation. Zero, not blank, when nothing was.',
 			notes: 'Notes',
 			totalCost: 'Total cost',
 			netProceeds: 'Net proceeds',
@@ -2102,7 +2103,7 @@ export const EN_TRANSLATIONS = {
 			},
 			purchasesMatch: {
 				name: 'Purchase transactions match purchases',
-				description: 'Every purchase trade pairs one-to-one with a transaction in a securities-purchase category for quantity × price without commission — negative, the money leaving — in an account of the same institution, dated {window}. Commission is its own bank-fees transaction and is never part of the figure.'
+				description: 'Every purchase trade pairs one-to-one with a transaction in a securities-purchase category for quantity × price plus any tax charged on it but without commission — negative, the money leaving — in an account of the same institution, dated {window}. Commission is its own bank-fees transaction and is never part of the figure.'
 			},
 			salesMatch: {
 				name: 'Sale transactions match sales',

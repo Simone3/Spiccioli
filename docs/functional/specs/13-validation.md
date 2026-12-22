@@ -75,7 +75,7 @@ What the forms refuse. Everything here is enforced at the point of entry, by the
 | quantity | Required, > 0, at most 6 decimals. Direction is `kind`, never a negative quantity. |
 | unitPrice | Required, > 0, at most 4 decimals. |
 | fees | Amount field, required, ≥ 0. |
-| taxes | Amount field, required on a sale, ≥ 0. **Forced to 0 and disabled on a purchase.** Never pre-filled from the estimate of [§11.3](11-calculations.md#113-hypothetical-liquidation). |
+| taxes | Amount field, required, ≥ 0, on a purchase and on a sale alike. Never pre-filled from the estimate of [§11.3](11-calculations.md#113-hypothetical-liquidation). |
 | oversell | **Not validated.** A sale of more than has been bought is saved and reported by checks 8 and 9 ([§13.1](#131-how-it-behaves), [§9](09-checks.md)). |
 
 ### Dividend

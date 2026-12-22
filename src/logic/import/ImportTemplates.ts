@@ -127,8 +127,9 @@ const EDENRED: ImportTemplate = {
  *
  * **`amount` is the movement before the tax withheld from it**, which is printed beside it in `tax`, as money out: a dividend
  * reading `0.22` with `-0.08` of tax is the € 0,14 that was credited. The tax is therefore taken off, so a dividend is recorded
- * at what reached the account and a sale at its proceeds less the tax, which is what checks 15 and 7 pair against. **`fee` is
- * not taken off**: a commission is a transaction of its own and never part of the line for the trade ([§11.6]).
+ * at what reached the account, a sale at its proceeds less the tax and a purchase at its cost plus the tax charged on it, which is
+ * what checks 15, 7 and 6 pair against. **`fee` is not taken off**: a commission is a transaction of its own and never part of the
+ * line for the trade ([§11.6]).
  */
 const TRADE_REPUBLIC: ImportTemplate = {
 	id: 'trade-republic',

@@ -380,9 +380,7 @@ const readValues = (cells: TradeImportCells, options: TradeImportOptions): { val
 		return { refusal: { reason: 'fees' } };
 	}
 
-	// A purchase carries no tax and never reads one, whatever the column says
-	const isSale = kind === 'sale';
-	const taxes = isSale ? readOptionalAmount(cells.taxes, reading.taxes, reading.format) : 0;
+	const taxes = readOptionalAmount(cells.taxes, reading.taxes, reading.format);
 
 	if(taxes === undefined) {
 		return { refusal: { reason: 'taxes' } };
@@ -390,7 +388,7 @@ const readValues = (cells: TradeImportCells, options: TradeImportOptions): { val
 
 	const zeroed: TradeImportZeroed[] = [
 		...cells.fees.length === 0 ? [ 'fees' as const ] : [],
-		...isSale && cells.taxes.length === 0 ? [ 'taxes' as const ] : []
+		...cells.taxes.length === 0 ? [ 'taxes' as const ] : []
 	];
 
 	return { values: { kind, date, quantity, unitPrice: price.unitPrice, fees, taxes, zeroed, roundedFrom: price.roundedFrom } };

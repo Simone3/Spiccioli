@@ -275,18 +275,12 @@ export const TradeImportRecap = ({
 		}, (row) => {
 			return row.cells.fees.join(' ');
 		}),
-
-		// A purchase carries no tax, so the cell says so rather than printing a zero nobody asked for
 		{
 			key: 'taxes',
 			header: t('trades.columns.taxes'),
 			numeric: true,
 			render: (row) => {
 				const values = valuesOf(row);
-
-				if(row.cells.kind === 'purchase') {
-					return notApplicable;
-				}
 
 				return values ? formatter.amount(values.taxes) : <span className='investments-screen-quiet'>{row.cells.taxes.join(' ') || t('table.notApplicable')}</span>;
 			}

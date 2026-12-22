@@ -136,7 +136,10 @@ describe('every shipped template against its own export', () => {
 
 			// What reached the account: the gross less the tax withheld from it, and never less the fee
 			{ date: '2026-09-01', description: 'Cash Dividend for ISIN US67066G1040', amount: 14 },
-			{ date: '2026-08-28', description: 'Sell trade US0378331005 Apple Inc.', amount: 40758 }
+			{ date: '2026-08-28', description: 'Sell trade US0378331005 Apple Inc.', amount: 40758 },
+
+			// And what left it: the cost of the shares and the tax charged on buying them, and never the fee
+			{ date: '2026-08-25', description: 'Buy trade IT0003128367 ENEL S.P.A.', amount: -8517 }
 		]);
 	});
 
@@ -226,10 +229,10 @@ describe('every shipped broker template against its own export', () => {
 			cells: { name: 'Amundi EUR Corporate Bond Clim' },
 			values: { date: '2026-06-26', quantity: 11000000, unitPrice: 213236, fees: 500, taxes: 120, zeroed: [], roundedFrom: undefined }
 		});
-		expect(rows[1]).toMatchObject({ values: { quantity: 7000000, unitPrice: 1004100, fees: 150, taxes: 0, zeroed: [] } });
+		expect(rows[1]).toMatchObject({ values: { quantity: 7000000, unitPrice: 1004100, fees: 150, taxes: 0, zeroed: [ 'taxes' ] } });
 
 		// A thousand units at € 12,3457 is € 12.345,70, three cents off what the export says, and no commission was printed
-		expect(rows[2]).toMatchObject({ values: { unitPrice: 123457, fees: 0, zeroed: [ 'fees' ], roundedFrom: 1234567 } });
+		expect(rows[2]).toMatchObject({ values: { unitPrice: 123457, fees: 0, zeroed: [ 'fees', 'taxes' ], roundedFrom: 1234567 } });
 	});
 
 	test('Trade Republic: an ISIN and no ticker, figures to ten places, and the fee and the tax written as debits', () => {
@@ -240,7 +243,7 @@ describe('every shipped broker template against its own export', () => {
 		expect(rows[0]).toMatchObject({
 			outcome: 'read',
 			securityId: 'swda',
-			values: { date: '2026-09-02', quantity: 11398, unitPrice: 3211000, fees: 0, zeroed: [ 'fees' ] }
+			values: { date: '2026-09-02', quantity: 11398, unitPrice: 3211000, fees: 0, zeroed: [ 'fees', 'taxes' ] }
 		});
 		expect(rows[1]).toMatchObject({
 			outcome: 'newSecurity',
@@ -251,6 +254,11 @@ describe('every shipped broker template against its own export', () => {
 			outcome: 'newSecurity',
 			cells: { isin: 'US0378331005', ticker: '', name: 'Apple Inc.' },
 			values: { quantity: 2000000, unitPrice: 2055000, fees: 100, taxes: 342, zeroed: [] }
+		});
+		expect(rows[3]).toMatchObject({
+			outcome: 'newSecurity',
+			cells: { kind: 'purchase', isin: 'IT0003128367' },
+			values: { quantity: 10000000, unitPrice: 85000, fees: 100, taxes: 17, zeroed: [] }
 		});
 	});
 });

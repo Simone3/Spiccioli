@@ -37,6 +37,11 @@ describe('the trade total', () => {
 		expect(tradeTotal(sale({ quantity: 10 * QUANTITY_UNITS, unitPrice: 50 * UNITS, fees: 1900, taxes: 3200 }))).toBe(44900);
 	});
 
+	test('adds the tax charged on a purchase, which is part of what it cost', () => {
+		// One share at € 151,30 with € 0,15 of transaction tax and € 1,00 of commission
+		expect(tradeTotal(purchase({ quantity: QUANTITY_UNITS, unitPrice: 1513000, fees: 100, taxes: 15 }))).toBe(15245);
+	});
+
 	test('is rounded to the cent, a quantity times a price landing well below it', () => {
 		// 1,5 units at € 3,3333 is € 4,99995
 		expect(tradeTotal(purchase({ quantity: 1500000, unitPrice: 33333, fees: 0 }))).toBe(500);
@@ -47,6 +52,10 @@ describe('the trade settlement figure', () => {
 	test('leaves the fees out of both kinds and keeps the tax withheld on a sale', () => {
 		expect(tradeSettlement(purchase({ quantity: 10 * QUANTITY_UNITS, unitPrice: 50 * UNITS, fees: 1900 }))).toBe(50000);
 		expect(tradeSettlement(sale({ quantity: 10 * QUANTITY_UNITS, unitPrice: 50 * UNITS, fees: 1900, taxes: 3200 }))).toBe(46800);
+	});
+
+	test('keeps the tax charged on a purchase, which the bank debits with it', () => {
+		expect(tradeSettlement(purchase({ quantity: QUANTITY_UNITS, unitPrice: 1513000, fees: 100, taxes: 15 }))).toBe(15145);
 	});
 
 	test('is the total on a trade that cost nothing to place', () => {

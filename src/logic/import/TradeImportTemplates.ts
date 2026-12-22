@@ -53,7 +53,8 @@ const DIRECTA: TradeImportTemplate = {
  *
  * **The plainest of the shapes**: one row per trade, the unit price and the quantity printed on it, the fee and the tax on it too —
  * as money leaving the account, which is how the rest of the file writes a debit. `symbol` is the ISIN and there is no ticker at
- * all, and every figure is written to ten decimal places of which the ones past the file's own are zeros.
+ * all, and every figure is written to ten decimal places of which the ones past the file's own are zeros. **A purchase may carry a
+ * tax as a sale does**, the one charged on buying an Italian share.
  *
  * **A dividend is a `DIVIDEND` row**, its `amount` the gross in euros and its `tax` what was withheld: `0.22` with `-0.08` of tax
  * is a dividend of € 0,22 of which € 0,14 reached the account.

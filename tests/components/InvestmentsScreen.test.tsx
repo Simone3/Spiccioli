@@ -67,6 +67,8 @@ describe('the Investments screen', () => {
 		await userEvent.type(screen.getByRole('textbox', { name: 'Unit price' }), '50');
 		await userEvent.clear(screen.getByRole('textbox', { name: 'Fees' }));
 		await userEvent.type(screen.getByRole('textbox', { name: 'Fees' }), '19');
+		await userEvent.clear(screen.getByRole('textbox', { name: 'Taxes' }));
+		await userEvent.type(screen.getByRole('textbox', { name: 'Taxes' }), '1');
 		await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
 		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -76,8 +78,8 @@ describe('the Investments screen', () => {
 
 		const panel = screen.getByRole('complementary', { name: 'Holdings' });
 
-		// € 500,00 of stock and € 19,00 of commission over ten units, a security nobody has priced, and no dividend paid on it
-		expect(within(panel).getByText('€ 51,9000')).toBeInTheDocument();
+		// € 500,00 of stock, € 19,00 of commission and € 1,00 of tax over ten units, a security nobody has priced, and no dividend paid on it
+		expect(within(panel).getByText('€ 52,0000')).toBeInTheDocument();
 		expect(within(panel).getAllByText('none')).toHaveLength(2);
 	});
 
@@ -693,7 +695,7 @@ describe('importing trades from a broker\'s export', () => {
 
 		// Nothing is in the file yet, and the row the new security resolves arrives ticked
 		expect(within(recap).getByRole('checkbox', { name: 'Import row 3' })).toBeChecked();
-		expect(within(recap).getByText('not printed, written as 0: fees')).toBeInTheDocument();
+		expect(within(recap).getByText('not printed, written as 0: fees, taxes')).toBeInTheDocument();
 
 		await userEvent.click(within(recap).getByRole('button', { name: 'Import 3 records' }));
 
