@@ -1,35 +1,18 @@
 
 # current
 
-
-
-
-
-
-
-in bulk import page, move account selection to the left (first thing)
-
-unicredit export
-
-"receipt" filter: two values for N/A -> N/A (not required) or N/A (missing) or something like that
-	or new filter by "categorized with receipt required"
-
-fix pension fund check: on 28/11 on Cometa was still "In attesa del val. quota" but check fails for jul-aug-sep salaries
-
-trade rep export reads GROSS values for account transactions for interest payouts and dividends!
-	also reads 0 for stamp duties?
-
-not found files should still be clickable or at least refreshed when the list is shown
-
 "check balance" function that shows you each account at a time with an ok button - also linked check that checks if done recently
 	or field to set somewhere and check simply compares balance and sum of movements?
 
 custom update workflow that drives you in the update, possibly automated in the future - resumable if you put it in background
 
+recupero nota spese
 
 
-
-
+REAL TEST
+	fix dividends and interest rules
+	change pension fund to 2 months
+	add purchase tax to reply and bper stocks
 
 
 # maybe in the future
