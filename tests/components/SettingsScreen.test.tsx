@@ -132,6 +132,26 @@ describe('the Settings screen', () => {
 		expect(written[0].pensionContributionMonths).toBe(3);
 	});
 
+	test('takes how many months late a pension credit may arrive', async() => {
+		const written: Preferences[] = [];
+		await openSettings({
+			setPreferences: (preferences) => {
+				written.push(preferences);
+
+				return Promise.resolve();
+			}
+		});
+
+		const delay = screen.getByRole('textbox', { name: 'Pension credit arrives within' });
+
+		expect(delay).toHaveValue('1');
+
+		await userEvent.clear(delay);
+		await userEvent.type(delay, '2');
+
+		expect(written.at(-1)?.pensionContributionDelayMonths).toBe(2);
+	});
+
 	test('refuses a figure outside a preference bounds in place, and applies one inside them', async() => {
 		const written: Preferences[] = [];
 		await openSettings({

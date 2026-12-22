@@ -33,12 +33,16 @@ import {
  */
 
 // The preferences this screen carries, which is all of them
-const PREFERENCE_COUNT = 13;
+const PREFERENCE_COUNT = 14;
 
 // Only the field's own floor and ceiling live here; every other rule about a preference is the field's
 const UNBOUNDED = undefined;
 
 const MATCH_WINDOW_MAXIMUM_DAYS = 31;
+
+const PENSION_DELAY_MINIMUM_MONTHS = 1;
+
+const PENSION_DELAY_MAXIMUM_MONTHS = 12;
 
 const BACKUP_COUNT_MINIMUM = 1;
 
@@ -301,6 +305,18 @@ export const SettingsScreen = (): ReactElement => {
 							label={t('settings.pensionContributionMonths')}
 							onChange={(value) => {
 								applyNumber('pensionContributionMonths', Number(value));
+							}}/>
+					</SettingsField>
+					<SettingsField label={t('settings.pensionContributionDelayMonths')}>
+						<IntegerField
+							value={preferences.pensionContributionDelayMonths}
+							label={t('settings.pensionContributionDelayMonths')}
+							minimum={PENSION_DELAY_MINIMUM_MONTHS}
+							maximum={PENSION_DELAY_MAXIMUM_MONTHS}
+							required
+							suffix={t('settings.units.months')}
+							onChange={(value) => {
+								applyNumber('pensionContributionDelayMonths', value);
 							}}/>
 					</SettingsField>
 				</SettingsGroup>

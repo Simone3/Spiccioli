@@ -1857,6 +1857,7 @@ export const EN_TRANSLATIONS = {
 		transferMatchBackwardDays: 'Receiving leg may precede by',
 		tradeMatchWindowDays: 'Trade match window',
 		pensionContributionMonths: 'Pension fund credits',
+		pensionContributionDelayMonths: 'Pension credit arrives within',
 		backupCount: 'Backups kept',
 		logLevel: 'Log level',
 
@@ -2097,7 +2098,7 @@ export const EN_TRANSLATIONS = {
 			},
 			pensionContributionsMatch: {
 				name: 'Payslip pension contributions match transactions',
-				description: 'Each non-zero pension figure of one contract — employee share, employer share, TFR — {period}, pairs with a credit of the same amount in a pension-contribution category, dated from the period’s first day to the end of the month after it ends. The three figures are expected as three separate credits; a figure summing to zero expects none. A period whose window closes after the file’s last transaction is set aside: nothing that could have credited it has been imported yet.'
+				description: 'Each non-zero pension figure of one contract — employee share, employer share, TFR — {period}, pairs with a credit of the same amount in a pension-contribution category, dated from the period’s first day to the end of the {delay} it ends. The three figures are expected as three separate credits; a figure summing to zero expects none. A period whose window closes after the file’s last transaction is set aside: nothing that could have credited it has been imported yet.'
 			},
 			purchasesMatch: {
 				name: 'Purchase transactions match purchases',
@@ -2183,6 +2184,12 @@ export const EN_TRANSLATIONS = {
 			pensionPeriod: {
 				one: 'taken one month at a time',
 				other: 'summed over each block of {count} months from January'
+			},
+
+			// How many months after that period ends the credit may still be dated
+			pensionDelay: {
+				one: 'month after',
+				other: '{count} months after'
 			}
 		},
 

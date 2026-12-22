@@ -43,7 +43,7 @@ A channel is a request the renderer makes and the main process answers. For even
 ```
 src/index.tsx                    mounts React, in StrictMode
   └── AppErrorBoundary           catches a render failure so the window is never left empty
-      └── PreferencesProvider    the thirteen preferences, which are not in the ledger (§10 of the analysis)
+      └── PreferencesProvider    the fourteen preferences, which are not in the ledger (§10 of the analysis)
           └── TranslationProvider  the translator every component reads wording from (§5)
               └── UnsavedDraftProvider  the guard every departure goes through, above the file because closing it is one
                   └── LedgerProvider   the open file: the document, the save state, the storage lines
@@ -132,7 +132,7 @@ A development run keeps its own root so it never touches the real preferences, t
 
 **The ledger is not in this table and never will be.** It lives wherever the user put it, and its backups live beside it in a folder named after it — the file's own name without its extension, plus `-backups`, resolved by `src/main/storage/LedgerBackupNaming.ts` ([§12](../functional/specs/12-storage.md)). That is why the framework's own `RuntimePaths` is not used here: its layout resolves a database folder and a default backup folder inside the user-data folder, and both would be paths nothing ever writes to. See [§4](04-framework.md).
 
-The configuration file holds two things, through `src/main/config/SpiccioliConfigStore.ts`: the thirteen preferences and the list of recently opened files. Neither is in the ledger, so both survive switching files and neither travels with a ledger that is copied. **Whether a recent file is there is not in it either**, and is the subject of the paragraphs below. **The log folder is the one of these paths the interface states**, on Settings and read-only, because `logLevel` decides what lands in it.
+The configuration file holds two things, through `src/main/config/SpiccioliConfigStore.ts`: the fourteen preferences and the list of recently opened files. Neither is in the ledger, so both survive switching files and neither travels with a ledger that is copied. **Whether a recent file is there is not in it either**, and is the subject of the paragraphs below. **The log folder is the one of these paths the interface states**, on Settings and read-only, because `logLevel` decides what lands in it.
 
 **Whether a recent file is there is asked in one place, `src/main/config/RecentFiles.ts`, and never synchronously.** A share that has stopped answering keeps whoever asks waiting for minutes, and in the main process that is the whole application. So reading the list answers at once with what was last found, and `refresh()` looks again in the background: at startup, when a menu opens, and when the launch screen appears, regains the focus or has *Refresh* pressed ([§12.1](../functional/specs/12-storage.md#121-the-launch-screen)). Each file is given `RECENT_FILES_CONFIG.checkTimeoutMs` before it counts as missing. **A check that never answers cannot be cancelled and keeps one of the four threads Node shares between every asynchronous file operation, saves included**, so at most `maximumConcurrentChecks` are ever outstanding and no file is asked about twice at once.
 

@@ -45,9 +45,9 @@ import type { Preferences } from 'src/types/PreferencesTypes';
  * in the preferred format.
  *
  * **The sentence under a check's name is written here too, and it states the thresholds the run actually used**: the days a
- * price may be stale for, the window either side of a transfer's sending leg, how long a contribution period is. Each of those
- * figures is a preference of [§10] and is its own run of the sentence, so it is a link to the setting that decided it rather
- * than a number the reader has to go and look for.
+ * price may be stale for, the window either side of a transfer's sending leg, how long a contribution period is and how late
+ * its credit may be dated. Each of those figures is a preference of [§10] and is its own run of the sentence, so it is a link to
+ * the setting that decided it rather than a number the reader has to go and look for.
  */
 
 // The fifteen, in the order of the specification's table. The screen draws them in this order, failing and passing alike.
@@ -506,7 +506,8 @@ const descriptionFragments = (id: CheckId, context: CheckContext): Record<string
 			};
 		case 'pensionContributionsMatch':
 			return {
-				period: settingFragment(translator.t('checks.thresholds.pensionPeriod', { count: preferences.pensionContributionMonths }))
+				period: settingFragment(translator.t('checks.thresholds.pensionPeriod', { count: preferences.pensionContributionMonths })),
+				delay: settingFragment(translator.t('checks.thresholds.pensionDelay', { count: preferences.pensionContributionDelayMonths }))
 			};
 		case 'purchasesMatch':
 		case 'salesMatch':
@@ -695,12 +696,12 @@ const checkPayslipsMatchSalaries = (context: CheckContext): CheckOutcome => {
  * @returns The result.
  */
 const checkPensionContributionsMatch = (context: CheckContext): CheckOutcome => {
-	const { matching, translator, formatter, recordedThrough } = context;
+	const { matching, preferences, translator, formatter, recordedThrough } = context;
 	const { transactionEntry, periodOf, periodLink, contractName } = context.naming;
 	const { transactionByFigure, unmatchedFigures, unmatchedTransactions } = matching.pension;
 
 	const { due, notYetRecorded } = setAsideNotYetRecorded(unmatchedFigures, (claim) => {
-		return pensionPeriodWindow(claim.period);
+		return pensionPeriodWindow(claim.period, preferences.pensionContributionDelayMonths);
 	}, unmatchedTransactions, recordedThrough);
 
 	// Every claim the walk was handed: the ones that paired, and the ones that did not

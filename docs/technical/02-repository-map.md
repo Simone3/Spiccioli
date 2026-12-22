@@ -81,7 +81,7 @@ Thirty files that know nothing about Spiccioli. Listed and explained in [§4](04
 | `components/session/WriteFailurePanel.tsx` `.css` | The blocking message after five failed attempts, which belongs to no screen |
 | `components/session/UnsavedDraftPrompt.tsx` | The other thing that belongs to no screen: what is said when something unwritten is being walked away from, offering discard and stay and no apply |
 | `components/session/UnwrittenChangesPrompt.tsx` `.css` | The third: what a close asks when the file never took the changes the session is ending with ([§12](../functional/specs/12-storage.md)) |
-| `components/settings/SettingsScreen.tsx` `.css` | The thirteen preferences, the refusals, and the three read-only paths — the ledger's, its backups', and the log folder ([§10](../functional/specs/10-settings.md)) |
+| `components/settings/SettingsScreen.tsx` `.css` | The fourteen preferences, the refusals, and the three read-only paths — the ledger's, its backups', and the log folder ([§10](../functional/specs/10-settings.md)) |
 | `components/accounts/` | The Accounts screen ([§4](../functional/specs/04-accounts.md)): the two tabs and their tables, the two forms, and `AccountPicker` — **the one account picker in the application**, which every later screen takes for a transaction's, a trade's or a filter's |
 | `components/transactions/` | The Transactions screen ([§5](../functional/specs/05-transactions.md)): the list, the seven filters, and the one form a row is both recorded on and corrected on |
 | `components/import/` | Bulk import ([§5.7](../functional/specs/05-transactions.md#57-bulk-import)): the paste, the three format controls, the account, the outcome, and the preview table that marks every row — plus *Upload* and the template picker that fills the box from a bank export and moves the three controls to what that template declares. **`TemplateChooserDialog` is that picker and is every import's** — a list of names narrowed by typing, knowing nothing about what a template reads, and taking the wording of the button that opens the file chooser as a parameter, one import choosing a file and another a selection of them; the trade import puts its account picker above the list, and the file chooser waits on it. **`ImportRecap` is the panel a recap is drawn in** — the payslips' and the trades' — with the ticks, the two selectors and the one save; the columns and the wording are the import's |
@@ -93,7 +93,7 @@ Thirty files that know nothing about Spiccioli. Listed and explained in [§4](04
 | `components/returns/` | The Returns screen ([§16](../functional/specs/16-returns.md)): the headline with the basis line and the positions left out, the four kinds over the life of the file, the gain by source as one bar per year, the years table whose year is the control that selects it, and the selected year in detail — with `ReturnsFormat` naming a partial year the same way on the chart and in the table, and `ReturnRate` stating a rate or the *n/m* that stands in for one, with the note saying why |
 | `contexts/ChecksContext.tsx` | The one place the fifteen checks run and the six pairings are derived: undebounced on opening a file, debounced after every change, superseded by the next ([§9](../functional/specs/09-checks.md)) |
 | `contexts/LedgerContext.tsx` | The ledger in memory, the autosave, the save state, the storage lines |
-| `contexts/PreferencesContext.tsx` | The thirteen preferences, read once and written as they change, and the formatter they define |
+| `contexts/PreferencesContext.tsx` | The fourteen preferences, read once and written as they change, and the formatter they define |
 | `contexts/ScreenMemoryContext.tsx` | What each screen is found showing when it is come back to, and the `useRemembered` a screen holds a field in ([§12.2](../functional/specs/12-storage.md#122-the-menu-bar-and-which-file-is-open)) |
 | `contexts/UnsavedDraftContext.tsx` | The guard every departure goes through, and the draft a screen registers with it ([§1.3](01-architecture.md#13-layers-inside-the-renderer)) |
 | `i18n/Translations.ts` | Turns a language into a translator; the bundle registry |
@@ -147,7 +147,7 @@ Thirty files that know nothing about Spiccioli. Listed and explained in [§4](04
 | `types/LedgerTypes.ts` | The twelve stored entities and every closed set they take |
 | `types/LedgerIpcTypes.ts` `LedgerIpcChannels.ts` | What crosses the bridge for storage, and the channel names |
 | `types/PriceIpcTypes.ts` `PriceIpcChannels.ts` | What crosses the bridge for a price pass, and the four channel names |
-| `types/PreferencesTypes.ts` | The thirteen preferences and the recent-file list |
+| `types/PreferencesTypes.ts` | The fourteen preferences and the recent-file list |
 | `types/ElectronSquirrelStartup.d.ts` | Types for a dependency that ships none |
 
 ## 2.5 `tests`

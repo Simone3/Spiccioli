@@ -56,6 +56,9 @@ export interface Preferences {
 
 	// How many months of payslips one credit into the pension fund covers. One of PENSION_CONTRIBUTION_PERIODS, and 1 is a fund crediting every month.
 	pensionContributionMonths: number;
+
+	// How many months after such a period ends its credit may still be dated. One is the month after the period and no later.
+	pensionContributionDelayMonths: number;
 	backupCount: number;
 
 	// How much the operational log is allowed to say. It reaches the main process's logger, and nothing below it is written at all.

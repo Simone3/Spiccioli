@@ -1,4 +1,4 @@
-import { addDaysToIsoDate, daysBetweenIsoDates, firstDayOfMonth, lastDayOfNextMonth } from 'src/logic/checks/CheckDates';
+import { addDaysToIsoDate, daysBetweenIsoDates, firstDayOfMonth, lastDayOfMonth, lastDayOfNextMonth } from 'src/logic/checks/CheckDates';
 import { compareNames, formatAccountName, indexInstitutions } from 'src/logic/accounts/Accounts';
 import { categoryIdsWithRole } from 'src/logic/categories/Categories';
 import { dividendNet, sortDividends } from 'src/logic/investments/Dividends';
@@ -844,15 +844,18 @@ export const groupPayslipsIntoPeriods = (payslips: readonly Payslip[], months: n
 };
 
 /**
- * The window one contribution period's credit may be dated in: from the period's first day to the end of the month after its
- * last one. **A period of one month is the payslip window of check 4, to the day.**
+ * The window one contribution period's credit may be dated in: from the period's first day to the end of the last month the fund
+ * may still credit it in. **A period of one month credited at most a month late is the payslip window of check 4, to the day.**
  * @param period The period.
+ * @param delayMonths How many months after the period ends its credit may still be dated, which is a preference.
  * @returns The window.
  */
-export const pensionPeriodWindow = (period: PensionPeriod): MatchWindow => {
+export const pensionPeriodWindow = (period: PensionPeriod, delayMonths: number): MatchWindow => {
 	return {
 		fromDate: firstDayOfMonth(period.year, period.startMonth),
-		toDate: lastDayOfNextMonth(period.year, period.endMonth)
+
+		// A month past December runs on into the next year
+		toDate: lastDayOfMonth(period.year, period.endMonth + delayMonths)
 	};
 };
 
@@ -872,9 +875,10 @@ export const pensionPeriodWindow = (period: PensionPeriod): MatchWindow => {
  * identical credits the *Matched* column names.
  * @param document The ledger.
  * @param months How many months of payslips one credit covers, which is a preference.
+ * @param delayMonths How many months after a period ends its credit may still be dated, which is another.
  * @returns The pairs, and what is left on either side.
  */
-export const matchPensionContributions = (document: LedgerDocument, months: number): PensionMatching => {
+export const matchPensionContributions = (document: LedgerDocument, months: number, delayMonths: number): PensionMatching => {
 	const payslips = sortPayslipsForMatching(document.payslips, document.contracts);
 	const transactions = transactionsInRole(document, 'pension-contribution');
 	const claims: PensionClaim[] = [];
@@ -899,7 +903,7 @@ export const matchPensionContributions = (document: LedgerDocument, months: numb
 			return claim.amount;
 		},
 		windowOf: (claim) => {
-			return pensionPeriodWindow(claim.period);
+			return pensionPeriodWindow(claim.period, delayMonths);
 		}
 	});
 
@@ -943,7 +947,7 @@ export const deriveMatching = ({ document, preferences }: MatchingOptions): Deri
 		sales: matchTradesToTransactions(document, 'sale', preferences.tradeMatchWindowDays),
 		dividends: matchDividendsToTransactions(document, preferences.tradeMatchWindowDays),
 		salaries: matchPayslipsToSalaries(document),
-		pension: matchPensionContributions(document, preferences.pensionContributionMonths)
+		pension: matchPensionContributions(document, preferences.pensionContributionMonths, preferences.pensionContributionDelayMonths)
 	};
 };
 

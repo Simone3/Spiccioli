@@ -586,7 +586,7 @@ describe('pension credits against the figures of a contribution period', () => {
 			transactions: [ credit('employee', 5000), credit('employer', 5000, '2026-08-07', 2), credit('tfr', 20000, '2026-08-07', 3) ]
 		});
 
-		const matching = matchPensionContributions(document, 1);
+		const matching = matchPensionContributions(document, 1, 1);
 
 		expect(matching.transactionByFigure.get(pensionFigureKey(period(), 'employee'))).toBe('employee');
 		expect(matching.transactionByFigure.get(pensionFigureKey(period(), 'employer'))).toBe('employer');
@@ -603,7 +603,7 @@ describe('pension credits against the figures of a contribution period', () => {
 			transactions: [ credit('tfr', 20000) ]
 		});
 
-		const matching = matchPensionContributions(document, 1);
+		const matching = matchPensionContributions(document, 1, 1);
 
 		expect(matching.unmatchedFigures).toHaveLength(0);
 		expect(matching.unmatchedTransactions).toHaveLength(0);
@@ -617,7 +617,7 @@ describe('pension credits against the figures of a contribution period', () => {
 			transactions: [ credit('later', 5000, '2026-08-08', 2), credit('earlier', 5000, '2026-08-07', 1) ]
 		});
 
-		const matching = matchPensionContributions(document, 1);
+		const matching = matchPensionContributions(document, 1, 1);
 
 		expect(matching.transactionByFigure.get(pensionFigureKey(period(), 'employee'))).toBe('earlier');
 		expect(matching.transactionByFigure.get(pensionFigureKey(period(), 'employer'))).toBe('later');
@@ -631,7 +631,7 @@ describe('pension credits against the figures of a contribution period', () => {
 			transactions: [ credit('stray', 9999) ]
 		});
 
-		const matching = matchPensionContributions(document, 1);
+		const matching = matchPensionContributions(document, 1, 1);
 
 		expect(matching.unmatchedFigures.map((figure) => {
 			return figure.figure;
@@ -666,7 +666,7 @@ describe('pension credits against the figures of a contribution period', () => {
 			]
 		});
 
-		const matching = matchPensionContributions(document, 3);
+		const matching = matchPensionContributions(document, 3, 1);
 
 		expect(matching.transactionByFigure.get(pensionFigureKey(period(1), 'employee'))).toBe('employee');
 		expect(matching.transactionByFigure.get(pensionFigureKey(period(1), 'employer'))).toBe('employer');
@@ -683,7 +683,7 @@ describe('pension credits against the figures of a contribution period', () => {
 			transactions: [ credit('employee', 15000, '2026-04-07') ]
 		});
 
-		const matching = matchPensionContributions(document, 1);
+		const matching = matchPensionContributions(document, 1, 1);
 
 		// Three months of three headings, none of which carries the quarter's own figure
 		expect(matching.unmatchedFigures).toHaveLength(9);
@@ -698,7 +698,7 @@ describe('pension credits against the figures of a contribution period', () => {
 			transactions: [ credit('employer', 12300, '2026-04-07'), credit('tfr', 60000, '2026-04-07', 2) ]
 		});
 
-		const matching = matchPensionContributions(document, 3);
+		const matching = matchPensionContributions(document, 3, 1);
 
 		expect(matching.unmatchedFigures).toHaveLength(1);
 		expect(matching.unmatchedFigures[0].figure).toBe('employee');
@@ -719,7 +719,7 @@ describe('pension credits against the figures of a contribution period', () => {
 			transactions: [ credit('january', 15000, '2027-01-31') ]
 		});
 
-		expect(matchPensionContributions(document, 3).unmatchedFigures).toHaveLength(0);
+		expect(matchPensionContributions(document, 3, 1).unmatchedFigures).toHaveLength(0);
 
 		const late = withRecords({
 			accounts: [ makeAccount() ],
@@ -728,7 +728,35 @@ describe('pension credits against the figures of a contribution period', () => {
 			transactions: [ credit('february', 15000, '2027-02-01') ]
 		});
 
-		expect(matchPensionContributions(late, 3).unmatchedFigures).toHaveLength(1);
+		expect(matchPensionContributions(late, 3, 1).unmatchedFigures).toHaveLength(1);
+
+		// A fund allowed two months has until the end of February, and not a day of March
+		expect(matchPensionContributions(late, 3, 2).unmatchedFigures).toHaveLength(0);
+
+		const later = withRecords({
+			accounts: [ makeAccount() ],
+			contracts: [ makeContract() ],
+			payslips,
+			transactions: [ credit('march', 15000, '2027-03-01') ]
+		});
+
+		expect(matchPensionContributions(later, 3, 2).unmatchedFigures).toHaveLength(1);
+	});
+
+	it('keeps each quarter on its own credit when a longer delay makes two windows overlap on equal figures', () => {
+		const document = withRecords({
+			accounts: [ makeAccount() ],
+			contracts: [ makeContract() ],
+			payslips: [ 1, 2, 3, 4, 5, 6 ].map((month) => {
+				return makePayslip({ id: `payslip-${month}`, month, employeeContribution: 5000, employerContribution: 0, severanceContribution: 0 });
+			}),
+			transactions: [ credit('first', 15000, '2026-05-20'), credit('second', 15000, '2026-06-30', 2) ]
+		});
+
+		const matching = matchPensionContributions(document, 3, 3);
+
+		expect(matching.transactionByFigure.get(pensionFigureKey(period(1), 'employee'))).toBe('first');
+		expect(matching.transactionByFigure.get(pensionFigureKey(period(4), 'employee'))).toBe('second');
 	});
 
 	it('pays a period on as a whole, a thirteenth month included', () => {
@@ -742,7 +770,7 @@ describe('pension credits against the figures of a contribution period', () => {
 			transactions: [ credit('together', 7000, '2027-01-07') ]
 		});
 
-		const matching = matchPensionContributions(document, 1);
+		const matching = matchPensionContributions(document, 1, 1);
 
 		expect(matching.transactionByFigure.get(pensionFigureKey(period(12), 'employee'))).toBe('together');
 		expect(matching.unmatchedFigures).toHaveLength(0);

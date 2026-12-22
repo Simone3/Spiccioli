@@ -54,6 +54,13 @@ describe('parsePreferences', () => {
 		expect(parsePreferences({ pensionContributionMonths: '3' }).pensionContributionMonths).toBe(1);
 	});
 
+	test('takes a pension credit delay of one month to twelve and falls back for anything else', () => {
+		expect(DEFAULT_PREFERENCES.pensionContributionDelayMonths).toBe(1);
+		expect(parsePreferences({ pensionContributionDelayMonths: 12 }).pensionContributionDelayMonths).toBe(12);
+		expect(parsePreferences({ pensionContributionDelayMonths: 0 }).pensionContributionDelayMonths).toBe(1);
+		expect(parsePreferences({ pensionContributionDelayMonths: 13 }).pensionContributionDelayMonths).toBe(1);
+	});
+
 	test('reads the default tax rate as the fraction it names', () => {
 		expect(DEFAULT_PREFERENCES.defaultTaxRate).toBe(2600);
 		expect(parsePreferences({ defaultTaxRate: 1250 }).defaultTaxRate).toBe(1250);

@@ -258,6 +258,25 @@ describe('checks 4 and 5 — payslips and their contributions', () => {
 		expect(contributions.sides[0].total).toBe(3);
 	});
 
+	it('waits as many months for a credit as the preference allows the fund', () => {
+		const records = {
+			...employed,
+			payslips: [ 4, 5, 6 ].map((month) => {
+				return makePayslip({ id: `payslip-${month}`, month });
+			}),
+			transactions: [ makeTransaction({ id: 'later', date: '2026-08-10' }) ]
+		};
+		const quarterly = { ...DEFAULT_PREFERENCES, pensionContributionMonths: 3 };
+
+		// The file reaches 10 August: past the 31 July one month allows, and short of the 31 August two do
+		expect(check(run(records, quarterly), 'pensionContributionsMatch').passed).toBe(false);
+
+		const patient = check(run(records, { ...quarterly, pensionContributionDelayMonths: 2 }), 'pensionContributionsMatch');
+
+		expect(patient.passed).toBe(true);
+		expect(patient.reach).toBe('3 contributions · 3 not yet recorded');
+	});
+
 	it('does not let a transaction dated in the future buy the file any reach', () => {
 		const results = run({
 			...employed,
@@ -603,10 +622,12 @@ describe('what each check says it looks for', () => {
 	});
 
 	it('follows the preferences, a day count reading as a plural entry rather than as “1 days”', () => {
-		const results = run({}, { ...DEFAULT_PREFERENCES, priceStalenessDays: 1, pensionContributionMonths: 3 });
+		const results = run({}, { ...DEFAULT_PREFERENCES, priceStalenessDays: 1, pensionContributionMonths: 3, pensionContributionDelayMonths: 2 });
 
 		expect(thresholds(results, 'pricesRecent')).toEqual([ '1 day', '17/08/2026' ]);
-		expect(thresholds(results, 'pensionContributionsMatch')).toEqual([ 'summed over each block of 3 months from January' ]);
+		expect(thresholds(results, 'pensionContributionsMatch')).toEqual([ 'summed over each block of 3 months from January', '2 months after' ]);
+		expect(sentence(results, 'pensionContributionsMatch')).toContain('to the end of the 2 months after it ends.');
+		expect(sentence(run({}), 'pensionContributionsMatch')).toContain('to the end of the month after it ends.');
 	});
 
 	it('writes a window of no days at all as the same day, on either side of a transfer and on both', () => {
