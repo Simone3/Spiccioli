@@ -132,7 +132,7 @@ export const CategoriesScreen = (): ReactElement => {
 		setIsApplying(false);
 	};
 
-	useUnsavedDraft(isDraftPending, discardDraft);
+	useUnsavedDraft('rules', isDraftPending, discardDraft);
 
 	const alphabetical = useMemo(() => {
 		return sortCategories(categories);

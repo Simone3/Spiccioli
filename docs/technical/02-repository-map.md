@@ -79,7 +79,7 @@ Thirty files that know nothing about Spiccioli. Listed and explained in [§4](04
 | `components/launch/LaunchScreen.tsx` `.css` | The screen the application always opens with ([§12.1](../functional/specs/12-storage.md#121-the-launch-screen)) |
 | `components/launch/UpgradeDialog.tsx` | Its second panel: a file written by an older version |
 | `components/session/WriteFailurePanel.tsx` `.css` | The blocking message after five failed attempts, which belongs to no screen |
-| `components/session/UnsavedDraftPrompt.tsx` | The other thing that belongs to no screen: what is said when something unwritten is being walked away from, offering discard and stay and no apply |
+| `components/session/UnsavedDraftPrompt.tsx` | The other thing that belongs to no screen: what is said when something unwritten is being walked away from, worded for the rule draft or the paste it is about, offering discard and stay and neither apply nor import |
 | `components/session/UnwrittenChangesPrompt.tsx` `.css` | The third: what a close asks when the file never took the changes the session is ending with ([§12](../functional/specs/12-storage.md)) |
 | `components/settings/SettingsScreen.tsx` `.css` | The fourteen preferences, the refusals, and the three read-only paths — the ledger's, its backups', and the log folder ([§10](../functional/specs/10-settings.md)) |
 | `components/accounts/` | The Accounts screen ([§4](../functional/specs/04-accounts.md)): the two tabs and their tables, the two forms, and `AccountPicker` — **the one account picker in the application**, which every later screen takes for a transaction's, a trade's or a filter's |

@@ -1,27 +1,34 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 
 /**
- * The one thing on screen that is not in the file, and what has to happen before it can be walked away from.
+ * What is on screen and not in the file, and what has to happen before it can be walked away from.
  *
  * **Almost nothing in Spiccioli is unsaved**: every screen writes as it is used and the file follows two seconds later. The
- * rule list of [§6.2] is the exception and is specified as one — it is edited as a draft that writes nothing until *Apply
- * changes* — so leaving the screen, closing the file or quitting with one pending has to say so first.
+ * rule list of [§6.2] and the paste of [§5.7] are the two exceptions and are specified as such — one is edited as a draft that
+ * writes nothing until *Apply changes*, the other is rows that are nowhere until *Import* — so leaving the screen, closing the
+ * file or quitting with either pending has to say so first.
  *
- * **The prompt offers exactly two ways out, and applying is not one of them.** *Discard* throws the draft away and lets the
- * departure through; *stay* cancels the departure and leaves the draft exactly as it was. Applying is a decision taken against
- * the consequence summary, which says how many transactions change before anything is written, and a dialog raised by walking
- * away is the wrong place to take it.
+ * **The prompt offers exactly two ways out, and writing the draft is not one of them.** *Discard* throws the draft away and lets
+ * the departure through; *stay* cancels the departure and leaves the draft exactly as it was. Applying is a decision taken
+ * against the consequence summary, which says how many transactions change before anything is written, and importing is one
+ * taken against the preview: a dialog raised by walking away is the wrong place to take either.
  *
  * This sits **above the ledger**, because closing the file and quitting are two of the three departures it guards.
  */
 
-// What a screen holding an unwritten draft registers: the one thing that has to happen before the departure it was raised by
+// Which of the two drafts is being held, which is what the prompt words itself by
+export type UnsavedDraftKind = 'rules' | 'import';
+
+// What a screen holding an unwritten draft registers: what it is, and the one thing that has to happen before the departure it
+// was raised by
 export interface UnsavedDraft {
+	kind: UnsavedDraftKind;
 	discard: () => void;
 }
 
 // A departure waiting on the prompt: what to do once the draft is thrown away, and what to do when it is not
 interface PendingDeparture {
+	kind: UnsavedDraftKind;
 	proceed: () => void;
 
 	// Called when the user stays, for a departure that has to be called off elsewhere as well — a quit the main process started
@@ -43,8 +50,8 @@ export interface UnsavedDraftContextValue {
 	 */
 	requestDeparture: (proceed: () => void, onStay?: () => void) => boolean;
 
-	// The departure the prompt is up for, and the two ways out of it
-	pendingDeparture: boolean;
+	// The draft the prompt is up about, undefined while no departure is waiting on it, and the two ways out of it
+	pendingDeparture: UnsavedDraftKind | undefined;
 	discardAndProceed: () => void;
 	stay: () => void;
 }
@@ -75,7 +82,7 @@ export const UnsavedDraftProvider = ({ children }: { children: ReactNode }): Rea
 			return true;
 		}
 
-		setDeparture({ proceed, onStay });
+		setDeparture({ kind: draftRef.current.kind, proceed, onStay });
 
 		return false;
 	}, []);
@@ -104,7 +111,7 @@ export const UnsavedDraftProvider = ({ children }: { children: ReactNode }): Rea
 			isPending,
 			registerUnsavedDraft,
 			requestDeparture,
-			pendingDeparture: departure !== undefined,
+			pendingDeparture: departure?.kind,
 			discardAndProceed,
 			stay
 		};
@@ -133,10 +140,11 @@ export const useUnsavedDraftGuard = (): UnsavedDraftContextValue => {
 
 /**
  * Registers the draft a screen is holding, and takes it back when the screen no longer holds one or is no longer on screen.
+ * @param kind Which draft it is.
  * @param isPending Whether the screen is holding a draft nothing has been written from.
  * @param discard What throwing that draft away does.
  */
-export const useUnsavedDraft = (isPending: boolean, discard: () => void): void => {
+export const useUnsavedDraft = (kind: UnsavedDraftKind, isPending: boolean, discard: () => void): void => {
 	const { registerUnsavedDraft } = useUnsavedDraftGuard();
 
 	// The screen hands a new function on every render, and the registration must not be redone for that
@@ -149,6 +157,7 @@ export const useUnsavedDraft = (isPending: boolean, discard: () => void): void =
 	useEffect(() => {
 		registerUnsavedDraft(isPending ?
 			{
+				kind,
 				discard: () => {
 					discardRef.current();
 				}
@@ -158,5 +167,5 @@ export const useUnsavedDraft = (isPending: boolean, discard: () => void): void =
 		return () => {
 			registerUnsavedDraft(undefined);
 		};
-	}, [ isPending, registerUnsavedDraft ]);
+	}, [ isPending, kind, registerUnsavedDraft ]);
 };

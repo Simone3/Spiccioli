@@ -12,6 +12,7 @@ import { ScreenLayout } from 'src/components/shell/ScreenLayout';
 import { useHandOverToTransactions } from 'src/components/shell/ScreenHandoff';
 import { useLedger } from 'src/contexts/LedgerContext';
 import { useFormatter, usePreferences } from 'src/contexts/PreferencesContext';
+import { useUnsavedDraft } from 'src/contexts/UnsavedDraftContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
 import { DateUtils } from 'src/framework/utils/DateUtils';
 import { applyImportTemplate } from 'src/logic/import/ImportTemplate';
@@ -62,6 +63,9 @@ import type { ImportFileRefusal } from 'src/types/ImportIpcTypes';
  * the paste box with the three controls moved to what that template declares; everything after that is this screen unchanged.
  * A file the template cannot read at all is refused here with the box left as it was, and a row it read that the screen cannot
  * is an ordinary marked row in the preview.
+ *
+ * **Leaving with anything in the box asks first**, through the guard the rule list goes through: the rows are nowhere else, and
+ * the screen remembers nothing once it is left. *Cancel* does not ask, being the decision to give the paste up already.
  */
 
 // The three columns, in the one order every import reads
@@ -121,6 +125,16 @@ export const BulkImportScreen = (): ReactElement => {
 	useEffect(() => {
 		setSelection(arrivingSelection);
 	}, [ arrivingSelection ]);
+
+	// The box and what was said about filling it. The account and the format are left alone: they go with the screen, and neither
+	// is anything the prompt asked about.
+	const discardPaste = (): void => {
+		setPasted('');
+		setUploaded(undefined);
+		setUploadRefusal(undefined);
+	};
+
+	useUnsavedDraft('import', pasted.trim() !== '', discardPaste);
 
 	const hasCashAccount = document?.accounts.some((account) => {
 		return CASH_ACCOUNT_TYPES.includes(account.type);

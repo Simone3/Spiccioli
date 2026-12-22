@@ -265,3 +265,73 @@ describe('the Bulk import screen', () => {
 		expect(screen.getByRole('button', { name: 'Choose file…' })).toBeDisabled();
 	});
 });
+
+describe('leaving with rows in the box', () => {
+	const PROMPT = { name: 'These rows have not been imported' };
+
+	test('warns on the way out by the sidebar and offers exactly discard and stay', async() => {
+		await openImport();
+		await paste(PASTE);
+		await userEvent.click(screen.getByRole('link', { name: 'Portfolio' }));
+
+		const buttons = within(screen.getByRole('dialog', PROMPT)).getAllByRole('button').map((button) => {
+			return button.textContent;
+		});
+
+		expect(buttons).toEqual([ 'Stay', 'Discard rows' ]);
+	});
+
+	test('leaves the paste, the account and the ticks exactly as they were when the user stays', async() => {
+		await openImport();
+		await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Account' }), 'account-1');
+		await paste(PASTE);
+		await userEvent.click(screen.getByRole('checkbox', { name: 'Import the row pasted on line 1' }));
+		await userEvent.click(screen.getByRole('link', { name: 'Portfolio' }));
+		await userEvent.click(screen.getByRole('button', { name: 'Stay' }));
+
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+		expect(screen.getByRole('textbox', { name: 'Pasted rows' })).toHaveValue(PASTE);
+		expect(screen.getByRole('checkbox', { name: 'Import the row pasted on line 1' })).not.toBeChecked();
+		expect(screen.getByRole('button', { name: 'Import 2 transactions' })).toBeEnabled();
+	});
+
+	test('goes on when the user discards, and warns about nothing afterwards', async() => {
+		await openImport();
+		await paste(PASTE);
+		await userEvent.click(screen.getByRole('link', { name: 'Portfolio' }));
+		await userEvent.click(screen.getByRole('button', { name: 'Discard rows' }));
+
+		expect(screen.getByRole('heading', { name: 'Portfolio', level: 1 })).toBeInTheDocument();
+
+		await userEvent.click(screen.getByRole('link', { name: 'Accounts' }));
+
+		expect(screen.getByRole('heading', { name: 'Accounts', level: 1 })).toBeInTheDocument();
+	});
+
+	test('warns about rows that came from a file as well', async() => {
+		await openImport();
+		await uploadSample();
+		await screen.findByText('Read 2 rows from statement.xlsx.');
+		await userEvent.click(screen.getByRole('link', { name: 'Portfolio' }));
+
+		expect(screen.getByRole('dialog', PROMPT)).toBeInTheDocument();
+	});
+
+	test('asks nothing while the box is empty, whatever else was chosen', async() => {
+		await openImport();
+		await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Account' }), 'account-1');
+		await userEvent.click(screen.getByRole('link', { name: 'Portfolio' }));
+
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+		expect(screen.getByRole('heading', { name: 'Portfolio', level: 1 })).toBeInTheDocument();
+	});
+
+	test('asks nothing on Cancel, which is the decision to give the paste up', async() => {
+		await openImport();
+		await paste(PASTE);
+		await userEvent.click(screen.getByRole('link', { name: 'Cancel' }));
+
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+		expect(screen.getByRole('heading', { name: 'Transactions', level: 1 })).toBeInTheDocument();
+	});
+});

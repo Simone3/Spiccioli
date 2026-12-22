@@ -1810,11 +1810,19 @@ export const EN_TRANSLATIONS = {
 		}
 	},
 
-	// What is said when something on screen has not been written and the user is leaving anyway. There is no *apply* here.
+	// What is said when something on screen has not been written and the user is leaving anyway. There is no *apply*
+	// here, and no *import*.
 	unsavedDraft: {
-		title: 'These changes have not been applied',
-		message: 'The rule list has been edited and nothing has been written. Leaving now throws those edits away.',
-		discard: 'Discard changes',
+		rules: {
+			title: 'These changes have not been applied',
+			message: 'The rule list has been edited and nothing has been written. Leaving now throws those edits away.',
+			discard: 'Discard changes'
+		},
+		import: {
+			title: 'These rows have not been imported',
+			message: 'The paste box still holds rows and nothing has been written to the file. Leaving now throws them away.',
+			discard: 'Discard rows'
+		},
 		stay: 'Stay'
 	},
 

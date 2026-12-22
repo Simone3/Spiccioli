@@ -17,7 +17,8 @@ import { useTranslator } from 'src/i18n/TranslationContext';
  * has been written there is nothing here to read.
  *
  * **A screen holding an unwritten draft is left through the guard**, so the link asks before it navigates rather than after: the
- * router is declarative here and has no blocker of its own, and the sidebar is the only way off a screen.
+ * router is declarative here and has no blocker of its own, and following one of these links says
+ * nothing about what should become of the draft.
  */
 
 export interface SidebarProps {

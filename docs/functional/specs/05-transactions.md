@@ -89,6 +89,7 @@ One screen. One job: get raw rows in without duplicating anything. It is reached
 - A line is split on tabs and each field trimmed; **a line that is empty or all whitespace is skipped silently**, not reported as unreadable.
 - **Columns after the third are ignored**, not treated as an error. Only *fewer* than three columns makes a row unreadable.
 - A single signed amount column; **the box never carries a debit/credit pair**, a template being what turns one into the signed column it takes ([below](#from-a-file)).
+- **Leaving with anything in the paste box warns that the rows have not been imported**: by the sidebar, by opening or creating another file, by closing the file or by quitting. It offers exactly two ways out: **discard**, which throws the paste away and proceeds, and **stay**, which cancels the departure and leaves the screen untouched. **There is no *import* on that prompt.** An empty box is left without a question, and so is the screen by its own *Cancel*, which is already the decision to abandon the paste.
 
 ### From a file
 

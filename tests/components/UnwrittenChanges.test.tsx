@@ -177,7 +177,7 @@ describe('a close that found changes the file never took', () => {
 
 // A screen holding a draft nothing has been written from, which is what the rule list of §6.2 is
 const DraftHolder = (): ReactElement => {
-	useUnsavedDraft(true, () => {
+	useUnsavedDraft('rules', true, () => {
 		return undefined;
 	});
 
