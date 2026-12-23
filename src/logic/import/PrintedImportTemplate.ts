@@ -6,13 +6,13 @@ import type { ImportSource } from 'src/types/ImportIpcTypes';
 import type { IsoDate } from 'src/types/LedgerTypes';
 
 /**
- * A bank export that is a printed list of movements rather than a grid of them, and what applying a template to one does.
+ * An account export that is a printed list of movements rather than a grid of them, and what applying a template to one does.
  *
  * **There are no columns to name.** Such a list prints each day once, as a heading, with the movements of that day under it: a
  * description that may run over several lines, and the figure at the end of the last of them. So the template states what a
  * heading and a figure look like, and every movement is given the day it is printed under.
  *
- * **What it produces is what every bank template produces** — text for the paste box, three columns separated by tabs — and a
+ * **What it produces is what every account template produces** — text for the paste box, three columns separated by tabs — and a
  * movement that cannot be made sense of is in that text like any other, for the preview to mark
  * ([`ImportTemplate.ts`](ImportTemplate.ts)).
  *

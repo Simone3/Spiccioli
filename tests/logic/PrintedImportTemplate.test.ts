@@ -15,7 +15,7 @@ const buddy = (): PrintedImportTemplate => {
 	const template = findImportTemplate('unicredit-buddy');
 
 	if(!template || !isPrintedImportTemplate(template)) {
-		throw new Error('The printed bank template is not in the registry');
+		throw new Error('The printed account template is not in the registry');
 	}
 
 	return template;

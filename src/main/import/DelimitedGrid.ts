@@ -1,7 +1,7 @@
 /**
  * A delimited export read out as a grid.
  *
- * **What the box takes is tabs, and what a bank writes is commas or semicolons**, so a delimited file is split here by the
+ * **What the box takes is tabs, and what an institution writes is commas or semicolons**, so a delimited file is split here by the
  * character its template names and handed over as cells. Quoting is the reason this is not a call to `split`: a description
  * carrying the delimiter, or a line break, is written quoted, and a reader that ignored the quotes would tear a row in half.
  *

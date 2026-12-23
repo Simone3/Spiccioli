@@ -54,7 +54,7 @@ describe('the trade settlement figure', () => {
 		expect(tradeSettlement(sale({ quantity: 10 * QUANTITY_UNITS, unitPrice: 50 * UNITS, fees: 1900, taxes: 3200 }))).toBe(46800);
 	});
 
-	test('keeps the tax charged on a purchase, which the bank debits with it', () => {
+	test('keeps the tax charged on a purchase, which the institution debits with it', () => {
 		expect(tradeSettlement(purchase({ quantity: QUANTITY_UNITS, unitPrice: 1513000, fees: 100, taxes: 15 }))).toBe(15145);
 	});
 

@@ -272,7 +272,7 @@ describe('trades against transactions', () => {
 		makeAccount({ id: 'account-3', name: 'Conto Arancio', institutionId: 'institution-2' })
 	];
 
-	// 12,5 units at € 105,43 plus € 2,95 of fees. The bank row carries the units alone, the € 2,95 being a `bank fees` row of its own
+	// 12,5 units at € 105,43 plus € 2,95 of fees. The row carries the units alone, the € 2,95 being a `bank fees` row of its own
 	const purchase = makeTrade({ id: 'trade-1', date: '2026-08-06' });
 	const purchaseSettlement = tradeSettlement(purchase);
 

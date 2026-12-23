@@ -78,7 +78,7 @@ Every field of every entity, in the order the application writes them. `→` mar
 | `institutionId` | string → `institutions` · null | **`null` only on a `cash` account** |
 | `type` | enum | `current-account` · `cash` · `brokerage-cash` · `deposit-account` · `term-deposit` · `pension-fund` · `voucher` · `brokerage` |
 | `openingBalance` | integer, cents | Signed. Always `0` on `brokerage` |
-| `actualBalance` | integer, cents | Signed. What the bank says the account holds, which check 16 compares with the balance the transactions give. Always `0` on `brokerage` |
+| `actualBalance` | integer, cents | Signed. What the institution says the account holds, which check 16 compares with the balance the transactions give. Always `0` on `brokerage` |
 | `exitTaxRate` | integer, ten-thousandths · null | **Only on `pension-fund`**; `null` on every other type |
 | `openingDate` | date | |
 | `closingDate` | date · null | `null` means open |
@@ -115,7 +115,7 @@ Every field of every entity, in the order the application writes them. `→` mar
 | `id` | string | |
 | `accountId` | string → `accounts` | Never a `brokerage` account |
 | `date` | date | |
-| `description` | string | As exported by the bank |
+| `description` | string | As exported by the institution |
 | `amount` | integer, cents | Signed. Negative is money out |
 | `categoryId` | string → `categories` · null | `null` is legal: a row no rule matched |
 | `categorySource` | enum | `automatic` · `manual` |
@@ -148,13 +148,13 @@ Every field of every entity, in the order the application writes them. `→` mar
 | `id` | string | |
 | `securityId` | string → `securities` | |
 | `accountId` | string → `accounts` | Always a `brokerage` account |
-| `date` | date | The day it was paid, which is the day the bank credited it — never the ex-date |
+| `date` | date | The day it was paid, which is the day it was credited — never the ex-date |
 | `amount` | integer, cents | **The gross**, before anything was withheld. Above `0` |
 | `taxes` | integer, cents | Withheld before it reached the account. `0` or more, and **never more than `amount`** |
 | `notes` | string | |
 | `insertionSeq` | integer | Monotonic **among dividends**, counted separately from trades and transactions |
 
-**The net — what the bank credited — is `amount − taxes` and is not stored.** There is no `fees` field: a dividend carries none ([§2](../functional/specs/02-domain-model.md)).
+**The net — what was credited — is `amount − taxes` and is not stored.** There is no `fees` field: a dividend carries none ([§2](../functional/specs/02-domain-model.md)).
 
 ### `contracts`
 

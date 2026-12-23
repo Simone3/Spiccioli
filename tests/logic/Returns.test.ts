@@ -67,7 +67,7 @@ const current = makeAccount({ id: 'current', name: 'Conto', institutionId: 'fine
 const brokerageCash = makeAccount({ id: 'bcash', name: 'Liquidità', institutionId: 'fineco', type: 'brokerage-cash', openingBalance: 0, openingDate: '2024-12-31' });
 const dossier = makeAccount({ id: 'dossier', name: 'Dossier', institutionId: 'fineco', type: 'brokerage', openingBalance: 0, openingDate: '2024-12-31' });
 
-// Forty units at € 100,00, which is € 4.000,00 and the line the bank prints for it, plus € 5,00 of commission
+// Forty units at € 100,00, which is € 4.000,00 and the line the institution prints for it, plus € 5,00 of commission
 const purchase = makeTrade({ id: 'buy', kind: 'purchase', securityId: 'swda', accountId: 'dossier', date: '2025-01-03', quantity: 40 * QUANTITY_UNITS, unitPrice: 100 * UNITS, fees: 500, taxes: 0 });
 
 describe('the kinds of money', () => {

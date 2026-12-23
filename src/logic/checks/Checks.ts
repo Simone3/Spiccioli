@@ -470,7 +470,7 @@ const transferWindowRuns = (context: CheckContext): DescriptionRuns => {
 };
 
 /**
- * How long after a trade the bank may have settled it, which checks 6 and 7 share.
+ * How long after a trade the institution may have settled it, which checks 6 and 7 share.
  * @param context What the check reads.
  * @returns The clause, in runs.
  */
@@ -763,7 +763,7 @@ const checkTradesMatch = (context: CheckContext, kind: TradeKind): CheckOutcome 
 				return transactionEntry(transaction);
 			})),
 			buildSide('trades', translator.t(kind === 'purchase' ? 'checks.sides.purchases' : 'checks.sides.sales'), side.unmatchedTrades.map((trade) => {
-				// The trade's own tables state its total; what is missing here is the bank row, so the entry states what that row carries
+				// The trade's own tables state its total; what is missing here is the row, so the entry states what that row carries
 				return tradeEntry(trade, translator.t('checks.entries.tradeSettlement', {
 					date: formatter.storedDate(trade.date),
 					ticker: tickerOf(trade.securityId),
@@ -937,7 +937,7 @@ const checkPensionFundRevalued = (context: CheckContext): CheckOutcome => {
 };
 
 /**
- * What each account's opening balance and transactions come to, which is the balance a bank would state: **no exit tax is taken
+ * What each account's opening balance and transactions come to, which is the balance its institution would state: **no exit tax is taken
  * off a pension fund**, that being an estimate rather than money that left.
  * @param document The ledger.
  * @returns One balance per account, closed ones included.
@@ -1192,7 +1192,7 @@ const checkNoOverduePendingReceipt = (context: CheckContext): CheckOutcome => {
 
 /**
  * Check 15. Every dividend pairs with a transaction in a role `dividends` category for its net — the gross less the tax
- * withheld, which is what the bank credited — and every such transaction pairs with a dividend.
+ * withheld, which is what the institution credited — and every such transaction pairs with a dividend.
  * @param context What the check reads.
  * @returns The result.
  */
@@ -1215,7 +1215,7 @@ const checkDividendsMatch = (context: CheckContext): CheckOutcome => {
 				return transactionEntry(transaction);
 			})),
 			buildSide('dividends', translator.t('checks.sides.dividends'), side.unmatchedDividends.map((dividend) => {
-				// What is missing is the bank row, so the entry states what that row carries
+				// What is missing is the row, so the entry states what that row carries
 				return dividendEntry(dividend, translator.t('checks.entries.dividendNet', {
 					date: formatter.storedDate(dividend.date),
 					ticker: tickerOf(dividend.securityId),
@@ -1228,7 +1228,7 @@ const checkDividendsMatch = (context: CheckContext): CheckOutcome => {
 };
 
 /**
- * Check 16. **The one check that reads a figure from outside the file**: the balance the user typed off the bank's site, against
+ * Check 16. **The one check that reads a figure from outside the file**: the balance the user typed off the institution's site, against
  * the one the opening balance and the transactions come to.
  *
  * **A balance nobody has typed is a zero and is compared as one**, and brokerage accounts are the only ones left out. The

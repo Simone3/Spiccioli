@@ -16,9 +16,9 @@ import type { TradeKind } from 'src/types/LedgerTypes';
 /**
  * What a broker template is, and what applying one to a grid does ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-from-a-broker)).
  *
- * **A template states the shape of an export and never works it out**, exactly as a bank template does
+ * **A template states the shape of an export and never works it out**, exactly as an account template does
  * ([`ImportTemplate.ts`](ImportTemplate.ts)), and it is built from the same parts: where the rows begin, which column is which,
- * and what the export's dates and separators mean. What it adds is the one question a bank export never asks — **whether a row
+ * and what the export's dates and separators mean. What it adds is the one question an account export never asks — **whether a row
  * is a trade at all**, and which kind.
  *
  * **What applying one produces is the text of the cells a trade is made of**, one entry per row the direction column names, and
@@ -31,7 +31,7 @@ import type { TradeKind } from 'src/types/LedgerTypes';
  * reference, never made rows of the recap themselves. One that finds no trade to attach to is counted with the rows that are not
  * trades, which is what it amounts to.
  *
- * **The refusals here are about the file and not about a row**, and they are the bank templates' three.
+ * **The refusals here are about the file and not about a row**, and they are the account templates' three.
  */
 
 /**

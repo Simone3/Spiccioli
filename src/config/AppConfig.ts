@@ -125,7 +125,7 @@ export const SHUTDOWN_CONFIG = {
 	pollIntervalMs: 50
 } as const;
 
-// The file an import may be filled from, a bank export or a payslip alike. The bound is on the file rather than on the rows: a
+// The file an import may be filled from, an account export or a payslip alike. The bound is on the file rather than on the rows: a
 // whole file is read into memory to be turned into a grid, and one far past what a statement or a payslip can be is refused
 // before that happens.
 export const IMPORT_FILE_CONFIG = {
@@ -142,7 +142,7 @@ export const IMPORT_FILE_CONFIG = {
 export const PDF_TEXT_CONFIG = {
 	lineTolerancePoints: 2,
 
-	// How far apart two lines may start and still be against the same margin, which is what a printed bank export tells the text of
+	// How far apart two lines may start and still be against the same margin, which is what a printed account export tells the text of
 	// a movement from a page number by
 	marginTolerancePoints: 2
 } as const;

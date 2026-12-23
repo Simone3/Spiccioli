@@ -15,12 +15,12 @@ import { readXlsxGrid } from 'src/main/import/XlsxGrid';
 import type { Security } from 'src/types/LedgerTypes';
 
 /**
- * Every shipped template against its own bank's export, taken the whole way: the bytes the script writes, the grid the reader
+ * Every shipped template against its own institution's export, taken the whole way: the bytes the script writes, the grid the reader
  * takes out of them, the text the template writes into the paste box, and the rows the parser reads out of that text.
  *
  * **This is the check the feature rests on.** A template exists to produce rows the box accepts, so a template whose rows the
- * box marks is a template that does not work — and the four steps only ever meet here. Each fixture is that bank's real shape
- * with invented figures, so a bank that moves a column, renames a heading or starts writing its dates differently fails here.
+ * box marks is a template that does not work — and the four steps only ever meet here. Each fixture is that institution's real shape
+ * with invented figures, so an institution that moves a column, renames a heading or starts writing its dates differently fails here.
  *
  * It runs under Node rather than under a browser, because one of the exports is a PDF and those are read in the main process.
  */
@@ -159,7 +159,7 @@ describe('every shipped template against its own export', () => {
 
 /**
  * Reads one sample export under the broker template of the same name, the whole way to the rows of the trade recap.
- * @param id The template, which is also the bank template the same file is read by.
+ * @param id The template, which is also the account template the same file is read by.
  * @param securities What the file already holds.
  * @returns The rows the recap would show, and how many rows of the export were left out.
  */
@@ -204,7 +204,7 @@ const readTradesWith = (id: string, securities: readonly Security[]): { rows: re
 };
 
 describe('every shipped broker template against its own export', () => {
-	test('ships one per template, each reading the same file its bank template reads', () => {
+	test('ships one per template, each reading the same file its account template reads', () => {
 		for(const template of TRADE_IMPORT_TEMPLATES) {
 			expect(findImportTemplate(template.id)).toBeDefined();
 			expect(readTradesWith(template.id, []).rows.length).toBeGreaterThan(0);

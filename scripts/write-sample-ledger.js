@@ -80,7 +80,7 @@ const buildSampleLedger = () => {
 		],
 
 		// "institutionId" is null only on a cash account, "exitTaxRate" is set only on a pension fund, and "openingBalance" is always 0
-		// on a brokerage account, whose worth is the securities held in it. "actualBalance" is what the bank says the account holds, which
+		// on a brokerage account, whose worth is the securities held in it. "actualBalance" is what the institution says the account holds, which
 		// check 16 compares with the opening balance plus the transactions, and is always 0 on a brokerage account too
 		accounts: [
 			{
@@ -324,7 +324,7 @@ const buildSampleLedger = () => {
 		],
 
 		// Always on a brokerage account, against a security the file holds. "amount" is the gross and "taxes" what was withheld from it,
-		// never more than the gross; the net the bank credited is derived, and "insertionSeq" counts among dividends alone.
+		// never more than the gross; the net that was credited is derived, and "insertionSeq" counts among dividends alone.
 		dividends: [
 			{
 				id: 'dividend-1',

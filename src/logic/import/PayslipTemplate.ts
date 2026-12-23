@@ -8,7 +8,7 @@ import type { Cents } from 'src/types/LedgerTypes';
  *
  * **A template states where each figure is printed; it never works it out.** Which line carries the period, which box carries
  * the gross and what the figures' separators mean are all declared, and a document that is not what the template says it is is
- * refused rather than read some other way. That is the rule the bank templates of [`ImportTemplate.ts`](ImportTemplate.ts) are
+ * refused rather than read some other way. That is the rule the account templates of [`ImportTemplate.ts`](ImportTemplate.ts) are
  * built on, over a document that prints its figures instead of tabulating them.
  *
  * **A payslip is a form of boxes, and a box is found by its heading and not by its line.** A payroll form prints a line of

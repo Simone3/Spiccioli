@@ -11,13 +11,13 @@ import { useTranslator } from 'src/i18n/TranslationContext';
  * a payslip — handed over with nothing said about it is a file nothing can do anything with. It opens unchosen every time, like
  * every other picker in the application.
  *
- * **The templates are a list narrowed by typing rather than a picker.** One bank may have several, and a picker of a few dozen
+ * **The templates are a list narrowed by typing rather than a picker.** One institution may have several, and a picker of a few dozen
  * is a picker nobody reads to the end of — where typing a name leaves the two or three entries that could be meant. **Typing
  * narrows and never chooses**: a template is chosen by pressing it, so a search that happens to leave one entry still takes the
  * press that says it was the one meant.
  *
  * **It knows nothing about what a template reads.** Every import shows the same list of names and gets back the one that was
- * pressed; which of them is a bank export, a payslip or a broker's export is the screen's business and never this dialog's.
+ * pressed; which of them is an account export, a payslip or a broker's export is the screen's business and never this dialog's.
  * **An import that asks something else before the file does it here, above the list** — the trade import's account — and says
  * whether that has been answered, the file chooser opening only once it has.
  */
@@ -31,7 +31,7 @@ export interface TemplateChoice {
 export interface TemplateChooserDialogProps {
 	title: string;
 
-	// What the list is of, above the search box: "Pick a template for your bank export."
+	// What the list is of, above the search box: "Pick a template for your account export."
 	note: string;
 
 	// What the search box suggests typing, which is what the names in this list are made of

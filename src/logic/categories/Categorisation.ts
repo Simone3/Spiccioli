@@ -23,7 +23,7 @@ const DIACRITICS = /\p{Diacritic}/gu;
 
 /**
  * Reduces a text to what a rule and the description search compare: case-folded, accent-stripped, and otherwise untouched.
- * Interior whitespace is left alone — bank descriptions carry it and rules match on it.
+ * Interior whitespace is left alone — exported descriptions carry it and rules match on it.
  * @param text The text.
  * @returns The text as it is compared.
  */

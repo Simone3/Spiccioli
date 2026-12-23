@@ -4,7 +4,7 @@ import { ITALIAN_MONTHS } from 'src/logic/import/PrintedLines';
 /**
  * The payslip templates the application ships, which are the whole of what *Import payslip* offers.
  *
- * **A template is code and not configuration** ([§15](../../../docs/functional/specs/15-out-of-scope.md)), the same as the bank
+ * **A template is code and not configuration** ([§15](../../../docs/functional/specs/15-out-of-scope.md)), the same as the account
  * templates beside it: there is no editor, no mapping screen and no template file on disk, and the way a new one arrives is a
  * new version of the application. A payroll provider prints the same document every month for years and then changes it
  * without saying so, and a template that can be edited is a template that gets pointed at the wrong line.

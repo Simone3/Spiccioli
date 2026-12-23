@@ -7,11 +7,11 @@ import type { Cents, Dividend, LedgerId, Trade } from 'src/types/LedgerTypes';
  * sums, and which dividends have no position behind them ([§7.8]).
  *
  * **A dividend is not a trade.** It moves no quantity and has no unit price, and nothing that reads trades reads it — the walk of
- * the weighted average cost, the realised gain, check 8. It is read in three places only: check 15 pairs it with the bank's
+ * the weighted average cost, the realised gain, check 8. It is read in three places only: check 15 pairs it with the institution's
  * *Dividends* transaction, check 9 asks whether a purchase stood behind it, and the annualised return counts it as a flow.
  *
  * **It stores the gross and the tax beside it**, exactly as a sale stores its proceeds and the tax taken from them, and the net —
- * what the bank credited — is derived. The keys and the two directions are the trade tables': ascending is what everything
+ * what the institution credited — is derived. The keys and the two directions are the trade tables': ascending is what everything
  * reads them in, and the tab shows them newest first.
  */
 
@@ -73,7 +73,7 @@ export type DividendFigures = Pick<Dividend, 'amount' | 'taxes'>;
 
 /**
  * What reached the account: the gross less everything withheld before it was credited. It is the figure check 15 pairs against
- * the bank's *Dividends* transaction.
+ * the institution's *Dividends* transaction.
  * @param dividend The dividend, or the figures a form holds.
  * @returns The net, in cents.
  */

@@ -18,7 +18,7 @@ import type { Account, Institution, IsoDate, LedgerId, Security, Trade, TradeKin
  * **A row is corrected in the form the row menu opens**, which is the form it was recorded on. `kind` is not on it: a purchase
  * and a sale are two tabs and a trade never moves between them, so there is nothing to change it with.
  *
- * ***Matched* shows the date of the bank transaction the trade was paired with**, and an em dash is what checks 6 and 7 report.
+ * ***Matched* shows the date of the transaction the trade was paired with**, and an em dash is what checks 6 and 7 report.
  */
 
 export interface TradesTableProps {
@@ -34,7 +34,7 @@ export interface TradesTableProps {
 	// The realised gain per sale, and no entry at all where there is none to state
 	realisedGains: ReadonlyMap<LedgerId, WorkingAmount>;
 
-	// The day the bank transaction each trade paired with is dated, and no entry at all where nothing paired with it
+	// The day the transaction each trade paired with is dated, and no entry at all where nothing paired with it
 	matchedDates: ReadonlyMap<LedgerId, IsoDate>;
 
 	footer: ReactNode;

@@ -5,10 +5,10 @@ import type { TradeImportTemplate } from 'src/logic/import/TradeImportTemplate';
  * ([§7.7](../../../docs/functional/specs/07-investments.md#77-importing-from-a-broker)).
  *
  * **A template is code and not configuration** ([§15](../../../docs/functional/specs/15-out-of-scope.md)), for the reason the
- * bank templates beside it are: a mapping the user can write is a mapping that can point *Quantity* at the settlement amount, and
+ * account templates beside it are: a mapping the user can write is a mapping that can point *Quantity* at the settlement amount, and
  * the import that follows is a hundred trades that read perfectly and are all wrong.
  *
- * **Both read the same file their bank template reads** ([`ImportTemplates.ts`](ImportTemplates.ts)): a broker's movements list
+ * **Both read the same file their account template reads** ([`ImportTemplates.ts`](ImportTemplates.ts)): a broker's movements list
  * is one export, and it is the trades in it this import is after and the cash in it the other one is.
  *
  * **What a template is called is not here**: it carries an id and the screen looks its name up in the translation bundle.

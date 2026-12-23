@@ -26,7 +26,7 @@ Twelve stored entities and one derived one. *Italic* marks a derived field.
 | institutionId | ref? | **Required on every type but `Cash`, where the field is disabled and the value always empty** ([§13](13-validation.md)). Every other type is money held *by* somebody; `Cash` is the one that is held by nobody. |
 | type | enum | `Current account` · `Cash` · `Brokerage cash` · `Deposit account` · `Term deposit` · `Pension fund` · `Voucher` · `Brokerage` |
 | openingBalance | amount | Default 0. For accounts whose history starts mid-life. Always 0 on a `Brokerage` account. **On a `Pension fund` it counts wholly towards `contributions` below**, which overstates the exit tax where part of it was really revaluation — a known approximation with a direction ([§11.3](11-calculations.md#113-hypothetical-liquidation)). |
-| actualBalance | amount | Default 0. **What the account really holds, as its bank, its fund or a count of the wallet says**, typed in by hand and compared with the balance the file derives by check 16 ([§9](09-checks.md)). **Read by that check and by nothing else**: no figure, total or chart is computed from it. Always 0 on a `Brokerage` account, whose value is its holdings and which the check leaves out. |
+| actualBalance | amount | Default 0. **What the account really holds, as its institution or a count of the wallet says**, typed in by hand and compared with the balance the file derives by check 16 ([§9](09-checks.md)). **Read by that check and by nothing else**: no figure, total or chart is computed from it. Always 0 on a `Brokerage` account, whose value is its holdings and which the check leaves out. |
 | exitTaxRate | fraction? | **Only on a `Pension fund` account**; empty and disabled on every other type ([§13](13-validation.md)). The rate the fund's payout would be taxed at, **stored 0 – 1 and shown as a percentage** ([§11](11-calculations.md)): `0,15` reads 15%. Used by [§11.3](11-calculations.md#113-hypothetical-liquidation), and by [§11.9](11-calculations.md#what-counts-as-a-flow), which takes it off what is paid into the fund. |
 | openingDate | date | Records dated before it are reported by check 12, never prevented. |
 | closingDate | date? | Empty means open. An account is closed by editing it and setting this date; there is no other retirement mechanism. |
@@ -82,7 +82,7 @@ A security belongs to no institution — it is the same instrument everywhere. T
 | id | id | |
 | accountId | ref | Never a `Brokerage` account. |
 | date | date | **Never in the future** ([§13](13-validation.md)). |
-| description | text | As exported by the bank. |
+| description | text | As exported by the institution. |
 | amount | amount | Signed. Negative is money out. |
 | categoryId | ref? | Empty is legal and reported by check 2. |
 | categorySource | enum | `automatic` · `manual`. Never empty. Reversible — see [§5.4](05-transactions.md#54-editing). |
@@ -105,7 +105,7 @@ A security belongs to no institution — it is the same instrument everywhere. T
 | securityId | ref | |
 | accountId | ref | **Always a `Brokerage` account.** The cash moved separately, through a transaction on a cash account at the same institution. |
 | date | date | **Never in the future** ([§13](13-validation.md)). |
-| quantity | decimal(6) | Always positive; `kind` carries direction. **Six decimals, not four**: a broker that sells fractional shares states one to six, and a quantity truncated to four makes the trade total disagree with the bank ([§11.6](11-calculations.md#116-derived-matching)). |
+| quantity | decimal(6) | Always positive; `kind` carries direction. **Six decimals, not four**: a broker that sells fractional shares states one to six, and a quantity truncated to four makes the trade total disagree with the transaction that settled it ([§11.6](11-calculations.md#116-derived-matching)). |
 | unitPrice | decimal(4) | |
 | fees | amount | Actually charged, per trade. |
 | taxes | amount | On a sale, the capital-gains tax actually withheld. On a purchase, the tax charged on buying, which is zero on most of them. |
@@ -135,7 +135,7 @@ A security belongs to no institution — it is the same instrument everywhere. T
 
 **A dividend never generates a transaction, and a transaction never generates a dividend** — the rule a trade follows, for the reason a trade follows it: both are recorded independently and [§9](09-checks.md) compares them.
 
-**It is the gross that is stored, and the tax beside it, exactly as a sale stores its proceeds and the tax taken from them.** Every investment figure is gross of tax ([§7.1](07-investments.md#71-holdings)), and the bank only ever states the net. **There is no fees field**: a charge for paying a dividend out is a `bank fees` transaction of its own, the way a trade's commission is ([§11.6](11-calculations.md#116-derived-matching)).
+**It is the gross that is stored, and the tax beside it, exactly as a sale stores its proceeds and the tax taken from them.** Every investment figure is gross of tax ([§7.1](07-investments.md#71-holdings)), and the institution only ever credits the net. **There is no fees field**: a charge for paying a dividend out is a `bank fees` transaction of its own, the way a trade's commission is ([§11.6](11-calculations.md#116-derived-matching)).
 
 **A dividend is not a trade.** It moves no quantity, it has no unit price, and nothing that reads trades — the walk of [§11.1](11-calculations.md#111-weighted-average-cost), the realised gain of a sale, check 8 — reads it. **Coupons are not dividends**, there being no individual bonds to pay them ([§15](15-out-of-scope.md)); a *Bond ETF*'s distribution is a dividend like any other.
 

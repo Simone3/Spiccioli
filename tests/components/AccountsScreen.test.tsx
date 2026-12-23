@@ -89,18 +89,23 @@ describe('the Accounts screen', () => {
 		expect(screen.queryByRole('textbox', { name: 'Exit tax' })).not.toBeInTheDocument();
 	});
 
-	test('forces the opening balance to zero on a Brokerage account, whose value is entirely its holdings', async() => {
+	test('leaves both balances out of a Brokerage account, and brings them back at zero with the type', async() => {
 		await openAccounts();
 		await userEvent.click(screen.getByRole('button', { name: 'Add account' }));
+		await userEvent.clear(screen.getByRole('textbox', { name: 'Opening balance' }));
+		await userEvent.type(screen.getByRole('textbox', { name: 'Opening balance' }), '100');
 		await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Type' }), 'brokerage');
 
-		const openingBalance = screen.getByRole('textbox', { name: 'Opening balance' });
+		expect(screen.queryByRole('textbox', { name: 'Opening balance' })).not.toBeInTheDocument();
+		expect(screen.queryByRole('textbox', { name: 'Actual balance' })).not.toBeInTheDocument();
 
-		expect(openingBalance).toBeDisabled();
-		expect(openingBalance).toHaveValue('0,00');
+		await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Type' }), 'current-account');
+
+		expect(screen.getByRole('textbox', { name: 'Opening balance' })).toHaveValue('0,00');
+		expect(screen.getByRole('textbox', { name: 'Actual balance' })).toHaveValue('0,00');
 	});
 
-	test('starts the actual balance at zero, records the one typed, and has none on a Brokerage account', async() => {
+	test('starts the actual balance at zero and records the one typed', async() => {
 		await openAccounts(withRecords({ institutions: [ makeInstitution() ], accounts: [ makeAccount({ openingBalance: 100000, actualBalance: 0 }) ] }));
 		await userEvent.click(screen.getByRole('button', { name: 'What can be done to Conto Corrente' }));
 		await userEvent.click(screen.getByRole('menuitem', { name: 'Edit' }));
@@ -117,11 +122,6 @@ describe('the Accounts screen', () => {
 		await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
 		expect(screen.getByRole('cell', { name: '€ 1.234,56' })).toBeInTheDocument();
-
-		await userEvent.click(screen.getByRole('button', { name: 'Add account' }));
-		await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Type' }), 'brokerage');
-
-		expect(screen.getByRole('textbox', { name: 'Actual balance' })).toBeDisabled();
 	});
 
 	test('refuses a second account of one name at one institution, and disables the save', async() => {

@@ -128,7 +128,7 @@ export interface Account {
 	type: AccountType;
 	openingBalance: Cents;
 
-	// What the bank says the account holds, typed by hand and read by check 16 alone. Always 0 on a "brokerage" account
+	// What the institution says the account holds, typed by hand and read by check 16 alone. Always 0 on a "brokerage" account
 	actualBalance: Cents;
 
 	// Only on a "pension-fund" account, and null on every other type

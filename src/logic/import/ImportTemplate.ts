@@ -35,7 +35,7 @@ export type ImportColumn = {
 // How the rows of figures are found under whatever the export puts above them
 export type ImportHeader = {
 
-	// The first row carrying all of these, which is what survives a bank adding a column or a line of preamble
+	// The first row carrying all of these, which is what survives an institution adding a column or a line of preamble
 	by: 'labels';
 	labels: string[];
 
@@ -70,7 +70,7 @@ export interface ImportDateColumn {
 export interface ImportDescription {
 	columns: ImportColumn[];
 
-	// What joins the parts that are not empty. A bank splitting a description over two columns usually wants " - ".
+	// What joins the parts that are not empty. An institution splitting a description over two columns usually wants " - ".
 	separator: string;
 }
 
@@ -78,7 +78,7 @@ export interface ImportDescription {
  * Where a figure's sign comes from, for an export that does not put one on the figure.
  *
  * **The two lists are closed and are matched whole.** A value in neither is not guessed at: the row goes into the box carrying
- * the cell as it stands, and the preview marks it — so a movement type the bank has just invented is a row to look at rather
+ * the cell as it stands, and the preview marks it — so a movement type the institution has just invented is a row to look at rather
  * than a figure pointing the wrong way.
  */
 export type ImportSign = {
@@ -159,7 +159,7 @@ export interface ImportTemplate {
 	header: ImportHeader;
 	date: ImportDateColumn;
 
-	// One column, or several joined where a bank splits a description across them
+	// One column, or several joined where an institution splits a description across them
 	description: ImportDescription;
 
 	amount: ImportAmount;
@@ -213,7 +213,7 @@ const SERIAL_NUMBER = /^\d+(?:\.\d+)?$/u;
  *
  * Those two days are one deliberate offset and one famous mistake: the count starts at 1 rather than 0, and every spreadsheet
  * since the first one has pretended 1900 was a leap year. **Serial 60 is that day that never existed** and is refused, and
- * everything below it is a day earlier than the epoch says — neither of which any bank export reaches.
+ * everything below it is a day earlier than the epoch says — neither of which any account export reaches.
  */
 const SPREADSHEET_EPOCH_UTC = Date.UTC(1899, 11, 30);
 
@@ -301,7 +301,7 @@ export const signedFromDebitAndCredit = (debit: string, credit: string): string 
 		return '';
 	}
 
-	// A bank that prints its money-out column already signed is left alone; one that prints it bare is given the sign it means
+	// An institution that prints its money-out column already signed is left alone; one that prints it bare is given the sign it means
 	return out.startsWith('-') || out.startsWith('+') ? out : `-${out}`;
 };
 

@@ -49,16 +49,16 @@ describe('the empty states', () => {
 
 		expect(screen.getByRole('heading', { name: 'Accounts', level: 1 })).toBeInTheDocument();
 		expect(screen.getByRole('tab', { name: 'Institutions' })).toHaveAttribute('aria-selected', 'true');
-		expect(screen.getByText('Add the first institution — the bank or broker an account is held at. Only a Cash account needs none.')).toBeInTheDocument();
+		expect(screen.getByText('Add the first institution — the bank, broker or fund an account is held at. Only a Cash account needs none.')).toBeInTheDocument();
 	});
 
 	test('say what fills Transactions, and both ways a row gets into the file', async() => {
 		await renderOpenLedger();
 		await userEvent.click(screen.getByRole('link', { name: 'Transactions' }));
 
-		expect(screen.getByText('Import a bank export, or add a row by hand.')).toBeInTheDocument();
+		expect(screen.getByText('Import an account export, or add a row by hand.')).toBeInTheDocument();
 
-		await userEvent.click(screen.getByRole('link', { name: 'Import a bank export' }));
+		await userEvent.click(screen.getByRole('link', { name: 'Import an account export' }));
 
 		expect(screen.getByRole('heading', { name: 'Import transactions', level: 1 })).toBeInTheDocument();
 	});
@@ -66,7 +66,7 @@ describe('the empty states', () => {
 	test('point the import at Accounts while there is no cash account to import into', async() => {
 		await renderOpenLedger();
 		await userEvent.click(screen.getByRole('link', { name: 'Transactions' }));
-		await userEvent.click(screen.getByRole('link', { name: 'Import a bank export' }));
+		await userEvent.click(screen.getByRole('link', { name: 'Import an account export' }));
 
 		expect(screen.getByText(/There is no account to import into yet/)).toBeInTheDocument();
 	});

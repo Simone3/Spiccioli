@@ -33,12 +33,12 @@ export type ImportSource = {
 	// One character, and the one the export separates its columns with: a comma here, a semicolon in most of Europe
 	delimiter: string;
 
-	// What the bytes spell text in. Bank exports are still written in the Windows code page more often than not.
+	// What the bytes spell text in. Account exports are still written in the Windows code page more often than not.
 	encoding: 'utf-8' | 'windows-1252';
 } | {
 
 	/**
-	 * A document that prints its figures rather than tabulating them, which is what a payslip and one bank's export are.
+	 * A document that prints its figures rather than tabulating them, which is what a payslip and one institution's export are.
 	 *
 	 * **There is nothing to declare.** A workbook has sheets and a delimited file has a delimiter; a PDF has neither, and the
 	 * lines it prints are the whole of what crosses — one entry per line, holding the pieces of text along it and the point
@@ -50,7 +50,7 @@ export type ImportSource = {
 /**
  * Which import is asking, which is the whole of what the folder the chooser opens in is remembered under.
  *
- * **A payslip, a bank export and a broker's export do not live in the same folder**, so one memory shared between them would
+ * **A payslip, an account export and a broker's export do not live in the same folder**, so one memory shared between them would
  * send every import back to where another one was taken from ([§5.7](../../docs/functional/specs/05-transactions.md#57-bulk-import)).
  */
 export type ImportScope = 'transactions' | 'payslips' | 'trades';

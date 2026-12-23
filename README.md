@@ -8,7 +8,7 @@ No account, no server, no synchronization service of its own. The file lives whe
 
 - **Portfolio** — everything owned, in one figure and broken down.
 - **Accounts** — the institutions and accounts the money sits in.
-- **Transactions** — the bank exports, categorized by rules you control, with a bulk import for pasted rows.
+- **Transactions** — the account exports, categorized by rules you control, with a bulk import for pasted rows.
 - **Categories** — the category list and the rules that assign one to a transaction.
 - **Investments** — holdings, trades, securities and prices, with prices updated on request.
 - **Salaries** — contracts, payslips and what they should have paid.

@@ -11,7 +11,7 @@ import type { Category, CategorySource, Cents, IsoDate, LedgerId, Rule, Transact
  *
  * **The three sort keys are fixed and are not configurable**: `date`, then `insertionSeq`, then `id`. Columns are not sortable,
  * so this is the only order the screen has, and `insertionSeq` is what keeps two rows of one day in the order they arrived in —
- * which is the order a bank export had. **Ascending is the order everything else reads them in** — the checks, the matchers and
+ * which is the order an account export had. **Ascending is the order everything else reads them in** — the checks, the matchers and
  * the walks they rest on; **the Transactions screen shows them descending**, most recent first, so its first page is the one
  * worth opening on.
  *

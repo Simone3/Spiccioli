@@ -8,12 +8,12 @@ const { buildPdf } = require('./sample-pdf');
 // imports, the Directa and Trade Republic ones carry the trades *Import from broker…* reads out of them too.
 //
 // They are here rather than committed as binaries for the reason "write-sample-ledger.js" is here, and for one more: a real export is
-// somebody's spending, and a fixture written in source is a fixture that carries none of it. **Each one is the shape of that bank's export
+// somebody's spending, and a fixture written in source is a fixture that carries none of it. **Each one is the shape of that institution's export
 // with invented figures in it** — the same preamble rows, the same headings, the same repeated blocks, and the same choices about whether a
 // date is a real date or a piece of text.
 //
 // It imports nothing from "src", and "tests/main/SampleImports.test.ts" runs it and hands each file to the application's own reader — so a
-// template that cannot read its own bank's shape fails there rather than in front of whoever tried to import it.
+// template that cannot read its own institution's shape fails there rather than in front of whoever tried to import it.
 //
 // What is deliberately *not* here is a file with one row and three tidy columns. Every awkwardness below is one of these six exports
 // actually doing it: eleven rows of account details above the headings, a first column that holds nothing, dates written as text with
@@ -539,7 +539,7 @@ const packZip = (parts) => {
 };
 
 /**
- * Writes a delimited export, quoting every field the way the banks that produce one do.
+ * Writes a delimited export, quoting every field the way the institutions that produce one do.
  * @param sample The fixture.
  * @returns The file's bytes.
  */

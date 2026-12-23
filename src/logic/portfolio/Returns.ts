@@ -340,7 +340,7 @@ const classifyRecords = (
 	for(const trade of document.trades) {
 		const taxes = widenToWorkingScale(trade.taxes, MONEY_SCALES.amount);
 
-		// A position left out takes its cash with it, at the amounts the bank moved, rather than reading as a loss of its cost
+		// A position left out takes its cash with it, at the amounts the institution moved, rather than reading as a loss of its cost
 		if(isOmitted(trade.securityId, trade.accountId)) {
 			const gross = tradeGrossWorking(trade);
 

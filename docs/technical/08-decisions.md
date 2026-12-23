@@ -36,7 +36,7 @@ The fourteen decisions the application was built to, and is still held to. Each 
 | [§2](../functional/specs/02-domain-model.md) type | Fields | Stored as |
 | --- | --- | --- |
 | `amount` | every monetary field — balances, amounts, fees, taxes, prices paid, every figure on a payslip | **cents**, two decimal places |
-| `decimal(6)` | `quantity` | **millionths**, six decimal places. A broker selling fractional shares states one to six, and a quantity truncated to four would put `qty × price` off the bank's figure and fail checks 6 and 7 ([§11.6](../functional/specs/11-calculations.md#116-derived-matching)) |
+| `decimal(6)` | `quantity` | **millionths**, six decimal places. A broker selling fractional shares states one to six, and a quantity truncated to four would put `qty × price` off the institution's figure and fail checks 6 and 7 ([§11.6](../functional/specs/11-calculations.md#116-derived-matching)) |
 | `decimal(4)` | `unitPrice`, a Price's `value` | **ten-thousandths**, four decimal places |
 | `fraction` | `taxRate`, `exitTaxRate`, `defaultTaxRate` | **ten-thousandths**. [§13](../functional/specs/13-validation.md) enters them as a percentage with at most one decimal, so 26% is `2600` and 12,5% is `1250`, with a digit to spare |
 | `decimal(2)` | `hoursPerDay` | **hundredths** |
@@ -110,7 +110,7 @@ The fourteen decisions the application was built to, and is still held to. Each 
 | An external modification | `storage.external` | `warn` | The path, the hash that was recorded against the hash found (D13), the name of the copy the displaced version went to, and whether that copy was written |
 | A copy written | `storage.backup` | `info` | Which of the three kinds — close, external, pre-upgrade — its name, how many copies the folder now holds and which was rotated out. **`error` with what the system said when it could not be written** |
 
-**A bank export read into the import** ([§5.7](../functional/specs/05-transactions.md#57-bulk-import)), from `src/main/ipc/ImportIpc.ts`. **An export is somebody's spending line by line, so nothing from inside one is written** — not a description, not a figure, not a heading. What a line says is where the file was, how it was read, and how many rows came out.
+**An account export read into the import** ([§5.7](../functional/specs/05-transactions.md#57-bulk-import)), from `src/main/ipc/ImportIpc.ts`. **An export is somebody's spending line by line, so nothing from inside one is written** — not a description, not a figure, not a heading. What a line says is where the file was, how it was read, and how many rows came out.
 
 | Entry | `type` | Level | Carries |
 | --- | --- | --- | --- |

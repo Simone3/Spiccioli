@@ -45,7 +45,7 @@ describe('the Transactions screen', () => {
 	test('names both ways a row gets into the file while there are none', async() => {
 		await openTransactions();
 
-		expect(screen.getByText('Import a bank export, or add a row by hand.')).toBeInTheDocument();
+		expect(screen.getByText('Import an account export, or add a row by hand.')).toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Add transaction' })).toBeInTheDocument();
 	});
 
@@ -186,7 +186,7 @@ describe('the Transactions screen', () => {
 
 		await userEvent.click(screen.getByRole('button', { name: 'Delete transactions' }));
 
-		expect(screen.getByText('Import a bank export, or add a row by hand.')).toBeInTheDocument();
+		expect(screen.getByText('Import an account export, or add a row by hand.')).toBeInTheDocument();
 	});
 });
 

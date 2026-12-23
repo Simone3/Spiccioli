@@ -81,7 +81,7 @@ describe('a debit and a credit column', () => {
 		expect(signedFromDebitAndCredit('', '2.480,55')).toBe('2.480,55');
 	});
 
-	test('leave a bank that signs its own money-out column alone', () => {
+	test('leave an institution that signs its own money-out column alone', () => {
 		expect(signedFromDebitAndCredit('-84,20', '')).toBe('-84,20');
 	});
 

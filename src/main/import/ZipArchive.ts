@@ -4,7 +4,7 @@ import { inflateRawSync } from 'node:zlib';
  * As much of the zip container as reading a workbook takes, and no more.
  *
  * An `.xlsx` is a zip of XML documents, so opening one is opening a zip. **The whole of what this does is find the entries by
- * name and hand back their bytes**: there is no directory tree, no streaming, no writing and no zip64 — a bank export is a
+ * name and hand back their bytes**: there is no directory tree, no streaming, no writing and no zip64 — an account export is a
  * handful of small documents, and anything larger than [`IMPORT_FILE_CONFIG`](../../config/AppConfig.ts) admits is refused
  * before it reaches here.
  *

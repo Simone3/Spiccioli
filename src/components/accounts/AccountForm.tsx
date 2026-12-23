@@ -13,9 +13,10 @@ import { ACCOUNT_TYPES, type Account, type AccountType, type IsoDate, type Ledge
 /**
  * The account form, which is where most of the validation rules of the specification are enforced.
  *
- * **Two fields are decided by the type rather than by the user.** The institution is required on seven of the eight types and
+ * **Four fields are decided by the type rather than by the user.** The institution is required on seven of the eight types and
  * disabled on `Cash`, which is money held by nobody; the exit tax appears on `Pension fund` alone, pre-filled at the Italian
- * rate, and goes away again with the type. **The cash/brokerage boundary is locked from the moment the account exists**, so an
+ * rate, and goes away again with the type; and the two balances are left out of a `Brokerage` account, which is worth its
+ * holdings and stores a zero for both. **The cash/brokerage boundary is locked from the moment the account exists**, so an
  * account being corrected is offered only the side it is already on.
  *
  * Nothing here is written until *Save*: a form that cannot be saved states why beside the offending field and disables the button.
@@ -89,7 +90,7 @@ export const AccountForm = ({ account, onSave, onCancel }: AccountFormProps): Re
 		});
 	};
 
-	// Switching the type is what moves the institution and the exit tax: one has its state changed, the other is added and removed outright
+	// Switching the type is what moves the institution, the balances and the exit tax: the first has its state changed, the others are added and removed outright
 	const changeType = (next: AccountType): void => {
 		setType(next);
 
@@ -209,29 +210,29 @@ export const AccountForm = ({ account, onSave, onCancel }: AccountFormProps): Re
 					onChange={changeType}/>
 			</FormField>
 
-			<FormField
-				label={t('accounts.form.openingBalance')}
-				hint={isBrokerage ? t('accounts.form.openingBalanceBrokerage') : undefined}>
-				<AmountField
-					value={openingBalance}
-					label={t('accounts.form.openingBalance')}
-					allowNegative
-					required
-					disabled={isBrokerage}
-					onChange={setOpeningBalance}/>
-			</FormField>
+			{!isBrokerage && (
+				<FormField label={t('accounts.form.openingBalance')}>
+					<AmountField
+						value={openingBalance}
+						label={t('accounts.form.openingBalance')}
+						allowNegative
+						required
+						onChange={setOpeningBalance}/>
+				</FormField>
+			)}
 
-			<FormField
-				label={t('accounts.form.actualBalance')}
-				hint={isBrokerage ? t('accounts.form.actualBalanceBrokerage') : t('accounts.form.actualBalanceHint')}>
-				<AmountField
-					value={actualBalance}
+			{!isBrokerage && (
+				<FormField
 					label={t('accounts.form.actualBalance')}
-					allowNegative
-					required
-					disabled={isBrokerage}
-					onChange={setActualBalance}/>
-			</FormField>
+					hint={isCash ? t('accounts.form.actualBalanceHintCash') : t('accounts.form.actualBalanceHint')}>
+					<AmountField
+						value={actualBalance}
+						label={t('accounts.form.actualBalance')}
+						allowNegative
+						required
+						onChange={setActualBalance}/>
+				</FormField>
+			)}
 
 			{isPensionFund && (
 				<FormField label={t('accounts.form.exitTax')} hint={t('accounts.form.exitTaxExplanation')}>

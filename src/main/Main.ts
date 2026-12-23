@@ -581,7 +581,7 @@ const startApplication = (): void => {
 			provider: createYahooPriceProvider({ fetchResource: fetch })
 		});
 
-		// A bank export read into the paste box. It opens a chooser and reads one file when the user asks for it, and does
+		// An account export read into the paste box. It opens a chooser and reads one file when the user asks for it, and does
 		// nothing at all otherwise: no watching, no folder and no second way in.
 		registerImportIpcHandlers({
 			ipcMain,

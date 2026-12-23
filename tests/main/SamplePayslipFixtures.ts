@@ -7,7 +7,7 @@ import path from 'node:path';
  * The sample payslips, built the way somebody would build them by hand.
  *
  * `scripts/write-sample-payslips.js` is run as a script rather than required as a module, so that its entry point is exercised
- * too — the same thing `SampleImportFixtures.ts` does with the bank exports, and for the same reason: a script nobody runs is a
+ * too — the same thing `SampleImportFixtures.ts` does with the account exports, and for the same reason: a script nobody runs is a
  * script that has stopped working without anybody hearing about it.
  */
 

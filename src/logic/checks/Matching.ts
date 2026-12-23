@@ -42,8 +42,8 @@ import type { Preferences } from 'src/types/PreferencesTypes';
  * pairs the conditions admit, and a record is reported by its check only when there was no counterpart it could have had.
  *
  * **Every window but the transfer's runs forwards only**: money leaves before it arrives, a trade is executed before it settles, a
- * broker books a dividend before the bank credits it,
- * and a month's pay is earned before it is paid, so the leading record opens the window and the bank's record of it falls inside.
+ * broker books a dividend before the institution credits it,
+ * and a month's pay is earned before it is paid, so the leading record opens the window and the institution's record of it falls inside.
  * **The transfer window reaches backwards as well**, by a preference of its own, because neither leg is the event: both are one
  * bank's record of it, and two banks date one movement differently.
  *
@@ -127,7 +127,7 @@ export interface TransferMatching {
 	legCount: number;
 }
 
-/** One kind of trade against the bank transactions that settled it. */
+/** One kind of trade against the transactions that settled it. */
 export interface TradeMatching {
 	transactionByTrade: Map<LedgerId, LedgerId>;
 	tradeByTransaction: Map<LedgerId, LedgerId>;
@@ -137,7 +137,7 @@ export interface TradeMatching {
 	unmatchedTransactions: Transaction[];
 }
 
-/** The dividends against the bank transactions that credited them. */
+/** The dividends against the transactions that credited them. */
 export interface DividendMatching {
 	transactionByDividend: Map<LedgerId, LedgerId>;
 	dividendByTransaction: Map<LedgerId, LedgerId>;
@@ -563,14 +563,14 @@ export const matchInternalTransfers = (document: LedgerDocument, window: Transfe
 };
 
 /**
- * Pairs one kind of trade against the bank transactions that settled it.
+ * Pairs one kind of trade against the transactions that settled it.
  *
  * **The trade leads, because a trade is executed before it settles**: the cash moves a day or two later on a purchase and on a
  * sale alike. The money leaves the cash account on a purchase, so the transaction is the negation of the settlement figure; it
  * arrives on a sale, so the two are equal.
  *
  * **What is compared is the trade without its commission**, a commission always being its own transaction in a role `bank fees`
- * category and never part of the line the bank prints for the trade itself.
+ * category and never part of the line the institution prints for the trade itself.
  *
  * **The two sides sit in different accounts by construction**, the trade in a brokerage account and the money in a cash one, so
  * the pairing keys off the institution they share. A `Cash` account is the only one that can lack an institution, and it
@@ -634,10 +634,10 @@ export const matchTradesToTransactions = (document: LedgerDocument, kind: TradeK
 };
 
 /**
- * Pairs the dividends against the bank transactions that credited them: the trade pairing, with a dividend in the trade's place.
+ * Pairs the dividends against the transactions that credited them: the trade pairing, with a dividend in the trade's place.
  *
- * **The dividend leads**, the broker booking it before the bank credits it, so the window runs forwards from its date by the
- * trade window. **What is compared is the net**, the bank crediting what was left once the tax was withheld, and both sides are
+ * **The dividend leads**, the broker booking it before the institution credits it, so the window runs forwards from its date by the
+ * trade window. **What is compared is the net**, the institution crediting what was left once the tax was withheld, and both sides are
  * positive. The dividend sits in a brokerage account and the money in a cash one, so the pairing keys off the institution they
  * share, exactly as a trade's does.
  * @param document The ledger.
@@ -1033,7 +1033,7 @@ export const describeMatchedTransactions = ({ document, matching, translator }: 
 };
 
 /**
- * The date of the bank transaction each trade was paired with, which is what the *Matched* column of [§7.2] shows.
+ * The date of the transaction each trade was paired with, which is what the *Matched* column of [§7.2] shows.
  * A trade with no entry here is what checks 6 and 7 report, and its cell reads an em dash.
  * @param document The ledger.
  * @param matching The six pairings.
@@ -1060,7 +1060,7 @@ export const matchedTradeDates = (document: LedgerDocument, matching: DerivedMat
 };
 
 /**
- * The date of the bank transaction each dividend was paired with, which is what the *Matched* column of [§7.8] shows.
+ * The date of the transaction each dividend was paired with, which is what the *Matched* column of [§7.8] shows.
  * A dividend with no entry here is what check 15 reports, and its cell reads an em dash.
  * @param document The ledger.
  * @param matching The six pairings.

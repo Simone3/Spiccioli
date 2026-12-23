@@ -109,7 +109,7 @@ describe('a screen arrived at', () => {
 	test('remembers nothing on the bulk-import screen, which belongs to its paste', async() => {
 		await renderOpenLedger(withRecords());
 		await goTo('Transactions');
-		await userEvent.click(screen.getByRole('link', { name: /Bulk import|Import a bank export/u }));
+		await userEvent.click(screen.getByRole('link', { name: /Bulk import|Import an account export/u }));
 		await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Account' }), 'account-1');
 		await userEvent.click(screen.getByRole('textbox', { name: 'Pasted rows' }));
 		await userEvent.paste('01/08/2026\tADDEBITO ENEL\t-42,00');
@@ -118,7 +118,7 @@ describe('a screen arrived at', () => {
 
 		// Leaving without importing and coming back finds the screen cleared, where Transactions behind it is found as it was left
 		await userEvent.click(screen.getByRole('link', { name: 'Cancel' }));
-		await userEvent.click(screen.getByRole('link', { name: /Bulk import|Import a bank export/u }));
+		await userEvent.click(screen.getByRole('link', { name: /Bulk import|Import an account export/u }));
 
 		expect(screen.getByRole('combobox', { name: 'Account' })).toHaveValue('');
 		expect(screen.getByRole('textbox', { name: 'Pasted rows' })).toHaveValue('');

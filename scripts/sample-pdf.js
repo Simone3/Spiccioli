@@ -1,5 +1,5 @@
 // Writes the plainest PDF the format admits: one standard font, an uncompressed content stream per page, and text placed at the points it is
-// given. It is what the sample payslips and the sample bank export that is a printed document are both written by, and it is enough to
+// given. It is what the sample payslips and the sample account export that is a printed document are both written by, and it is enough to
 // exercise the application's reader, which asks the library for the text a document prints and never for anything drawn.
 
 // The page, in the points a PDF measures everything in

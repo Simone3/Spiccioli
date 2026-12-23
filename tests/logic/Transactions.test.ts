@@ -41,7 +41,7 @@ describe('the transactions ordering', () => {
 		expect(identities(sortTransactions([ second, later, first ]))).toEqual([ 'b', 'a', 'c' ]);
 	});
 
-	test('keeps the order two rows of one day arrived in, which is the order the bank exported them in', () => {
+	test('keeps the order two rows of one day arrived in, which is the order the account exported them in', () => {
 		const pasted = [
 			makeTransaction({ id: 'second', date: '2026-08-08', insertionSeq: 12 }),
 			makeTransaction({ id: 'first', date: '2026-08-08', insertionSeq: 11 })

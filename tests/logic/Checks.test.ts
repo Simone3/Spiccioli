@@ -529,17 +529,17 @@ describe('check 15 — dividend transactions match dividends', () => {
 		trades: [ makeTrade({ date: '2026-01-05' }) ]
 	};
 
-	// € 22,00 gross with € 8,00 withheld: the bank credits € 14,00
+	// € 22,00 gross with € 8,00 withheld: the institution credits € 14,00
 	const credit = makeTransaction({ id: 'credit', date: '2026-09-16', amount: 1400, categoryId: 'dividends', description: 'Cash Dividend' });
 
-	it('passes where the bank credited the net within the window', () => {
+	it('passes where the institution credited the net within the window', () => {
 		const results = run({ ...records, dividends: [ makeDividend() ], transactions: [ credit ] });
 
 		expect(check(results, 'dividendsMatch').passed).toBe(true);
 		expect(check(results, 'dividendsMatch').reach).toBe('1 dividend');
 	});
 
-	it('names both sides where the bank row carries the gross rather than the net', () => {
+	it('names both sides where the row carries the gross rather than the net', () => {
 		const results = run({ ...records, dividends: [ makeDividend() ], transactions: [ { ...credit, amount: 2200 } ] });
 		const result = check(results, 'dividendsMatch');
 
@@ -551,7 +551,7 @@ describe('check 15 — dividend transactions match dividends', () => {
 	});
 });
 
-describe('check 16 — account balances match the bank', () => {
+describe('check 16 — actual balances match transactions', () => {
 	const institutions = [ makeInstitution() ];
 
 	it('passes when the opening balance and the transactions come to the actual balance, and states how many it compared', () => {

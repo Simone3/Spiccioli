@@ -15,7 +15,7 @@ import type { Account, Institution, LedgerId } from 'src/types/LedgerTypes';
  * institution. An em dash here is a field that cannot be filled rather than one nobody got round to.
  *
  * **There is no column for the derived balance.** Balances are what the Portfolio screen is for. The actual balance is what the
- * user typed off the bank's site, shown as it was entered.
+ * user typed off the institution's site, shown as it was entered.
  */
 
 export interface AccountsTableProps {

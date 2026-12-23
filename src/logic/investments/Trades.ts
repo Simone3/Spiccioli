@@ -10,7 +10,7 @@ import type { Cents, IsoDate, LedgerId, Trade, TradeKind } from 'src/types/Ledge
  * descending**, most recent first, the way the Transactions list is shown. Neither table pages: the filters narrow the list
  * instead.
  *
- * **A trade's total is derived and never entered**, and it is the figure the derived matching pairs against the bank transaction.
+ * **A trade's total is derived and never entered**, and it is the figure the derived matching pairs against the transaction.
  * It is rounded to the cent, a quantity times a unit price landing eight decimal places down before anything is shown.
  */
 
@@ -159,7 +159,7 @@ export const tradeTotal = (trade: TradeFigures): Cents => {
 };
 
 /**
- * What the bank moved to settle the trade: **the total without the commission**, which is what the derived matching compares
+ * What the institution moved to settle the trade: **the total without the commission**, which is what the derived matching compares
  * against the transaction.
  * A commission is always its own transaction in a role `bank fees` category, so it is never inside the figure the statement
  * carries; a tax is, on either side, the broker taking it out of a sale's proceeds before they leave and adding it to what a

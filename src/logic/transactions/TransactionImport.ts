@@ -53,7 +53,7 @@ const DIGITS_ONLY = /^\d+$/u;
 
 const ZEROS_ONLY = /^0*$/u;
 
-// Trim, collapse whitespace, case-fold: the whitespace of a bank description is not what tells two rows apart
+// Trim, collapse whitespace, case-fold: the whitespace of an exported description is not what tells two rows apart
 const WHITESPACE_RUN = /\s+/gu;
 
 // What the two separator controls say a figure's characters mean, which is the whole of what reading one takes: a payslip has
@@ -479,7 +479,7 @@ export const defaultImportSelection = (rows: readonly ImportRow[], duplicates: R
 /**
  * Turns the ticked rows into the transactions the file takes.
  *
- * **Rows are written in the order they were pasted**, taking consecutive insertion sequences in that order — so a paste the bank
+ * **Rows are written in the order they were pasted**, taking consecutive insertion sequences in that order — so a paste the institution
  * listed out of date order keeps the order the export had. They arrive `automatic`, which is what the rule list is applied
  * through, and `na`: a paste has no receipt column and the screen has no picker for one.
  * @param options What is being written and what it is written into.

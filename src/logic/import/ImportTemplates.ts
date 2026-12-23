@@ -11,7 +11,7 @@ import type { PrintedImportTemplate } from 'src/logic/import/PrintedImportTempla
  * the user can write is a mapping that can point *Amount* at the running-balance column, and the import that follows is
  * hundreds of rows that parse perfectly and are all wrong.
  *
- * **Each one was written against a real export of that bank's**, and the fixture `scripts/write-sample-imports.js` writes for
+ * **Each one was written against a real export of that institution's**, and the fixture `scripts/write-sample-imports.js` writes for
  * it is that export's shape with the figures replaced. The preamble rows, the repeated headings, the date that is a day count
  * and the date that is a timestamp are all things one of these six actually does.
  *
@@ -157,7 +157,7 @@ const UNICREDIT_BUDDY: PrintedImportTemplate = {
 	format: { dateFormat: 'DD/MM/YYYY', decimalSeparator: 'comma', thousandsSeparator: 'dot' }
 };
 
-// A bank template of either kind: one over the grid an export tabulates, or one over the lines it prints
+// An account template of either kind: one over the grid an export tabulates, or one over the lines it prints
 export type BankImportTemplate = ImportTemplate | PrintedImportTemplate;
 
 export const IMPORT_TEMPLATES: readonly BankImportTemplate[] = [ ISYBANK, ING, DIRECTA, EDENRED, TRADE_REPUBLIC, UNICREDIT_BUDDY ];

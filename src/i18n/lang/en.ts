@@ -118,8 +118,8 @@ export const EN_TRANSLATIONS = {
 		portfolio: 'Nothing here yet — add the accounts you want to track.',
 		returns: 'There is nothing to measure yet — add the accounts you want to track, and their returns build up as the money moves.',
 		accounts: 'Add the first account — a current account is the usual place to start.',
-		institutions: 'Add the first institution — the bank or broker an account is held at. Only a Cash account needs none.',
-		transactions: 'Import a bank export, or add a row by hand.',
+		institutions: 'Add the first institution — the bank, broker or fund an account is held at. Only a Cash account needs none.',
+		transactions: 'Import an account export, or add a row by hand.',
 		transactionsFiltered: 'No transaction matches these filters.',
 		bulkImport: 'There is no account to import into yet. Add a cash account first, and the import will offer it.',
 		categories: 'Nothing is categorised automatically yet — add a rule, then apply the list and see what it would catch.',
@@ -138,7 +138,7 @@ export const EN_TRANSLATIONS = {
 		payslips: 'Nothing has been recorded against this contract yet — add the first payslip and its year fills itself in.',
 		payslipsOfYear: 'Nothing was recorded for {year}. Add a payslip, or pick another year in the table above.',
 		goToAccounts: 'Go to Accounts',
-		goToImport: 'Import a bank export',
+		goToImport: 'Import an account export',
 		goToTransactions: 'Go to Transactions'
 	},
 
@@ -467,10 +467,9 @@ export const EN_TRANSLATIONS = {
 			type: 'Type',
 			typeLocked: 'A cash account and a brokerage account cannot become one another. Delete this one and record it again to move it across.',
 			openingBalance: 'Opening balance',
-			openingBalanceBrokerage: 'A Brokerage account is worth its holdings, so it has no opening balance.',
 			actualBalance: 'Actual balance',
-			actualBalanceHint: 'What the bank says the account holds now. The Checks screen compares it with the opening balance plus every transaction.',
-			actualBalanceBrokerage: 'A Brokerage account is worth its holdings, so there is no balance to compare.',
+			actualBalanceHint: 'What the institution says the account holds now. The Checks screen compares it with the opening balance plus every transaction.',
+			actualBalanceHintCash: 'What you count in cash now. The Checks screen compares it with the opening balance plus every transaction.',
 			exitTax: 'Exit tax',
 			exitTaxExplanation: 'The rate this fund’s payout would be taxed at. It moves the estimate of what the fund is worth and nothing that was ever recorded.',
 			openingDate: 'Opening date',
@@ -646,14 +645,14 @@ export const EN_TRANSLATIONS = {
 		},
 		upload: 'Upload…',
 		uploadReading: 'Reading…',
-		uploadTitle: 'Upload a bank export',
+		uploadTitle: 'Upload an account export',
 		uploadChooseFile: 'Choose file…',
-		uploadDialogTitle: 'Choose a bank export',
+		uploadDialogTitle: 'Choose an account export',
 		template: 'Template',
 		templateSearch: 'Search templates',
-		templateSearchPlaceholder: 'Type a bank name',
+		templateSearchPlaceholder: 'Type an institution name',
 		templateNoMatch: 'No template is called anything like “{search}”.',
-		templateNote: 'Pick a template for your bank export.',
+		templateNote: 'Pick a template for your account export.',
 		uploadedNotice: {
 			one: 'Read 1 row from {fileName}.',
 			other: 'Read {count} rows from {fileName}.'
@@ -679,7 +678,7 @@ export const EN_TRANSLATIONS = {
 			pdf: 'PDF document'
 		},
 
-		// One entry per template the application ships, each written against a real export of that bank's
+		// One entry per template the application ships, each written against a real export of that institution's
 		templates: {
 			isybank: { name: 'Isybank Excel' },
 			ing: { name: 'ING Excel' },
@@ -696,7 +695,7 @@ export const EN_TRANSLATIONS = {
 		replaceConfirm: 'Replace',
 		pasteTitle: 'Paste rows — tab separated',
 		pasteLabel: 'Pasted rows',
-		pastePlaceholder: 'Paste the three columns straight out of your bank’s export.',
+		pastePlaceholder: 'Paste the three columns straight out of your institution’s export.',
 		formatTitle: 'Read these rows as',
 		dateFormat: 'Date format',
 		decimalSeparator: 'Decimal separator',
@@ -712,7 +711,7 @@ export const EN_TRANSLATIONS = {
 		outcomeDuplicates: 'Already in the file',
 		outcomeUnreadable: 'Cannot be read',
 		columnsTitle: 'Expected column order',
-		columnsNote: 'Every import uses this order, one row per line with the columns separated by tabs; rearrange the export before pasting if your bank produces something else. A fourth column and beyond is ignored.',
+		columnsNote: 'Every import uses this order, one row per line with the columns separated by tabs; rearrange the export before pasting if your institution produces something else. A fourth column and beyond is ignored.',
 		previewTitle: 'Preview',
 		previewEmpty: 'Nothing has been pasted yet. Rows appear here as they are pasted, read exactly as the controls say they should be.',
 		table: 'Rows to import',
@@ -1082,11 +1081,11 @@ export const EN_TRANSLATIONS = {
 			notes: 'Notes'
 		},
 
-		// Matched shows the date of the bank transaction the trade was paired with. A dash is what checks 6 and 7 report.
+		// Matched shows the date of the transaction the trade was paired with. A dash is what checks 6 and 7 report.
 		matched: {
 			date: '⇄ {date}',
 			none: '—',
-			noneLabel: 'No bank transaction is paired with this trade'
+			noneLabel: 'No transaction is paired with this trade'
 		},
 		noNotes: '—',
 		rowMenu: 'What can be done to the {security} trade of {date}',
@@ -1219,7 +1218,7 @@ export const EN_TRANSLATIONS = {
 		}
 	},
 
-	// The Dividends tab: one row per payment, gross and taxes entered, net derived and paired with the bank's transaction
+	// The Dividends tab: one row per payment, gross and taxes entered, net derived and paired with the institution's transaction
 	dividends: {
 		add: 'Add dividend',
 		table: 'Dividends',
@@ -1238,7 +1237,7 @@ export const EN_TRANSLATIONS = {
 			matched: 'Matched'
 		},
 		matched: {
-			noneLabel: 'No bank transaction is paired with this dividend'
+			noneLabel: 'No transaction is paired with this dividend'
 		},
 		rowMenu: 'What can be done to the {security} dividend of {date}',
 		deleteTitle: 'Delete this dividend?',
@@ -1252,7 +1251,7 @@ export const EN_TRANSLATIONS = {
 			account: 'Account',
 			accountChoose: 'Choose an account',
 			date: 'Date',
-			dateHint: 'The day it was paid, which is the day the bank credited it — not the ex-date.',
+			dateHint: 'The day it was paid, which is the day it was credited — not the ex-date.',
 			amount: 'Gross',
 			amountHint: 'Before any tax was withheld, from the broker’s statement.',
 			taxes: 'Taxes',
@@ -2154,7 +2153,7 @@ export const EN_TRANSLATIONS = {
 				description: 'Every dividend pairs one-to-one with a transaction in a dividends category for its gross minus the tax withheld — positive, the money arriving — in an account of the same institution, dated {window}.'
 			},
 			accountBalancesMatch: {
-				name: 'Account balances match the bank',
+				name: 'Actual balances match transactions',
 				description: 'On every account but the brokerage ones, the opening balance plus every transaction comes to exactly the actual balance typed on the account. A pension fund is compared before its exit tax.'
 			}
 		},
@@ -2187,7 +2186,7 @@ export const EN_TRANSLATIONS = {
 				}
 			},
 
-			// How long after a trade the bank may have settled it, which checks 6 and 7 share, and check 15 borrows for a dividend
+			// How long after a trade the institution may have settled it, which checks 6 and 7 share, and check 15 borrows for a dividend
 			tradeWindow: {
 				sameDay: 'on the trade’s own day',
 				after: 'on the trade’s day or {days} it',
@@ -2304,11 +2303,11 @@ export const EN_TRANSLATIONS = {
 			transaction: '{date} · {account} · {description} · {amount}',
 			trade: '{date} · {ticker} · {account} · {total}',
 
-			// Checks 6 and 7 name the figure the bank moved, which is the trade without its commission, and say so
+			// Checks 6 and 7 name the figure the institution moved, which is the trade without its commission, and say so
 			tradeSettlement: '{date} · {ticker} · {account} · {amount} without commission',
 			dividend: '{date} · {ticker} · {account} · {amount} gross',
 
-			// Check 15 names the figure the bank credited, which is the dividend after the tax withheld, and says so
+			// Check 15 names the figure the institution credited, which is the dividend after the tax withheld, and says so
 			dividendNet: '{date} · {ticker} · {account} · {amount} after tax',
 			payslip: '{month} · {contract} · {amount}',
 			pensionFigure: '{period} · {contract} · {figure} · {amount}',

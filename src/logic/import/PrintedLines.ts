@@ -3,7 +3,7 @@
  *
  * **A printed document has no cells.** What crosses the bridge is the text of each line, piece by piece, and the point each
  * piece starts at across the page ([`PdfText.ts`](../../main/import/PdfText.ts)); the two are put back together here, for the
- * payslip templates of [`PayslipTemplate.ts`](PayslipTemplate.ts) and the printed bank export of
+ * payslip templates of [`PayslipTemplate.ts`](PayslipTemplate.ts) and the printed account export of
  * [`PrintedImportTemplate.ts`](PrintedImportTemplate.ts) alike.
  */
 

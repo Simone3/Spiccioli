@@ -17,7 +17,7 @@ const { buildPdf } = require('./sample-pdf');
 // It imports nothing from "src", and "tests/main/SamplePayslips.test.ts" runs it and hands each file to the application's own reader — so a
 // template that cannot read its own shape fails there rather than in front of whoever tried to import one.
 //
-// The PDF itself is written by "sample-pdf.js", which the sample bank export that is a printed document is written by too.
+// The PDF itself is written by "sample-pdf.js", which the sample account export that is a printed document is written by too.
 
 const DEFAULT_OUTPUT_DIRECTORY = path.join(projectRoot, 'dist', 'sample-payslips');
 

@@ -46,7 +46,7 @@ export interface RegisterImportIpcHandlersOptions {
 	getWindow: () => BrowserWindow | undefined;
 
 	/**
-	 * Where the chooser opens the **first** time it is opened in a run, which is the downloads folder: a bank export has just
+	 * Where the chooser opens the **first** time it is opened in a run, which is the downloads folder: an account export has just
 	 * been downloaded, so that is where it is. Every later import opens where the last one was taken from instead.
 	 */
 	initialDirectory: () => string;
@@ -128,7 +128,7 @@ export const registerImportIpcHandlers = ({
 	 * any longer would be a stored setting, and the preferences of [§10](../../../docs/functional/specs/10-settings.md) are a
 	 * closed list that has no place for one.
 	 *
-	 * **One folder per import and not one between them.** A payslip and a bank statement are downloaded from different places,
+	 * **One folder per import and not one between them.** A payslip and an account statement are downloaded from different places,
 	 * so an import that opened where the other one last went would be sending the user somewhere they have never kept this
 	 * kind of file.
 	 */
@@ -175,7 +175,7 @@ export const registerImportIpcHandlers = ({
 
 		try {
 			if(fileSize(filePath) > IMPORT_FILE_CONFIG.maximumFileSizeBytes) {
-				appLogger.warn('Refused a bank export that is larger than an export can be', { type: 'import.refused', path: filePath, reason: 'unreadable' });
+				appLogger.warn('Refused an account export that is larger than an export can be', { type: 'import.refused', path: filePath, reason: 'unreadable' });
 
 				return { outcome: 'refused', refusal: { reason: 'unreadable' } };
 			}
@@ -183,7 +183,7 @@ export const registerImportIpcHandlers = ({
 			bytes = readFile(filePath);
 		}
 		catch(error) {
-			appLogger.warn('Could not read a bank export', { type: 'import.refused', path: filePath, reason: 'unreadable', error: String(error) });
+			appLogger.warn('Could not read an account export', { type: 'import.refused', path: filePath, reason: 'unreadable', error: String(error) });
 
 			return { outcome: 'refused', refusal: { reason: 'unreadable' } };
 		}
@@ -191,7 +191,7 @@ export const registerImportIpcHandlers = ({
 		const grid = await readGrid(bytes, source);
 
 		if(grid.outcome !== 'grid') {
-			appLogger.warn('Could not read a bank export', {
+			appLogger.warn('Could not read an account export', {
 				type: 'import.refused',
 				path: filePath,
 				reason: grid.outcome === 'refused' ? grid.refusal.reason : 'unreadable'
@@ -201,12 +201,12 @@ export const registerImportIpcHandlers = ({
 		}
 
 		if(grid.rows.length === 0) {
-			appLogger.warn('Read a bank export that holds no rows', { type: 'import.refused', path: filePath, reason: 'empty' });
+			appLogger.warn('Read an account export that holds no rows', { type: 'import.refused', path: filePath, reason: 'empty' });
 
 			return { outcome: 'refused', refusal: { reason: 'empty' } };
 		}
 
-		appLogger.info('Read a bank export', { type: 'import.read', path: filePath, kind: source.kind, rows: grid.rows.length });
+		appLogger.info('Read an account export', { type: 'import.read', path: filePath, kind: source.kind, rows: grid.rows.length });
 
 		return { outcome: 'read', fileName: path.basename(filePath), rows: grid.rows, positions: grid.positions };
 	};

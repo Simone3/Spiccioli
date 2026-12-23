@@ -16,7 +16,7 @@ import type { CategoryRole, Cents, LedgerDocument, LedgerId } from 'src/types/Le
  *
  * **The two roles on one line are kept apart for check 15 and the report, not for this card**, which asks one question of both:
  * what the money was paid for being kept. **Bonuses and cashback are not on it**, a cashback being a discount on spending and a
- * sign-up bonus a payment for opening an account — neither is something the money earned by being kept. **It sums transactions and never dividend records** — the cash the banks
+ * sign-up bonus a payment for opening an account — neither is something the money earned by being kept. **It sums transactions and never dividend records** — the cash the institutions
  * credited, net of what they withheld — so a dividend is counted once.
  *
  * **The four line sums key off roles and never off names**, so a category renamed in the bundle changes nothing about what reads

@@ -5,7 +5,7 @@ import { useId, type ReactElement } from 'react';
  * The one text field: a name, a description, a note.
  *
  * **Text is trimmed on save and not as it is typed**, so a name being typed keeps whatever whitespace the keyboard put in it
- * and the form is what decides that a field trimming to nothing is empty. Interior whitespace is left alone everywhere: bank
+ * and the form is what decides that a field trimming to nothing is empty. Interior whitespace is left alone everywhere: exported
  * descriptions carry it and rules match on it.
  *
  * A refusal is stated beside the field and never in a modal, exactly as it is on the numeric one. **The refusal is the

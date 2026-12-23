@@ -108,7 +108,7 @@ const spiccioliLedger: SpiccioliLedgerApi = {
 	}
 };
 
-// A bank export on its way into the paste box. What goes out says which sheet or which delimiter to read it by, and what comes
+// An account export on its way into the paste box. What goes out says which sheet or which delimiter to read it by, and what comes
 // back is the text of the cells: the main process reads the file and the renderer works out what the columns mean.
 const spiccioliImport: SpiccioliImportApi = {
 	readFile: (request) => {

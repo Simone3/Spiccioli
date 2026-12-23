@@ -42,7 +42,7 @@ const openImport = async(document: LedgerDocument = withRecords()): Promise<void
 	await userEvent.click(screen.getByRole('link', { name: 'Transactions' }));
 
 	// A file with no transactions offers the import from its empty state instead of from the action above the list
-	await userEvent.click(screen.getByRole('link', { name: /Bulk import|Import a bank export/u }));
+	await userEvent.click(screen.getByRole('link', { name: /Bulk import|Import an account export/u }));
 };
 
 const preview = (): HTMLElement => {
@@ -229,7 +229,7 @@ describe('the Bulk import screen', () => {
 		expect(screen.queryByRole('table', { name: 'Rows to import' })).not.toBeInTheDocument();
 	});
 
-	test('narrows the templates as a bank name is typed, and chooses none by typing', async() => {
+	test('narrows the templates as an institution name is typed, and chooses none by typing', async() => {
 		await openImport();
 		await userEvent.click(screen.getByRole('button', { name: 'Upload…' }));
 

@@ -1,7 +1,7 @@
 import { decodeDelimitedText, parseDelimitedRows } from 'src/main/import/DelimitedGrid';
 
 /**
- * The delimited reader. Every case here is one a bank export actually produces: a semicolon rather than a comma, a description
+ * The delimited reader. Every case here is one an account export actually produces: a semicolon rather than a comma, a description
  * carrying the delimiter, a quoted field with a line break inside it, and a file written in the Windows code page.
  */
 

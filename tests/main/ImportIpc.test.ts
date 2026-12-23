@@ -6,7 +6,7 @@ import { SPICCIOLI_IMPORT_IPC_CHANNELS } from 'src/types/ImportIpcChannels';
 import type { ReadImportFileRequest, ReadImportFileResult, ReadImportFilesResult } from 'src/types/ImportIpcTypes';
 
 /**
- * The one channel a bank export crosses. What it answers with is a grid or a reason, and **never a path**: the file is read
+ * The one channel an account export crosses. What it answers with is a grid or a reason, and **never a path**: the file is read
  * here and the window is told what was in it, not where it was.
  */
 
@@ -17,7 +17,7 @@ const XLSX_REQUEST: ReadImportFileRequest = {
 	scope: 'transactions',
 	fileTypeName: 'Excel workbook',
 	extensions: [ 'xlsx' ],
-	dialogTitle: 'Choose a bank export'
+	dialogTitle: 'Choose an account export'
 };
 
 interface HandlerOptions {
@@ -113,7 +113,7 @@ const invokeRead = async(options: HandlerOptions, request: ReadImportFileRequest
 	return await registerRun(options).read(request);
 };
 
-describe('reading a bank export over IPC', () => {
+describe('reading an account export over IPC', () => {
 	test('answers with the grid and the file name, and with no path at all', async() => {
 		const result = await invokeRead({});
 
@@ -292,7 +292,7 @@ describe('where the chooser opens', () => {
 		expect(run.opened[1].defaultPath).toBe('/Users/someone/Documents/Banks');
 	});
 
-	// A payslip and a bank statement are downloaded from different places, so one memory between them would send each import
+	// A payslip and an account statement are downloaded from different places, so one memory between them would send each import
 	// back to where the other one went
 	test('remembers a folder per import and never one between them', async() => {
 		const run = registerRun({ chosen: [ '/Users/someone/Documents/Banks/statement.xlsx' ] });

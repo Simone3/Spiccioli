@@ -67,7 +67,7 @@ export const stubPricesBridge = (overrides: Partial<SpiccioliPricesApi> = {}): S
 };
 
 /**
- * The one bridge that reads a bank export, stubbed. A test that says nothing about it gets a chooser nobody chose anything in.
+ * The one bridge that reads an account export, stubbed. A test that says nothing about it gets a chooser nobody chose anything in.
  * @param overrides What this test needs the read to answer.
  * @returns The bridge that was put on the window.
  */

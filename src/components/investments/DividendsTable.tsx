@@ -10,8 +10,8 @@ import type { Account, Dividend, Institution, IsoDate, LedgerId, Security } from
 /**
  * The dividends themselves ([§7.8](../../../docs/functional/specs/07-investments.md#78-dividends)).
  *
- * **Gross and taxes are what was entered, and net is derived** — what the bank credited once the tax was withheld, which is the
- * figure check 15 pairs with the bank's *Dividends* transaction. ***Matched* shows the date of that transaction**, and an em dash
+ * **Gross and taxes are what was entered, and net is derived** — what the institution credited once the tax was withheld, which is the
+ * figure check 15 pairs with the institution's *Dividends* transaction. ***Matched* shows the date of that transaction**, and an em dash
  * is what check 15 reports.
  *
  * **A row is corrected in the form the row menu opens**, which is the form it was recorded on.
@@ -26,7 +26,7 @@ export interface DividendsTableProps {
 	accounts: ReadonlyMap<LedgerId, Account>;
 	institutions: ReadonlyMap<LedgerId, Institution>;
 
-	// The day the bank transaction each dividend paired with is dated, and no entry at all where nothing paired with it
+	// The day the transaction each dividend paired with is dated, and no entry at all where nothing paired with it
 	matchedDates: ReadonlyMap<LedgerId, IsoDate>;
 
 	footer: ReactNode;
