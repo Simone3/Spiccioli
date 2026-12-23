@@ -1,0 +1,53 @@
+tests/logic/Returns.test.ts
+  s_a38b6691c6f336::t_191c3f9d010400 68-77
+  s_a38b6691c6f336::t_f5d36efe385b08 294-295,297,316-318
+  s_a38b6691c6f336::t_0b04e2c4248d95 4-5,65-67,78-82,319-351
+docs/functional/specs/16-returns.md
+  s_a38b6691c6f336::t_f5d36efe385b08 51-55
+src/components/common/HintNote.tsx
+  s_a38b6691c6f336::t_f5d36efe385b08 12
+docs/technical/02-repository-map.md
+  s_a38b6691c6f336::t_f5d36efe385b08 93,115
+src/components/returns/ReturnsFormat.ts
+  s_a38b6691c6f336::t_f5d36efe385b08 2-3,7-8,74-77,79-125
+  s_a38b6691c6f336::t_f6c6e2d008fece 78,126
+  s_a38b6691c6f336::t_d85b889cabe068 127
+src/components/common/HintNote.css
+  s_a38b6691c6f336::t_f5d36efe385b08 52-54
+tests/components/ReturnsScreen.test.tsx
+  s_a38b6691c6f336::t_f6c6e2d008fece 136,141
+  s_a38b6691c6f336::t_0b04e2c4248d95 4,106-135,137-140,142
+  s_a38b6691c6f336::t_b9a705365bccde 143
+docs/functional/specs/11-calculations.md
+  s_a38b6691c6f336::t_f5d36efe385b08 365
+src/i18n/lang/en.ts
+  s_a38b6691c6f336::t_f5d36efe385b08 355-369
+src/logic/portfolio/Returns.ts
+  s_a38b6691c6f336::t_191c3f9d010400 484-485
+  s_a38b6691c6f336::t_f5d36efe385b08 6,19,117-129,139-142,208,210-212,410,413,428,440-443,482-483,486,503-518,736,791-792
+docs/functional/why/16-returns.md
+  s_a38b6691c6f336::t_f5d36efe385b08 24
+src/components/returns/ReturnYearsTable.tsx
+  s_a38b6691c6f336::t_f5d36efe385b08 5,67,81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "0598c296e4b8eeb4d24f7f2b59d8aaeb362bdca9",
+  "prompts": {},
+  "humans": {
+    "h_08e8a5184a38af": {
+      "author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_a38b6691c6f336": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7d68d7f5-02e6-424e-8617-55ce7d534aff",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  }
+}
