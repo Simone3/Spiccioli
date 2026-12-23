@@ -3,7 +3,7 @@ import { categoryIdsWithRole } from 'src/logic/categories/Categories';
 import { daysBetweenIsoDates } from 'src/logic/checks/CheckDates';
 import { annualisedReturn, type CashFlow } from 'src/logic/investments/AnnualisedReturn';
 import { positionKey, valueHolding, walkPositions, type PositionWalk } from 'src/logic/investments/Holdings';
-import { indexLatestPrices, indexPriceHistories, indexSecurities, priceOnOrBefore } from 'src/logic/investments/Securities';
+import { indexLatestPrices, indexPriceHistories, indexSecurities, priceOnOrBefore, sortSecurities } from 'src/logic/investments/Securities';
 import { tradeGrossWorking, type WorkingAmount } from 'src/logic/investments/Trades';
 import {
 	divideAtWorkingScale,
@@ -16,7 +16,7 @@ import {
 } from 'src/logic/money/Money';
 import { isPensionFund, netPensionFund } from 'src/logic/portfolio/NetWorth';
 import { startOfFile } from 'src/logic/portfolio/NetWorthSeries';
-import type { Account, AccountType, CategoryRole, IsoDate, LedgerDocument, LedgerId, TenThousandths } from 'src/types/LedgerTypes';
+import type { Account, AccountType, CategoryRole, IsoDate, LedgerDocument, LedgerId, Security, TenThousandths } from 'src/types/LedgerTypes';
 
 /**
  * How well all of the money has done: four kinds of money, measured year by year and over the life of the file ([§11.9]).
@@ -114,6 +114,19 @@ export interface ReturnFigures {
 	empty: boolean;
 }
 
+/** The securities valued without a recent price on one day, each named once however many accounts hold it, ordered by ticker. */
+export interface PriceGaps {
+
+	// The day the holdings were valued on
+	day: IsoDate;
+
+	// Valued at what they cost, having no price dated on or before the day
+	atCost: readonly Security[];
+
+	// Valued at a price older than check 3 allows, with the day that price is for
+	stale: readonly { security: Security; pricedOn: IsoDate }[];
+}
+
 /** One calendar year, or the part of one the file covers. */
 export interface ReturnYear {
 	year: number;
@@ -123,8 +136,10 @@ export interface ReturnYear {
 	// The first year starts on the file's first day and the current one ends today; neither is annualised
 	partial: boolean;
 
-	// Whether a holding was valued without a recent price at either end of the year: at cost, or at a stale price
-	withoutRecentPrice: boolean;
+	// What was valued without a recent price at each end of the year. The start is valued on the day before the first one, and is
+	// undefined in the first year, which starts from nothing.
+	startGaps: PriceGaps | undefined;
+	endGaps: PriceGaps;
 
 	kinds: Readonly<Record<ReturnKind, ReturnFigures>>;
 	total: ReturnFigures;
@@ -190,8 +205,11 @@ interface KindValues {
 	// What each kind's value has had taken off it for a tax and a sell fee still to come, which the sources accrue
 	taxes: Record<ReturnKind, WorkingAmount>;
 	fees: Record<ReturnKind, WorkingAmount>;
+}
 
-	withoutRecentPrice: boolean;
+// What each kind is worth on a day, and what was valued without a recent price to say so
+interface DayValues extends KindValues {
+	gaps: PriceGaps;
 }
 
 // The tax still to come and the sell fees at the two ends of a period, which the period's sources take the change in
@@ -389,9 +407,10 @@ const valuesAt = (
 	days: readonly IsoDate[],
 	isOmitted: (securityId: LedgerId, accountId: LedgerId) => boolean,
 	priceStalenessDays: number
-): KindValues[] => {
+): DayValues[] => {
 	const priceHistories = indexPriceHistories(document.prices);
 	const securities = indexSecurities(document.securities);
+	const byTicker = sortSecurities(document.securities);
 	const institutions = indexInstitutions(document.institutions);
 	const valueAdjustmentCategoryIds = categoryIdsWithRole(document.categories, 'value-adjustment');
 	const accounts = new Map(document.accounts.map((account) => {
@@ -406,7 +425,7 @@ const valuesAt = (
 	const outside = new Map<LedgerId, number>();
 	let swept = 0;
 
-	return days.map((day): KindValues => {
+	return days.map((day): DayValues => {
 		while(swept < transactions.length && transactions[swept].date <= day) {
 			const transaction = transactions[swept];
 			const halves = transaction.categoryId !== null && valueAdjustmentCategoryIds.has(transaction.categoryId) ? inside : outside;
@@ -418,7 +437,10 @@ const valuesAt = (
 		const values = zeroByKind();
 		const taxes = zeroByKind();
 		const fees = zeroByKind();
-		let withoutRecentPrice = false;
+
+		// Keyed by security, one held in two accounts being one missing price
+		const atCost = new Set<LedgerId>();
+		const stale = new Map<LedgerId, IsoDate>();
 
 		for(const account of document.accounts) {
 			if(account.openingDate > day || account.type === 'brokerage') {
@@ -457,8 +479,11 @@ const valuesAt = (
 			const price = history ? priceOnOrBefore(history, day) : undefined;
 
 			// At cost before the first price, or at a price older than check 3 allows: either way not measured on the day
-			if(!price || daysBetweenIsoDates(price.date, day) > priceStalenessDays) {
-				withoutRecentPrice = true;
+			if(!price) {
+				atCost.add(security.id);
+			}
+			else if(daysBetweenIsoDates(price.date, day) > priceStalenessDays) {
+				stale.set(security.id, price.date);
 			}
 
 			const institution = account.institutionId === null ? undefined : institutions.get(account.institutionId);
@@ -475,7 +500,22 @@ const valuesAt = (
 			fees[SECURITIES] += valued.sellFee;
 		}
 
-		return { values, taxes, fees, withoutRecentPrice };
+		return {
+			values,
+			taxes,
+			fees,
+			gaps: {
+				day,
+				atCost: byTicker.filter((security) => {
+					return atCost.has(security.id);
+				}),
+				stale: byTicker.flatMap((security) => {
+					const pricedOn = stale.get(security.id);
+
+					return pricedOn === undefined ? [] : [ { security, pricedOn } ];
+				})
+			}
+		};
 	});
 };
 
@@ -693,7 +733,7 @@ export const derivePortfolioReturns = ({ document, walk, today, priceStalenessDa
 	}
 
 	// The file starts from nothing: no value, and no tax or fee still to come
-	const nothing: KindValues = { values: zeroByKind(), taxes: zeroByKind(), fees: zeroByKind(), withoutRecentPrice: false };
+	const nothing: KindValues = { values: zeroByKind(), taxes: zeroByKind(), fees: zeroByKind() };
 
 	const years = periods.map((period, index): ReturnYear => {
 		const firstDay = dayNumber(period.firstDay);
@@ -748,7 +788,8 @@ export const derivePortfolioReturns = ({ document, walk, today, priceStalenessDa
 			firstDay: period.firstDay,
 			lastDay: period.lastDay,
 			partial: !period.firstDay.endsWith('-01-01') || !period.lastDay.endsWith('-12-31'),
-			withoutRecentPrice: after.withoutRecentPrice || before.withoutRecentPrice,
+			startGaps: index === 0 ? undefined : ends[index - 1].gaps,
+			endGaps: after.gaps,
 			kinds,
 			total
 		};

@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 import { DataTable, type DataTableColumn } from 'src/components/common/DataTable';
 import { HintNote } from 'src/components/common/HintNote';
 import { ReturnRate } from 'src/components/returns/ReturnRate';
-import { yearLabel } from 'src/components/returns/ReturnsFormat';
+import { priceGapsNote, yearLabel } from 'src/components/returns/ReturnsFormat';
 import { useFormatter } from 'src/contexts/PreferencesContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
 import { MONEY_SCALES, narrowFromWorkingScale } from 'src/logic/money/Money';
@@ -64,6 +64,7 @@ export const ReturnYearsTable = ({ years, kinds, selectedYear, pointedYear, pric
 			header: t('returns.years.columns.year'),
 			render: (year) => {
 				const label = yearLabel(translator, year);
+				const gapsNote = priceGapsNote(translator, formatter, year, priceStalenessDays);
 
 				return (
 					<span className='returns-screen-kind'>
@@ -77,7 +78,7 @@ export const ReturnYearsTable = ({ years, kinds, selectedYear, pointedYear, pric
 							}}>
 							{label}
 						</button>
-						{year.withoutRecentPrice && <HintNote align='left'>{t('returns.years.withoutRecentPrice', { count: priceStalenessDays })}</HintNote>}
+						{gapsNote !== undefined && <HintNote align='left'>{gapsNote}</HintNote>}
 					</span>
 				);
 			}

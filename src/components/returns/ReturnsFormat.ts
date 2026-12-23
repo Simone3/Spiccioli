@@ -1,9 +1,11 @@
 import type { SpiccioliTranslator } from 'src/i18n/Translations';
-import type { ReturnYear } from 'src/logic/portfolio/Returns';
+import type { Formatter } from 'src/logic/format/Formatter';
+import type { PriceGaps, ReturnYear } from 'src/logic/portfolio/Returns';
 import type { IsoDate } from 'src/types/LedgerTypes';
 
 /**
- * How the Returns screen names a month and a year, which the chart and the table must write the same way.
+ * How the Returns screen names a month and a year, which the chart and the table must write the same way, and how it words what a
+ * year was valued without.
  *
  * **A year the file covers whole is its number**; the first year and the current one are labelled with the months they cover —
  * *2026 · Jan – Dec 21* — so a partial year reads as one wherever it appears. A boundary that falls on the edge of its month is
@@ -68,4 +70,58 @@ export const yearLabel = (translator: SpiccioliTranslator, year: ReturnYear): st
 		from: boundary(year.firstDay, dayOf(year.firstDay) === 1),
 		to: boundary(year.lastDay, isLastDayOfMonth(year.lastDay))
 	});
+};
+
+/**
+ * What is wrong with a year valued without a recent price, and which securities are behind it.
+ *
+ * **One paragraph for each problem the year has and none for a problem it has not**, after a first one saying what they mean for the
+ * year's figures. It is one string, being the name of the control that carries it as well as the words drawn beside it.
+ * @param translator The translator.
+ * @param formatter The formatter, which writes the days.
+ * @param year The year.
+ * @param priceStalenessDays How old a price may be before the value it gives is marked.
+ * @returns The note, or undefined where both ends of the year were valued at recent prices.
+ */
+export const priceGapsNote = (
+	translator: SpiccioliTranslator,
+	formatter: Formatter,
+	year: ReturnYear,
+	priceStalenessDays: number
+): string | undefined => {
+	const { t, formatList } = translator;
+
+	const linesOf = (gaps: PriceGaps | undefined, end: 'start' | 'end'): string[] => {
+		if(!gaps) {
+			return [];
+		}
+
+		const date = formatter.storedDate(gaps.day);
+		const lines: string[] = [];
+
+		if(gaps.atCost.length > 0) {
+			lines.push(t(`returns.years.priceGaps.${end}AtCost`, {
+				date,
+				securities: formatList(gaps.atCost.map((security) => {
+					return security.ticker;
+				}))
+			}));
+		}
+
+		if(gaps.stale.length > 0) {
+			lines.push(t(`returns.years.priceGaps.${end}Stale`, {
+				date,
+				count: priceStalenessDays,
+				securities: formatList(gaps.stale.map(({ security, pricedOn }) => {
+					return t('returns.years.priceGaps.staleSecurity', { ticker: security.ticker, date: formatter.storedDate(pricedOn) });
+				}))
+			}));
+		}
+
+		return lines;
+	};
+
+	const lines = [ ...linesOf(year.startGaps, 'start'), ...linesOf(year.endGaps, 'end') ];
+
+	return lines.length === 0 ? undefined : [ t('returns.years.priceGaps.meaning'), ...lines ].join('\n\n');
 };

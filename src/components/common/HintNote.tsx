@@ -9,6 +9,7 @@ import type { ReactElement } from 'react';
  * is the same words, drawn for whoever is looking. It does nothing when it is pressed: there is nothing behind it but the words.
  *
  * The note is one string and carries no markup, so that it reads the same way to somebody hearing it as to somebody seeing it.
+ * **A line break in it is drawn as one**, which is all the structure a note with several things to say has.
  *
  * **The note is fixed to the window and anchored to its mark**, so a table or a card that scrolls, and so clips what overflows
  * it, never cuts it off: a note on the last row of a table would otherwise open into the table's own edge. **It opens downwards,

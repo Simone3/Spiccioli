@@ -49,7 +49,9 @@
 	color: var(--colors-text-secondary);
 	text-align: left;
 	text-transform: none;
-	white-space: normal;
+
+	/* A note with more than one thing to say breaks its lines itself */
+	white-space: pre-line;
 }
 
 /* Centred on the mark, which is where a note with room on both sides of it goes */

@@ -1,8 +1,8 @@
 import { makeAccount, makeDividend, makeInstitution, makePrice, makeSeededDocument, makeSecurity, makeTrade, makeTransaction } from '../testUtils';
 import { walkPositions } from 'src/logic/investments/Holdings';
 import { MONEY_SCALES, narrowFromWorkingScale } from 'src/logic/money/Money';
-import { derivePortfolioReturns, RETURN_KINDS, type PortfolioReturns, type ReturnYear } from 'src/logic/portfolio/Returns';
-import type { LedgerDocument } from 'src/types/LedgerTypes';
+import { derivePortfolioReturns, RETURN_KINDS, type PortfolioReturns, type PriceGaps, type ReturnYear } from 'src/logic/portfolio/Returns';
+import type { LedgerDocument, Trade } from 'src/types/LedgerTypes';
 
 /**
  * Returns on the whole portfolio ([§11.9]).
@@ -60,6 +60,24 @@ const yearOf = (returns: PortfolioReturns, year: number): ReturnYear => {
 	}
 
 	return found;
+};
+
+// What a year was valued without a recent price for, one line per security and end, in the order the note states them
+const gapsOf = (year: ReturnYear): string[] => {
+	const linesOf = (end: string, gaps: PriceGaps | undefined): string[] => {
+		return gaps === undefined ?
+			[] :
+			[
+				...gaps.atCost.map((security) => {
+					return `${end} ${gaps.day}: ${security.ticker} at cost`;
+				}),
+				...gaps.stale.map(({ security, pricedOn }) => {
+					return `${end} ${gaps.day}: ${security.ticker} from ${pricedOn}`;
+				})
+			];
+	};
+
+	return [ ...linesOf('start', year.startGaps), ...linesOf('end', year.endGaps) ];
 };
 
 // The accounts a broker is recorded as, both opened the day before the year being measured
@@ -273,10 +291,10 @@ describe('a year', () => {
 		// The year it was bought ends on its cost — the commission inside it, no fee row standing against it here, and no fee or tax
 		// estimated on a holding nobody priced — and the year it was first priced starts on that cost and takes the whole movement
 		// since, less the fee and the tax the price now carries
-		expect(yearOf(returns, 2024).withoutRecentPrice).toBe(false);
-		expect(yearOf(returns, 2025).withoutRecentPrice).toBe(true);
+		expect(gapsOf(yearOf(returns, 2024))).toEqual([]);
+		expect(gapsOf(yearOf(returns, 2025))).toEqual([ 'end 2025-12-31: SWDA at cost' ]);
 		expect(cents(yearOf(returns, 2025).kinds.securities.gain)).toBe(500);
-		expect(yearOf(returns, 2026).withoutRecentPrice).toBe(true);
+		expect(gapsOf(yearOf(returns, 2026))).toEqual([ 'start 2025-12-31: SWDA at cost', 'end 2026-03-31: SWDA from 2026-02-01' ]);
 		expect(cents(yearOf(returns, 2026).kinds.securities.gain)).toBe(27824);
 		expect(yearOf(returns, 2026).partial).toBe(true);
 	});
@@ -295,11 +313,42 @@ describe('a year', () => {
 		const returns = returnsOf(document, '2026-12-31');
 
 		// 2025 ends on a price from January; 2026 starts there and ends eleven days after a fresh one
-		expect(yearOf(returns, 2025).withoutRecentPrice).toBe(true);
-		expect(yearOf(returns, 2026).withoutRecentPrice).toBe(true);
-		expect(returnsOf(document, '2027-01-10').years.find((year) => {
-			return year.year === 2027;
-		})?.withoutRecentPrice).toBe(false);
+		expect(gapsOf(yearOf(returns, 2025))).toEqual([ 'end 2025-12-31: SWDA from 2025-01-03' ]);
+		expect(gapsOf(yearOf(returns, 2026))).toEqual([ 'start 2025-12-31: SWDA from 2025-01-03' ]);
+		expect(gapsOf(yearOf(returnsOf(document, '2027-01-10'), 2027))).toEqual([]);
+	});
+
+	test('names every security behind the mark by ticker, once however many accounts hold it, and none that was sold by then', () => {
+		const buy = (id: string, securityId: string, accountId = 'dossier'): Trade => {
+			return makeTrade({ ...purchase, id, securityId, accountId });
+		};
+
+		const returns = returnsOf(returnsDocument({
+			accounts: [ current, dossier, makeAccount({ ...dossier, id: 'second', name: 'Secondo dossier' }) ],
+			securities: [ 'VWCE', 'SWDA', 'EIMI', 'SOLD' ].map((ticker) => {
+				return makeSecurity({ id: ticker.toLowerCase(), ticker, type: 'stock-etf', taxRate: 2600 });
+			}),
+			prices: [
+				...[ 'vwce', 'swda', 'sold' ].map((securityId) => {
+					return makePrice({ securityId, date: '2026-01-02', value: 100 * UNITS });
+				}),
+				makePrice({ securityId: 'eimi', date: '2025-03-15', value: 100 * UNITS })
+			],
+			trades: [
+				buy('vwce', 'vwce'),
+				buy('swda', 'swda'),
+				buy('swda-again', 'swda', 'second'),
+				buy('eimi', 'eimi'),
+				buy('sold', 'sold'),
+				makeTrade({ ...purchase, id: 'sale', kind: 'sale', securityId: 'sold', date: '2025-06-03' })
+			]
+		}), '2026-01-10');
+
+		expect(gapsOf(yearOf(returns, 2025))).toEqual([
+			'end 2025-12-31: SWDA at cost',
+			'end 2025-12-31: VWCE at cost',
+			'end 2025-12-31: EIMI from 2025-03-15'
+		]);
 	});
 });
 

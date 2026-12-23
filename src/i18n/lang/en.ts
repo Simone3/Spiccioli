@@ -352,9 +352,21 @@ export const EN_TRANSLATIONS = {
 				gain: 'Gain'
 			},
 			select: 'Show {year} in detail',
-			withoutRecentPrice: {
-				one: 'At least one holding is valued at the start or the end of this year without a recent price: at what it cost, having none yet, or at one more than 1 day older than that day. Part of this year’s movement may belong to the years around it.',
-				other: 'At least one holding is valued at the start or the end of this year without a recent price: at what it cost, having none yet, or at one more than {count} days older than that day. Part of this year’s movement may belong to the years around it.'
+
+			// The note on a year valued without a recent price: what it means, then one line for each problem that year has
+			priceGaps: {
+				meaning: 'Part of this year’s movement may belong to the years around it, some holdings having had no recent price to be valued at.',
+				startAtCost: 'At the start ({date}), valued at cost, having no price yet: {securities}.',
+				endAtCost: 'At the end ({date}), valued at cost, having no price yet: {securities}.',
+				startStale: {
+					one: 'At the start ({date}), valued at a price more than 1 day old: {securities}.',
+					other: 'At the start ({date}), valued at a price more than {count} days old: {securities}.'
+				},
+				endStale: {
+					one: 'At the end ({date}), valued at a price more than 1 day old: {securities}.',
+					other: 'At the end ({date}), valued at a price more than {count} days old: {securities}.'
+				},
+				staleSecurity: '{ticker} (from {date})'
 			}
 		},
 
