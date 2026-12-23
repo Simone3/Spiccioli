@@ -20,8 +20,8 @@ import type { LedgerDocument } from 'src/types/LedgerTypes';
 import type { Preferences } from 'src/types/PreferencesTypes';
 
 /**
- * The fifteen checks. A check is exercised through the whole run rather than on its own, because what the specification fixes is
- * as much about the other fourteen staying quiet as about the one that fires.
+ * The sixteen checks. A check is exercised through the whole run rather than on its own, because what the specification fixes is
+ * as much about the other fifteen staying quiet as about the one that fires.
  *
  * **Today is passed in**, so every age here is a fact about the file rather than about the day the suite runs.
  */
@@ -41,6 +41,11 @@ const run = (records: Partial<LedgerDocument>, preferences: Preferences = DEFAUL
 		formatter: createFormatter(preferences),
 		today: TODAY
 	});
+};
+
+// An amount as the entries write it
+const amount = (cents: number, explicitSign?: boolean): string => {
+	return createFormatter(DEFAULT_PREFERENCES).amount(cents, explicitSign);
 };
 
 const check = (results: readonly CheckResult[], id: CheckId): CheckResult => {
@@ -64,7 +69,7 @@ const failingIds = (results: readonly CheckResult[]): CheckId[] => {
 };
 
 describe('the run as a whole', () => {
-	it('returns all fifteen, in the order of the specification, on a file with nothing in it', () => {
+	it('returns all sixteen, in the order of the specification, on a file with nothing in it', () => {
 		const results = run({});
 
 		expect(results.map((result) => {
@@ -82,7 +87,7 @@ describe('the run as a whole', () => {
 
 	it('counts failing checks and never the records they name between them', () => {
 		const results = run({
-			accounts: [ makeAccount() ],
+			accounts: [ makeAccount({ actualBalance: 91500 }) ],
 			transactions: [
 				makeTransaction({ id: 'one', categoryId: null }),
 				makeTransaction({ id: 'two', categoryId: null, insertionSeq: 2 })
@@ -543,6 +548,62 @@ describe('check 15 — dividend transactions match dividends', () => {
 			return [ side.key, side.total ];
 		})).toEqual([ [ 'transactions', 1 ], [ 'dividends', 1 ] ]);
 		expect(result.sides[1].entries[0].text).toContain('€ 14,00 after tax');
+	});
+});
+
+describe('check 16 — account balances match the bank', () => {
+	const institutions = [ makeInstitution() ];
+
+	it('passes when the opening balance and the transactions come to the actual balance, and states how many it compared', () => {
+		const result = check(run({
+			institutions,
+			accounts: [ makeAccount({ openingBalance: 100000, actualBalance: 95750 }) ],
+			transactions: [ makeTransaction({ amount: -4250 }) ]
+		}), 'accountBalancesMatch');
+
+		expect(result.passed).toBe(true);
+		expect(result.reach).toBe('1 balance');
+	});
+
+	it('names the account with both balances and the signed difference, and links to it', () => {
+		const result = check(run({
+			institutions,
+			accounts: [ makeAccount({ openingBalance: 100000, actualBalance: 90000 }) ],
+			transactions: [ makeTransaction({ amount: -4250 }) ]
+		}), 'accountBalancesMatch');
+
+		expect(result.passed).toBe(false);
+		expect(result.sides[0].entries[0].text).toBe(
+			`Fineco · Conto Corrente — actual balance ${amount(90000)}, transactions come to ${amount(95750)}, difference ${amount(-5750, true)}`
+		);
+		expect(result.sides[0].entries[0].link).toEqual({ screen: 'accounts', accountId: 'account-1' });
+	});
+
+	it('compares a balance nobody has typed as the zero it is', () => {
+		const untouched = makeAccount({ openingBalance: 100000, actualBalance: 0 });
+		const empty = makeAccount({ openingBalance: 0, actualBalance: 0 });
+
+		expect(check(run({ institutions, accounts: [ untouched ] }), 'accountBalancesMatch').passed).toBe(false);
+		expect(check(run({ institutions, accounts: [ empty ] }), 'accountBalancesMatch').passed).toBe(true);
+	});
+
+	it('compares a pension fund before its exit tax', () => {
+		const fund = makeAccount({ type: 'pension-fund', exitTaxRate: 1500, openingBalance: 100000, actualBalance: 100000 });
+
+		expect(check(run({ institutions, accounts: [ fund ] }), 'accountBalancesMatch').passed).toBe(true);
+	});
+
+	it('reads closed accounts and leaves brokerage ones out', () => {
+		const result = check(run({
+			institutions,
+			accounts: [
+				makeAccount({ openingBalance: 100000, actualBalance: 0, closingDate: '2026-06-30' }),
+				makeAccount({ id: 'account-2', name: 'Titoli', type: 'brokerage', openingBalance: 0, actualBalance: 0 })
+			]
+		}), 'accountBalancesMatch');
+
+		expect(result.reach).toBe('1 balance');
+		expect(result.sides[0].total).toBe(1);
 	});
 });
 

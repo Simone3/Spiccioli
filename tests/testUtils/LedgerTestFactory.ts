@@ -44,6 +44,7 @@ export const makeAccount = (overrides: Partial<Account> = {}): Account => {
 		institutionId: 'institution-1',
 		type: 'current-account',
 		openingBalance: 100000,
+		actualBalance: 100000,
 		exitTaxRate: null,
 		openingDate: '2016-01-01',
 		closingDate: null,

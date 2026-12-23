@@ -136,6 +136,11 @@ const makeSchema1Document = (mutate: (raw: Record<string, unknown>) => void = ()
 		raw.schemaVersion = 1;
 		raw.categories = categories;
 		delete raw.dividends;
+
+		for(const account of raw.accounts as Record<string, unknown>[]) {
+			delete account.actualBalance;
+		}
+
 		mutate(raw);
 	});
 };
@@ -163,6 +168,19 @@ describe('the upgrade to schema 2', () => {
 		if(result.outcome === 'upgraded') {
 			expect(result.document.schemaVersion).toBe(2);
 			expect(result.document.categories).toEqual(createSeededCategories(translator));
+		}
+	});
+
+	test('starts every account on an actual balance of zero, a schema 1 file having recorded none', () => {
+		const result = upgradeLedgerDocument({ rawDocument: schema1Document(), fromSchemaVersion: 1, translator });
+
+		expect(result.outcome).toBe('upgraded');
+
+		if(result.outcome === 'upgraded') {
+			expect(result.document.accounts.length).toBeGreaterThan(0);
+			expect(result.document.accounts.every((account) => {
+				return account.actualBalance === 0;
+			})).toBe(true);
 		}
 	});
 

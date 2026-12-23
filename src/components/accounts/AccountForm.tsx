@@ -35,6 +35,7 @@ export interface AccountFormValues {
 	institutionId: LedgerId | null;
 	type: AccountType;
 	openingBalance: number;
+	actualBalance: number;
 	exitTaxRate: number | null;
 	openingDate: IsoDate;
 	closingDate: IsoDate | null;
@@ -65,6 +66,7 @@ export const AccountForm = ({ account, onSave, onCancel }: AccountFormProps): Re
 	const [ institutionId, setInstitutionId ] = useState<string>(account?.institutionId ?? '');
 	const [ type, setType ] = useState<AccountType>(account?.type ?? DEFAULT_ACCOUNT_TYPE);
 	const [ openingBalance, setOpeningBalance ] = useState<number | undefined>(account?.openingBalance ?? 0);
+	const [ actualBalance, setActualBalance ] = useState<number | undefined>(account?.actualBalance ?? 0);
 	const [ exitTaxRate, setExitTaxRate ] = useState<number | undefined>(account?.exitTaxRate ?? undefined);
 	const [ openingDate, setOpeningDate ] = useState<IsoDate | undefined>(account?.openingDate);
 	const [ closingDate, setClosingDate ] = useState<IsoDate | undefined>(account?.closingDate ?? undefined);
@@ -100,6 +102,7 @@ export const AccountForm = ({ account, onSave, onCancel }: AccountFormProps): Re
 
 		if(next === 'brokerage') {
 			setOpeningBalance(0);
+			setActualBalance(0);
 		}
 
 		setExitTaxRate(next === 'pension-fund' ? DEFAULT_EXIT_TAX_RATE : undefined);
@@ -123,6 +126,7 @@ export const AccountForm = ({ account, onSave, onCancel }: AccountFormProps): Re
 		!isNameTaken &&
 		(isCash || institutionId !== '') &&
 		openingBalance !== undefined &&
+		actualBalance !== undefined &&
 		(!isPensionFund || exitTaxRate !== undefined) &&
 		openingDate !== undefined &&
 		!isClosingBeforeOpening;
@@ -143,7 +147,7 @@ export const AccountForm = ({ account, onSave, onCancel }: AccountFormProps): Re
 		}) ];
 
 	const save = (): void => {
-		if(!canSave || openingBalance === undefined || openingDate === undefined) {
+		if(!canSave || openingBalance === undefined || actualBalance === undefined || openingDate === undefined) {
 			return;
 		}
 
@@ -152,6 +156,7 @@ export const AccountForm = ({ account, onSave, onCancel }: AccountFormProps): Re
 			institutionId: isCash ? null : institutionId,
 			type,
 			openingBalance,
+			actualBalance,
 			exitTaxRate: isPensionFund ? exitTaxRate ?? null : null,
 			openingDate,
 			closingDate: closingDate ?? null,
@@ -214,6 +219,18 @@ export const AccountForm = ({ account, onSave, onCancel }: AccountFormProps): Re
 					required
 					disabled={isBrokerage}
 					onChange={setOpeningBalance}/>
+			</FormField>
+
+			<FormField
+				label={t('accounts.form.actualBalance')}
+				hint={isBrokerage ? t('accounts.form.actualBalanceBrokerage') : t('accounts.form.actualBalanceHint')}>
+				<AmountField
+					value={actualBalance}
+					label={t('accounts.form.actualBalance')}
+					allowNegative
+					required
+					disabled={isBrokerage}
+					onChange={setActualBalance}/>
 			</FormField>
 
 			{isPensionFund && (

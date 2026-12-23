@@ -10,11 +10,12 @@ import type { Account, Institution, LedgerId } from 'src/types/LedgerTypes';
 /**
  * Every account ever opened, in the order the specification fixes, with the two counts that say whether a row can be deleted.
  *
- * **Five columns are em-dashed on the types that cannot carry them**: a `Brokerage` account has no opening balance and no
- * transactions, every cash account has no trades, every type but `Pension fund` has no exit tax, and a `Cash` account has no
+ * **Six columns are em-dashed on the types that cannot carry them**: a `Brokerage` account has no opening balance, no actual
+ * balance and no transactions, every cash account has no trades, every type but `Pension fund` has no exit tax, and a `Cash` account has no
  * institution. An em dash here is a field that cannot be filled rather than one nobody got round to.
  *
- * **There is no balance column.** Balances are what the Portfolio screen is for.
+ * **There is no column for the derived balance.** Balances are what the Portfolio screen is for. The actual balance is what the
+ * user typed off the bank's site, shown as it was entered.
  */
 
 export interface AccountsTableProps {
@@ -84,6 +85,14 @@ export const AccountsTable = ({ accounts, institutions, usage, summary, onEdit, 
 			numeric: true,
 			render: (account): ReactNode => {
 				return isCashAccountType(account.type) ? formatter.amount(account.openingBalance) : notApplicable;
+			}
+		},
+		{
+			key: 'actualBalance',
+			header: t('accounts.columns.actualBalance'),
+			numeric: true,
+			render: (account): ReactNode => {
+				return isCashAccountType(account.type) ? formatter.amount(account.actualBalance) : notApplicable;
 			}
 		},
 		{

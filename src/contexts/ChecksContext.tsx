@@ -8,7 +8,7 @@ import { countFailingChecks, runChecks, type CheckResult } from 'src/logic/check
 import { deriveMatching, type DerivedMatching } from 'src/logic/checks/Matching';
 
 /**
- * The one place the fourteen checks are run, and the one place the five pairings are derived.
+ * The one place the sixteen checks are run, and the one place the five pairings are derived.
  *
  * **They run at startup and after every change, debounced**: a change schedules a run rather than performing one, and a run
  * already scheduled is superseded by the next. Typing in a cell produces one run when the typing stops, not one per keystroke.
@@ -24,7 +24,7 @@ import { deriveMatching, type DerivedMatching } from 'src/logic/checks/Matching'
 
 export interface ChecksContextValue {
 
-	// The fourteen, always all of them and always in the order of the specification's table. Undefined before the first run.
+	// The sixteen, always all of them and always in the order of the specification's table. Undefined before the first run.
 	results: readonly CheckResult[] | undefined;
 
 	// A count of failing checks, never of the records they name between them. Zero until the first run has landed.
@@ -108,7 +108,7 @@ export const ChecksProvider = ({ children }: { children: ReactNode }): ReactElem
 
 /**
  * Reads the checks.
- * @returns The fourteen results, how many are failing, and the pairings they were computed from.
+ * @returns The sixteen results, how many are failing, and the pairings they were computed from.
  */
 export const useChecks = (): ChecksContextValue => {
 	const value = useContext(ChecksContext);

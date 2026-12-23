@@ -80,7 +80,8 @@ const buildSampleLedger = () => {
 		],
 
 		// "institutionId" is null only on a cash account, "exitTaxRate" is set only on a pension fund, and "openingBalance" is always 0
-		// on a brokerage account, whose worth is the securities held in it
+		// on a brokerage account, whose worth is the securities held in it. "actualBalance" is what the bank says the account holds, which
+		// check 16 compares with the opening balance plus the transactions, and is always 0 on a brokerage account too
 		accounts: [
 			{
 				id: CURRENT_ACCOUNT,
@@ -88,6 +89,7 @@ const buildSampleLedger = () => {
 				institutionId: FINECO,
 				type: 'current-account',
 				openingBalance: 250000,
+				actualBalance: -20300,
 				exitTaxRate: null,
 				openingDate: '2016-03-01',
 				closingDate: null,
@@ -99,6 +101,7 @@ const buildSampleLedger = () => {
 				institutionId: null,
 				type: 'cash',
 				openingBalance: 12000,
+				actualBalance: 8800,
 				exitTaxRate: null,
 				openingDate: '2016-03-01',
 				closingDate: null,
@@ -110,6 +113,7 @@ const buildSampleLedger = () => {
 				institutionId: FINECO,
 				type: 'brokerage-cash',
 				openingBalance: 0,
+				actualBalance: 369317,
 				exitTaxRate: null,
 				openingDate: '2019-06-14',
 				closingDate: null,
@@ -121,6 +125,7 @@ const buildSampleLedger = () => {
 				institutionId: FINECO,
 				type: 'brokerage',
 				openingBalance: 0,
+				actualBalance: 0,
 				exitTaxRate: null,
 				openingDate: '2019-06-14',
 				closingDate: null,
@@ -132,6 +137,7 @@ const buildSampleLedger = () => {
 				institutionId: INTESA,
 				type: 'pension-fund',
 				openingBalance: 1500000,
+				actualBalance: 1500000,
 				exitTaxRate: 1500,
 				openingDate: '2018-01-15',
 				closingDate: null,

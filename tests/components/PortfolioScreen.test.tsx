@@ -307,7 +307,7 @@ describe('the Portfolio screen', () => {
 			transactions: [ makeTransaction({ id: 'one', accountId: 'current', date: '2026-08-01', description: 'ADDEBITO DIVERSI', categoryId: null }) ]
 		}));
 
-		expect(await screen.findByText('2 checks are failing.')).toBeInTheDocument();
+		expect(await screen.findByText('3 checks are failing.')).toBeInTheDocument();
 
 		await userEvent.click(screen.getByRole('link', { name: 'Review' }));
 		expect(await screen.findByRole('heading', { name: 'Checks', level: 1 })).toBeInTheDocument();

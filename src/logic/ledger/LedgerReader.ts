@@ -74,7 +74,7 @@ export type LedgerReadResult = {
 
 const INSTITUTION_KEYS = [ 'id', 'name', 'defaultSellFee', 'notes' ] as const;
 
-const ACCOUNT_KEYS = [ 'id', 'name', 'institutionId', 'type', 'openingBalance', 'exitTaxRate', 'openingDate', 'closingDate', 'notes' ] as const;
+const ACCOUNT_KEYS = [ 'id', 'name', 'institutionId', 'type', 'openingBalance', 'actualBalance', 'exitTaxRate', 'openingDate', 'closingDate', 'notes' ] as const;
 
 const SECURITY_KEYS = [ 'id', 'isin', 'ticker', 'exchange', 'name', 'type', 'taxRate', 'notes' ] as const;
 
@@ -193,6 +193,7 @@ const readAccount = (record: Record<string, unknown>, context: LedgerFieldContex
 		institutionId: readNullableIdentifier(record, 'institutionId', context),
 		type: readEnum(record, 'type', ACCOUNT_TYPES, 'AccountType', context),
 		openingBalance: readInteger(record, 'openingBalance', context),
+		actualBalance: readInteger(record, 'actualBalance', context),
 		exitTaxRate: readNullableInteger(record, 'exitTaxRate', context),
 		openingDate: readDate(record, 'openingDate', context),
 		closingDate: readNullableDate(record, 'closingDate', context),

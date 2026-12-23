@@ -100,6 +100,30 @@ describe('the Accounts screen', () => {
 		expect(openingBalance).toHaveValue('0,00');
 	});
 
+	test('starts the actual balance at zero, records the one typed, and has none on a Brokerage account', async() => {
+		await openAccounts(withRecords({ institutions: [ makeInstitution() ], accounts: [ makeAccount({ openingBalance: 100000, actualBalance: 0 }) ] }));
+		await userEvent.click(screen.getByRole('button', { name: 'What can be done to Conto Corrente' }));
+		await userEvent.click(screen.getByRole('menuitem', { name: 'Edit' }));
+
+		const actualBalance = screen.getByRole('textbox', { name: 'Actual balance' });
+
+		expect(actualBalance).toHaveValue('0,00');
+
+		await userEvent.clear(actualBalance);
+
+		expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+
+		await userEvent.type(actualBalance, '1234,56');
+		await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+		expect(screen.getByRole('cell', { name: '€ 1.234,56' })).toBeInTheDocument();
+
+		await userEvent.click(screen.getByRole('button', { name: 'Add account' }));
+		await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Type' }), 'brokerage');
+
+		expect(screen.getByRole('textbox', { name: 'Actual balance' })).toBeDisabled();
+	});
+
 	test('refuses a second account of one name at one institution, and disables the save', async() => {
 		await openAccounts(withRecords({ institutions: [ makeInstitution() ], accounts: [ makeAccount() ] }));
 		await userEvent.click(screen.getByRole('button', { name: 'Add account' }));

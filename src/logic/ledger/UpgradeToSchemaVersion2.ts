@@ -4,7 +4,7 @@ import type { CategoryRole, LedgerId } from 'src/types/LedgerTypes';
 
 /**
  * Schema 1 to schema 2: *Interest, dividends & bonuses* is split into *Interest*, *Dividends* and *Bonuses & cashback*, and
- * the file gains the dividend records it had no room for.
+ * the file gains the dividend records and the actual balance of an account, neither of which it had room for.
  *
  * **Two of the three carry a role of their own** — `interest` and `dividends` — where the retired category carried one role,
  * `interest-and-dividends`, that schema 2 no longer has. **Bonuses & cashback carries none**: a cashback is a discount on spending
@@ -16,6 +16,9 @@ import type { CategoryRole, LedgerId } from 'src/types/LedgerTypes';
  * **Everything that pointed at the retired category moves to *Bonuses & cashback***, transactions and rules alike and whatever
  * their category source, and the two other categories arrive empty: the file cannot say which of its rows were interest and
  * which were dividends, so it says none were and leaves the user to move them.
+ *
+ * **Every account arrives with an actual balance of zero**, a schema 1 file having recorded none, so check 16 fails on each one
+ * whose derived balance is not zero until the real figure is typed.
  *
  * **The step is written against schema 2 and nothing later.** It carries its own copy of the report order that version reads
  * rather than the seed's, so that a schema 3 renumbering the categories again does not change what this step writes; the
@@ -106,6 +109,22 @@ const repoint = (records: unknown): { records: unknown; moved: number } => {
 	return { records: repointed, moved };
 };
 
+/**
+ * Gives every account the actual balance schema 2 added, which starts at zero.
+ * An account that somehow holds the key keeps what it holds, for the validation after the upgrade to judge.
+ * @param accounts The accounts, as the file holds them.
+ * @returns The accounts, each carrying the key.
+ */
+const addActualBalances = (accounts: unknown): unknown => {
+	if(!Array.isArray(accounts)) {
+		return accounts;
+	}
+
+	return accounts.map((account: unknown) => {
+		return isRecord(account) ? { actualBalance: 0, ...account } : account;
+	});
+};
+
 export const UPGRADE_TO_SCHEMA_VERSION_2: LedgerUpgradeStep = {
 	fromSchemaVersion: 1,
 	toSchemaVersion: 2,
@@ -169,6 +188,7 @@ export const UPGRADE_TO_SCHEMA_VERSION_2: LedgerUpgradeStep = {
 			rawDocument: {
 				...rawDocument,
 				schemaVersion: 2,
+				accounts: addActualBalances(rawDocument.accounts),
 				categories: Array.isArray(rawDocument.categories) ? kept : rawDocument.categories,
 				transactions: transactions.records,
 				rules: rules.records,

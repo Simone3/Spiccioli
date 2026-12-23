@@ -7,7 +7,7 @@ import { useTranslator } from 'src/i18n/TranslationContext';
 import type { CheckResult, CheckSide } from 'src/logic/checks/Checks';
 
 /**
- * Checks: the fourteen, in the order of [§9], failing and passing alike.
+ * Checks: the sixteen, in the order of [§9], failing and passing alike.
  *
  * **This screen is never empty.** A check with nothing to examine passes and says so — “0 payslips” — which is why every passing
  * check states its reach, and why a check that passed because there was nothing there is distinguishable from one that passed

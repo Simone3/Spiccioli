@@ -1,5 +1,5 @@
 import { CHECKS_CONFIG } from 'src/config/AppConfig';
-import { formatAccountName, indexInstitutions, isAccountClosed, sortAccounts } from 'src/logic/accounts/Accounts';
+import { formatAccountName, indexInstitutions, isAccountClosed, isCashAccountType, sortAccounts } from 'src/logic/accounts/Accounts';
 import { categoryIdsWithRole, indexCategories, isReceiptMissing, isReceiptTracked } from 'src/logic/categories/Categories';
 import { addDaysToIsoDate, addMonthsToIsoDate, daysBetweenIsoDates } from 'src/logic/checks/CheckDates';
 import { formatPensionPeriod, payslipWindow, pensionFigureKey, pensionPeriodWindow, type DerivedMatching, type MatchWindow, type PensionClaim, type PensionPeriod } from 'src/logic/checks/Matching';
@@ -26,7 +26,7 @@ import type {
 import type { Preferences } from 'src/types/PreferencesTypes';
 
 /**
- * The fifteen checks of [§9], in the order that document puts them in.
+ * The sixteen checks of [§9], in the order that document puts them in.
  *
  * **Two states only, pass or fail.** There is no warning tier, nothing sorts a failure to the top, and **a check never prevents
  * anything**: it reports what the file holds and the record is written either way.
@@ -50,7 +50,7 @@ import type { Preferences } from 'src/types/PreferencesTypes';
  * the setting that decided it rather than a number the reader has to go and look for.
  */
 
-// The fifteen, in the order of the specification's table. The screen draws them in this order, failing and passing alike.
+// The sixteen, in the order of the specification's table. The screen draws them in this order, failing and passing alike.
 export const CHECK_IDS = [
 	'transfersBalance',
 	'transactionsCategorised',
@@ -66,7 +66,8 @@ export const CHECK_IDS = [
 	'recordsWithinAccountLife',
 	'receiptTrackedHaveState',
 	'noOverduePendingReceipt',
-	'dividendsMatch'
+	'dividendsMatch',
+	'accountBalancesMatch'
 ] as const;
 
 export type CheckId = typeof CHECK_IDS[number];
@@ -177,7 +178,7 @@ export interface ChecksOptions {
 
 /**
  * How a check writes the records it names: the same way the rest of the application writes them — *Institution · Account*, the
- * amount with its sign, the day in the preferred format. Built once per run, because every one of the fifteen reads it.
+ * amount with its sign, the day in the preferred format. Built once per run, because every one of the sixteen reads it.
  */
 interface CheckNaming {
 	accountName: (accountId: LedgerId) => string;
@@ -489,7 +490,7 @@ const tradeWindowRuns = (context: CheckContext): DescriptionRuns => {
 /**
  * What one check's sentence leaves to a placeholder: the thresholds it states, each read out of the preferences and each
  * carrying the way back to the one that set it. **A check that states none hands back nothing**, and its sentence is one run.
- * @param id Which of the fifteen.
+ * @param id Which of the sixteen.
  * @param context What the check reads.
  * @returns The fragments, by the name the sentence calls each one.
  */
@@ -534,7 +535,7 @@ const descriptionFragments = (id: CheckId, context: CheckContext): Record<string
  * **Every threshold a check states is the preference that set it**, so it is written as its own run and is followed to Settings
  * rather than repeated there in prose. A day count is a plural entry and a window of zero days is its own wording, so “1 days”
  * and “up to 0 days” cannot be written.
- * @param id Which of the fifteen.
+ * @param id Which of the sixteen.
  * @param context What the check reads.
  * @returns The sentence, in runs, keyed for the screen that draws it.
  */
@@ -936,20 +937,12 @@ const checkPensionFundRevalued = (context: CheckContext): CheckOutcome => {
 };
 
 /**
- * Check 11. **What it states is that nothing derivable is left in the account.**
- *
- * A cash account is empty when its opening balance and its transactions come to nothing; a brokerage account is empty when no
- * holding is derived in it. **An oversold position yields no holding at all**, so a brokerage account whose position went below
- * zero passes here — deliberately, checks 8 and 9 already failing on the same account and already naming the trade.
- * @param context What the check reads.
- * @returns The result.
+ * What each account's opening balance and transactions come to, which is the balance a bank would state: **no exit tax is taken
+ * off a pension fund**, that being an estimate rather than money that left.
+ * @param document The ledger.
+ * @returns One balance per account, closed ones included.
  */
-const checkClosedAccountsEmpty = (context: CheckContext): CheckOutcome => {
-	const { document, translator, formatter, walk } = context;
-	const { accountName } = context.naming;
-	const closed = sortAccounts(document.accounts.filter(isAccountClosed), document.institutions);
-	const reach = translator.t('checks.reach.closedAccounts', { count: closed.length });
-
+const sumAccountBalances = (document: LedgerDocument): Map<LedgerId, Cents> => {
 	const balances = new Map<LedgerId, Cents>();
 
 	for(const account of document.accounts) {
@@ -964,6 +957,25 @@ const checkClosedAccountsEmpty = (context: CheckContext): CheckOutcome => {
 		}
 	}
 
+	return balances;
+};
+
+/**
+ * Check 11. **What it states is that nothing derivable is left in the account.**
+ *
+ * A cash account is empty when its opening balance and its transactions come to nothing; a brokerage account is empty when no
+ * holding is derived in it. **An oversold position yields no holding at all**, so a brokerage account whose position went below
+ * zero passes here — deliberately, checks 8 and 9 already failing on the same account and already naming the trade.
+ * @param context What the check reads.
+ * @returns The result.
+ */
+const checkClosedAccountsEmpty = (context: CheckContext): CheckOutcome => {
+	const { document, translator, formatter, walk } = context;
+	const { accountName } = context.naming;
+	const closed = sortAccounts(document.accounts.filter(isAccountClosed), document.institutions);
+	const reach = translator.t('checks.reach.closedAccounts', { count: closed.length });
+
+	const balances = sumAccountBalances(document);
 	const heldQuantity = new Map<LedgerId, number>();
 
 	for(const position of walk.positions.values()) {
@@ -1216,9 +1228,54 @@ const checkDividendsMatch = (context: CheckContext): CheckOutcome => {
 };
 
 /**
- * The fifteen checks over a file.
+ * Check 16. **The one check that reads a figure from outside the file**: the balance the user typed off the bank's site, against
+ * the one the opening balance and the transactions come to.
+ *
+ * **A balance nobody has typed is a zero and is compared as one**, and brokerage accounts are the only ones left out. The
+ * difference stated is the actual balance less the derived one, so it carries the sign of the money the transactions are missing.
+ * @param context What the check reads.
+ * @returns The result.
+ */
+const checkAccountBalancesMatch = (context: CheckContext): CheckOutcome => {
+	const { document, translator, formatter } = context;
+	const { accountName } = context.naming;
+	const balances = sumAccountBalances(document);
+	const entries: CheckEntry[] = [];
+
+	const compared = sortAccounts(document.accounts.filter((account) => {
+		return isCashAccountType(account.type);
+	}), document.institutions);
+
+	for(const account of compared) {
+		const derived = balances.get(account.id) ?? 0;
+
+		if(derived !== account.actualBalance) {
+			entries.push({
+				key: account.id,
+				text: translator.t('checks.entries.balanceMismatch', {
+					account: accountName(account.id),
+					actual: formatter.amount(account.actualBalance),
+					derived: formatter.amount(derived),
+					difference: formatter.amount(account.actualBalance - derived, true)
+				}),
+				link: { screen: 'accounts', accountId: account.id }
+			});
+		}
+	}
+
+	const reach = translator.t('checks.reach.balances', { count: compared.length });
+
+	if(entries.length === 0) {
+		return { id: 'accountBalancesMatch', passed: true, reach, sides: [] };
+	}
+
+	return { id: 'accountBalancesMatch', passed: false, reach, sides: [ buildSide('accounts', undefined, entries) ] };
+};
+
+/**
+ * The sixteen checks over a file.
  * @param options Everything a check reads.
- * @returns The fifteen results, always all of them and always in the order of the specification's table.
+ * @returns The sixteen results, always all of them and always in the order of the specification's table.
  */
 export const runChecks = (options: ChecksOptions): CheckResult[] => {
 	const accounts = new Map(options.document.accounts.map((account) => {
@@ -1248,16 +1305,17 @@ export const runChecks = (options: ChecksOptions): CheckResult[] => {
 		checkRecordsWithinAccountLife(context),
 		checkReceiptTrackedHaveState(context),
 		checkNoOverduePendingReceipt(context),
-		checkDividendsMatch(context)
+		checkDividendsMatch(context),
+		checkAccountBalancesMatch(context)
 	].map((outcome) => {
 		return { ...outcome, description: describeCheck(outcome.id, context) };
 	});
 };
 
 /**
- * How many of the fifteen are failing, which is what the sidebar badge counts.
+ * How many of the sixteen are failing, which is what the sidebar badge counts.
  * **The badge is a count of failing checks** and never of the records they name between them.
- * @param results The fifteen results.
+ * @param results The sixteen results.
  * @returns How many failed.
  */
 export const countFailingChecks = (results: readonly CheckResult[]): number => {

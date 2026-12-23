@@ -43,6 +43,7 @@ const writeAccount = (account: Account): unknown => {
 		institutionId: account.institutionId,
 		type: account.type,
 		openingBalance: account.openingBalance,
+		actualBalance: account.actualBalance,
 		exitTaxRate: account.exitTaxRate,
 		openingDate: account.openingDate,
 		closingDate: account.closingDate,

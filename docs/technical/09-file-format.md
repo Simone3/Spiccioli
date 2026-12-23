@@ -78,6 +78,7 @@ Every field of every entity, in the order the application writes them. `→` mar
 | `institutionId` | string → `institutions` · null | **`null` only on a `cash` account** |
 | `type` | enum | `current-account` · `cash` · `brokerage-cash` · `deposit-account` · `term-deposit` · `pension-fund` · `voucher` · `brokerage` |
 | `openingBalance` | integer, cents | Signed. Always `0` on `brokerage` |
+| `actualBalance` | integer, cents | Signed. What the bank says the account holds, which check 16 compares with the balance the transactions give. Always `0` on `brokerage` |
 | `exitTaxRate` | integer, ten-thousandths · null | **Only on `pension-fund`**; `null` on every other type |
 | `openingDate` | date | |
 | `closingDate` | date · null | `null` means open |
@@ -235,7 +236,7 @@ Every field of every entity, in the order the application writes them. `→` mar
 
 | Step | What changed | What becomes of the old data |
 | --- | --- | --- |
-| **1 → 2** (`UpgradeToSchemaVersion2.ts`) | `interest-dividends-and-bonuses` is retired and split into `interest`, `dividends` and `bonuses-and-cashback`, all three `income`; the first two carry the roles `interest` and `dividends`, which replace the role the retired category carried, and `bonuses-and-cashback` carries none; every category after them moves two places down the report order. **The `dividends` entity is added**, after `trades` | Every transaction and every rule that pointed at the retired id points at `bonuses-and-cashback`, whatever its `categorySource`. The kept categories keep their names and take the schema 2 `order`; the three new ones take theirs from the translation bundle. **The `dividends` array starts empty** — a schema 1 file recorded none |
+| **1 → 2** (`UpgradeToSchemaVersion2.ts`) | `interest-dividends-and-bonuses` is retired and split into `interest`, `dividends` and `bonuses-and-cashback`, all three `income`; the first two carry the roles `interest` and `dividends`, which replace the role the retired category carried, and `bonuses-and-cashback` carries none; every category after them moves two places down the report order. **The `dividends` entity is added**, after `trades`, and **`actualBalance` is added to every account**, after `openingBalance` | Every transaction and every rule that pointed at the retired id points at `bonuses-and-cashback`, whatever its `categorySource`. The kept categories keep their names and take the schema 2 `order`; the three new ones take theirs from the translation bundle. **The `dividends` array starts empty** — a schema 1 file recorded none — and every `actualBalance` is `0` |
 
 **A step carries its own copy of what its version looks like** — the order it renumbers to, the ids it adds — rather than reading the seed, because the seed is whatever the latest version writes and a step has to keep doing what it did when a later one is added. It also **declares the categories it retires**, so the upgrade dialog can name each one, where its rows go and how many there are before anything is written.
 
@@ -284,6 +285,7 @@ Small enough to read and complete enough to open. Three of the twenty-nine categ
 			"institutionId": "e2b1c0a4-1111-4a00-8000-000000000001",
 			"type": "current-account",
 			"openingBalance": 250000,
+			"actualBalance": 245750,
 			"exitTaxRate": null,
 			"openingDate": "2016-03-01",
 			"closingDate": null,
@@ -295,6 +297,7 @@ Small enough to read and complete enough to open. Three of the twenty-nine categ
 			"institutionId": "e2b1c0a4-1111-4a00-8000-000000000001",
 			"type": "brokerage",
 			"openingBalance": 0,
+			"actualBalance": 0,
 			"exitTaxRate": null,
 			"openingDate": "2019-06-14",
 			"closingDate": null,

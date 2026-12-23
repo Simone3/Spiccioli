@@ -419,6 +419,7 @@ export const EN_TRANSLATIONS = {
 			institution: 'Institution',
 			type: 'Type',
 			openingBalance: 'Opening balance',
+			actualBalance: 'Actual balance',
 			exitTax: 'Exit tax',
 			opened: 'Opened',
 			closed: 'Closed',
@@ -467,6 +468,9 @@ export const EN_TRANSLATIONS = {
 			typeLocked: 'A cash account and a brokerage account cannot become one another. Delete this one and record it again to move it across.',
 			openingBalance: 'Opening balance',
 			openingBalanceBrokerage: 'A Brokerage account is worth its holdings, so it has no opening balance.',
+			actualBalance: 'Actual balance',
+			actualBalanceHint: 'What the bank says the account holds now. The Checks screen compares it with the opening balance plus every transaction.',
+			actualBalanceBrokerage: 'A Brokerage account is worth its holdings, so there is no balance to compare.',
 			exitTax: 'Exit tax',
 			exitTaxExplanation: 'The rate this fund’s payout would be taxed at. It moves the estimate of what the fund is worth and nothing that was ever recorded.',
 			openingDate: 'Opening date',
@@ -2067,7 +2071,7 @@ export const EN_TRANSLATIONS = {
 		}
 	},
 
-	// The Checks screen: fourteen checks in the order of the specification's table, each stating what it examined and, where it
+	// The Checks screen: sixteen checks in the order of the specification's table, each stating what it examined and, where it
 	// failed, naming at most five of the records it found. Nothing here is a warning: a check passes or it fails.
 	checks: {
 		summary: '{total} checks · {passing} passing · {failing} failing',
@@ -2086,7 +2090,7 @@ export const EN_TRANSLATIONS = {
 			other: '{count} failing records'
 		},
 
-		// What each of the fifteen is called, and the sentence under it saying what it looks for. A sentence that states a
+		// What each of the sixteen is called, and the sentence under it saying what it looks for. A sentence that states a
 		// threshold leaves it to a {placeholder}: the figure is the preference's own, read at the run rather than written here.
 		items: {
 			transfersBalance: {
@@ -2148,6 +2152,10 @@ export const EN_TRANSLATIONS = {
 			dividendsMatch: {
 				name: 'Dividend transactions match dividends',
 				description: 'Every dividend pairs one-to-one with a transaction in a dividends category for its gross minus the tax withheld — positive, the money arriving — in an account of the same institution, dated {window}.'
+			},
+			accountBalancesMatch: {
+				name: 'Account balances match the bank',
+				description: 'On every account but the brokerage ones, the opening balance plus every transaction comes to exactly the actual balance typed on the account. A pension fund is compared before its exit tax.'
 			}
 		},
 
@@ -2261,6 +2269,10 @@ export const EN_TRANSLATIONS = {
 				one: '{count} pending receipt',
 				other: '{count} pending receipts'
 			},
+			balances: {
+				one: '{count} balance',
+				other: '{count} balances'
+			},
 
 			// What checks 4 and 5 set aside because the file could not hold a counterpart for it yet, stated beside the reach so
 			// that a check which went quiet says why. The count is part of the reach and never of the failure.
@@ -2310,6 +2322,7 @@ export const EN_TRANSLATIONS = {
 			lastRevalued: '{account} — last revalued {date}',
 			closedAccountBalance: '{account} · closed {date} — {balance} left in it',
 			closedAccountHolding: '{account} · closed {date} — {quantity} still held',
+			balanceMismatch: '{account} — actual balance {actual}, transactions come to {derived}, difference {difference}',
 			transactionRecord: '{date} · {description}',
 			tradeRecord: '{date} · {ticker}',
 			dividendRecord: '{date} · {ticker} dividend',
