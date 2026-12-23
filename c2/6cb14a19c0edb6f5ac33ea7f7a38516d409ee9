@@ -1,0 +1,217 @@
+src/logic/transactions/TransactionImport.ts
+  s_765c6f4f19a635::t_99e264cc9a85bb 56
+  s_765c6f4f19a635::t_26d233adabbfe6 482
+docs/functional/specs/06-categories.md
+  s_765c6f4f19a635::t_99e264cc9a85bb 33
+scripts/sample-pdf.js
+  s_765c6f4f19a635::t_99e264cc9a85bb 2
+src/logic/import/PayslipTemplate.ts
+  s_765c6f4f19a635::t_99e264cc9a85bb 11
+tests/components/AppShell.test.tsx
+  s_765c6f4f19a635::t_c0ad6e36a330b4 52
+  s_765c6f4f19a635::t_99e264cc9a85bb 59,61,69
+tests/main/ImportIpc.test.ts
+  s_765c6f4f19a635::t_99e264cc9a85bb 9,20,116,295
+tests/logic/Returns.test.ts
+  s_765c6f4f19a635::t_c0ad6e36a330b4 70
+src/main/Main.ts
+  s_765c6f4f19a635::t_99e264cc9a85bb 584
+tests/components/TransactionsScreen.test.tsx
+  s_765c6f4f19a635::t_99e264cc9a85bb 48,189
+tests/logic/PrintedImportTemplate.test.ts
+  s_765c6f4f19a635::t_99e264cc9a85bb 18
+src/components/investments/InvestmentsScreen.tsx
+  s_765c6f4f19a635::t_99e264cc9a85bb 132
+src/logic/import/PayslipTemplates.ts
+  s_765c6f4f19a635::t_99e264cc9a85bb 7
+src/types/ImportIpcChannels.ts
+  s_765c6f4f19a635::t_99e264cc9a85bb 2
+src/logic/investments/Trades.ts
+  s_765c6f4f19a635::t_c0ad6e36a330b4 162
+  s_765c6f4f19a635::t_99e264cc9a85bb 13
+src/logic/portfolio/GainsAndCosts.ts
+  s_765c6f4f19a635::t_26d233adabbfe6 19
+docs/functional/why/13-validation.md
+  s_765c6f4f19a635::t_c0ad6e36a330b4 25
+src/logic/import/PrintedLines.ts
+  s_765c6f4f19a635::t_99e264cc9a85bb 6
+docs/functional/specs/11-calculations.md
+  s_765c6f4f19a635::t_99e264cc9a85bb 41,196
+  s_765c6f4f19a635::t_c0ad6e36a330b4 180,328,351
+docs/functional/why/03-portfolio.md
+  s_765c6f4f19a635::t_26d233adabbfe6 27
+tests/components/ScreenMemory.test.tsx
+  s_765c6f4f19a635::t_99e264cc9a85bb 112,121
+docs/functional/specs/14-empty-and-error-states.md
+  s_765c6f4f19a635::t_99e264cc9a85bb 23-24
+docs/functional/why/02-domain-model.md
+  s_765c6f4f19a635::t_99e264cc9a85bb 16-17
+  s_765c6f4f19a635::t_26d233adabbfe6 9
+src/main/ipc/ImportIpc.ts
+  s_765c6f4f19a635::t_99e264cc9a85bb 49,131,178,186,194,204,209
+docs/functional/specs/13-validation.md
+  s_765c6f4f19a635::t_99e264cc9a85bb 23,26,50-51
+docs/technical/03-build-and-run.md
+  s_765c6f4f19a635::t_c0ad6e36a330b4 34
+docs/functional/why/11-calculations.md
+  s_765c6f4f19a635::t_c0ad6e36a330b4 43-44,72
+  s_765c6f4f19a635::t_99e264cc9a85bb 7,32,73
+src/i18n/lang/en.ts
+  s_765c6f4f19a635::t_c0ad6e36a330b4 1221,2189,2306,2310
+  s_765c6f4f19a635::t_99e264cc9a85bb 121-122,141,471-472,648,650,653,655,681,698,714,1084,1088,1240,1254,2156
+src/components/investments/DividendsTable.tsx
+  s_765c6f4f19a635::t_c0ad6e36a330b4 13-14
+  s_765c6f4f19a635::t_99e264cc9a85bb 29
+tests/components/AccountsScreen.test.tsx
+  s_765c6f4f19a635::t_99e264cc9a85bb 92,95-96,99-102,104-105,108
+docs/functional/specs/03-portfolio.md
+  s_765c6f4f19a635::t_c0ad6e36a330b4 28
+src/logic/checks/Checks.ts
+  s_765c6f4f19a635::t_99e264cc9a85bb 766,940,1218,1231
+  s_765c6f4f19a635::t_c0ad6e36a330b4 473,1195
+tests/logic/Trades.test.ts
+  s_765c6f4f19a635::t_c0ad6e36a330b4 57
+docs/technical/02-repository-map.md
+  s_765c6f4f19a635::t_c0ad6e36a330b4 138,140,177
+  s_765c6f4f19a635::t_99e264cc9a85bb 38,42,87,136,139,142
+scripts/write-sample-payslips.js
+  s_765c6f4f19a635::t_99e264cc9a85bb 20
+README.md
+  s_765c6f4f19a635::t_99e264cc9a85bb 11
+src/components/investments/TradesTable.tsx
+  s_765c6f4f19a635::t_99e264cc9a85bb 21,37
+src/types/LedgerTypes.ts
+  s_765c6f4f19a635::t_99e264cc9a85bb 131
+docs/functional/why/15-out-of-scope.md
+  s_765c6f4f19a635::t_99e264cc9a85bb 16,47
+docs/functional/why/09-checks.md
+  s_765c6f4f19a635::t_99e264cc9a85bb 17-19
+docs/functional/why/05-transactions.md
+  s_765c6f4f19a635::t_c0ad6e36a330b4 31-32,37
+  s_765c6f4f19a635::t_99e264cc9a85bb 7,28
+src/components/accounts/AccountsTable.tsx
+  s_765c6f4f19a635::t_99e264cc9a85bb 18
+src/logic/checks/Matching.ts
+  s_765c6f4f19a635::t_c0ad6e36a330b4 45-46,573,639-640
+  s_765c6f4f19a635::t_99e264cc9a85bb 130,140,566,637,1036,1063
+src/components/import/BulkImportScreen.css
+  s_765c6f4f19a635::t_c0ad6e36a330b4 32
+tests/main/SampleImports.test.ts
+  s_765c6f4f19a635::t_99e264cc9a85bb 162,207
+  s_765c6f4f19a635::t_c0ad6e36a330b4 18,22-23
+docs/functional/specs/05-transactions.md
+  s_765c6f4f19a635::t_99e264cc9a85bb 96,98-99,108
+  s_765c6f4f19a635::t_c0ad6e36a330b4 101,109,135,158
+docs/technical/08-decisions.md
+  s_765c6f4f19a635::t_99e264cc9a85bb 113
+  s_765c6f4f19a635::t_c0ad6e36a330b4 39
+docs/functional/why/07-investments.md
+  s_765c6f4f19a635::t_99e264cc9a85bb 45,47
+  s_765c6f4f19a635::t_c0ad6e36a330b4 49
+src/main/import/ZipArchive.ts
+  s_765c6f4f19a635::t_99e264cc9a85bb 7
+docs/technical/07-testing.md
+  s_765c6f4f19a635::t_c0ad6e36a330b4 47
+docs/functional/specs/08-salaries.md
+  s_765c6f4f19a635::t_99e264cc9a85bb 42
+tests/main/DelimitedGrid.test.ts
+  s_765c6f4f19a635::t_99e264cc9a85bb 4
+scripts/write-sample-imports.js
+  s_765c6f4f19a635::t_c0ad6e36a330b4 11,16,542
+docs/functional/specs/15-out-of-scope.md
+  s_765c6f4f19a635::t_99e264cc9a85bb 20-21,59
+  s_765c6f4f19a635::t_c0ad6e36a330b4 14
+src/main/import/DelimitedGrid.ts
+  s_765c6f4f19a635::t_c0ad6e36a330b4 4
+src/types/ImportIpcTypes.ts
+  s_765c6f4f19a635::t_c0ad6e36a330b4 41
+  s_765c6f4f19a635::t_99e264cc9a85bb 36,53
+src/logic/import/TradeImportTemplates.ts
+  s_765c6f4f19a635::t_99e264cc9a85bb 8,11
+docs/functional/specs/09-checks.md
+  s_765c6f4f19a635::t_c0ad6e36a330b4 16
+  s_765c6f4f19a635::t_99e264cc9a85bb 25-26,46
+docs/functional/why/10-settings.md
+  s_765c6f4f19a635::t_c0ad6e36a330b4 9
+src/main/preload/Preload.ts
+  s_765c6f4f19a635::t_99e264cc9a85bb 111
+src/logic/import/PrintedImportTemplate.ts
+  s_765c6f4f19a635::t_99e264cc9a85bb 9,15
+docs/functional/specs/07-investments.md
+  s_765c6f4f19a635::t_99e264cc9a85bb 34-35,72,159,172,207-208,214,220
+tests/components/BulkImportScreen.test.tsx
+  s_765c6f4f19a635::t_99e264cc9a85bb 45
+  s_765c6f4f19a635::t_c0ad6e36a330b4 232
+tests/main/SamplePayslipFixtures.ts
+  s_765c6f4f19a635::t_99e264cc9a85bb 10
+CLAUDE.md
+  s_765c6f4f19a635::t_99e264cc9a85bb 53-54
+tests/testUtils/AppTestFactory.tsx
+  s_765c6f4f19a635::t_99e264cc9a85bb 70
+src/config/AppConfig.ts
+  s_765c6f4f19a635::t_99e264cc9a85bb 128,145
+src/components/common/TextField.tsx
+  s_765c6f4f19a635::t_c0ad6e36a330b4 8
+tests/logic/ImportTemplate.test.ts
+  s_765c6f4f19a635::t_c0ad6e36a330b4 84
+scripts/write-sample-ledger.js
+  s_765c6f4f19a635::t_99e264cc9a85bb 83,327
+tests/logic/Transactions.test.ts
+  s_765c6f4f19a635::t_99e264cc9a85bb 44
+src/logic/import/ImportTemplates.ts
+  s_765c6f4f19a635::t_99e264cc9a85bb 160
+  s_765c6f4f19a635::t_c0ad6e36a330b4 14
+docs/functional/specs/01-premise-and-constraints.md
+  s_765c6f4f19a635::t_99e264cc9a85bb 16
+src/logic/import/TradeImportTemplate.ts
+  s_765c6f4f19a635::t_99e264cc9a85bb 19,21,34
+docs/functional/specs/10-settings.md
+  s_765c6f4f19a635::t_99e264cc9a85bb 34
+src/logic/transactions/Transactions.ts
+  s_765c6f4f19a635::t_99e264cc9a85bb 14
+src/logic/investments/Dividends.ts
+  s_765c6f4f19a635::t_c0ad6e36a330b4 10,14,76
+src/logic/portfolio/Returns.ts
+  s_765c6f4f19a635::t_c0ad6e36a330b4 343
+docs/functional/specs/04-accounts.md
+  s_765c6f4f19a635::t_99e264cc9a85bb 7,9,19,38,40-41
+tests/logic/Matching.test.ts
+  s_765c6f4f19a635::t_99e264cc9a85bb 275
+docs/technical/01-architecture.md
+  s_765c6f4f19a635::t_99e264cc9a85bb 29
+src/logic/import/ImportTemplate.ts
+  s_765c6f4f19a635::t_c0ad6e36a330b4 38,73,81,162,304
+  s_765c6f4f19a635::t_99e264cc9a85bb 216
+docs/technical/09-file-format.md
+  s_765c6f4f19a635::t_99e264cc9a85bb 81,118,151,157
+src/components/import/TemplateChooserDialog.tsx
+  s_765c6f4f19a635::t_99e264cc9a85bb 20,34
+  s_765c6f4f19a635::t_c0ad6e36a330b4 14
+tests/logic/Checks.test.ts
+  s_765c6f4f19a635::t_c0ad6e36a330b4 532,535
+  s_765c6f4f19a635::t_99e264cc9a85bb 542,554
+src/logic/categories/Categorisation.ts
+  s_765c6f4f19a635::t_99e264cc9a85bb 26
+docs/functional/specs/02-domain-model.md
+  s_765c6f4f19a635::t_99e264cc9a85bb 29,85,108,138
+docs/functional/why/04-accounts.md
+  s_765c6f4f19a635::t_99e264cc9a85bb 9,11,13,15-18
+src/components/accounts/AccountForm.tsx
+  s_765c6f4f19a635::t_99e264cc9a85bb 16,18-19,93,213-225,227-235
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "c26cb14a19c0edb6f5ac33ea7f7a38516d409ee9",
+  "prompts": {},
+  "sessions": {
+    "s_765c6f4f19a635": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f2da1d3d-4a28-48ff-a5f6-1230d40f998f",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  }
+}
