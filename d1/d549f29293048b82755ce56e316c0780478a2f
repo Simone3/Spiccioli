@@ -1,0 +1,112 @@
+src/logic/update/UpdateSteps.ts
+  s_07ad378b22bb3b::t_17321da8550e89 1-532
+src/components/salaries/SalariesScreen.tsx
+  s_07ad378b22bb3b::t_fedfe6a044c27c 120-121,132
+CLAUDE.md
+  s_07ad378b22bb3b::t_ef7d55f4f4bf1e 9,78
+src/index.tsx
+  s_07ad378b22bb3b::t_01df0e6078d5b4 14,28,34
+  s_07ad378b22bb3b::t_fedfe6a044c27c 29-33
+src/logic/transactions/Transactions.ts
+  s_07ad378b22bb3b::t_2f16169a4ee7c3 60-69,253-262
+  s_07ad378b22bb3b::t_7fee5b3471839c 263-264
+src/i18n/lang/en.ts
+  s_07ad378b22bb3b::t_6059e8cb7fc30d 1999
+  s_07ad378b22bb3b::t_618fff946f972a 1902-1904
+  s_07ad378b22bb3b::t_01df0e6078d5b4 112,1831-1901,1905-1998,2000-2052
+tests/components/UpdateScreen.test.tsx
+  s_07ad378b22bb3b::t_b22d19fc238ff8 1-50,53-107,109-119,121-158,160-161,163-186,188-193,195-204,206-229,231-241,243-246,248-255,257-314
+  s_07ad378b22bb3b::t_84c2838f7a2abf 51-52,108,187,194,205,230,242,247,256
+  s_07ad378b22bb3b::t_30619a16f1d450 162
+  s_07ad378b22bb3b::t_6059e8cb7fc30d 120,159
+docs/technical/01-architecture.md
+  s_07ad378b22bb3b::t_ef7d55f4f4bf1e 51-54,75-76,83
+src/logic/checks/Checks.ts
+  s_07ad378b22bb3b::t_17321da8550e89 945
+src/components/shell/Sidebar.css
+  s_07ad378b22bb3b::t_01df0e6078d5b4 69-76
+tests/logic/UpdateSteps.test.ts
+  s_07ad378b22bb3b::t_1083d3a29e3429 1-86,88-183,186-328
+  s_07ad378b22bb3b::t_01df0e6078d5b4 184-185
+  s_07ad378b22bb3b::t_2f16169a4ee7c3 87
+docs/technical/08-decisions.md
+  s_07ad378b22bb3b::t_ef7d55f4f4bf1e 23
+src/components/import/BulkImportScreen.tsx
+  s_07ad378b22bb3b::t_fedfe6a044c27c 12,84-87
+src/components/shell/ScreenHandoff.ts
+  s_07ad378b22bb3b::t_2f16169a4ee7c3 6,12-13,39-47,69-71,75-77,80-83,107-116,246-288
+  s_07ad378b22bb3b::t_a794e04ad05a57 289
+src/components/update/UpdateScreen.css
+  s_07ad378b22bb3b::t_945cdc9ac91951 202
+  s_07ad378b22bb3b::t_618fff946f972a 1-201,203-222
+src/components/update/UpdateScreen.tsx
+  s_07ad378b22bb3b::t_618fff946f972a 1-240
+src/components/investments/TradeImportFlow.tsx
+  s_07ad378b22bb3b::t_fedfe6a044c27c 57-59,72,78,83-84
+src/components/transactions/TransactionsScreen.tsx
+  s_07ad378b22bb3b::t_2f16169a4ee7c3 23,236
+src/contexts/ScreenMemoryContext.tsx
+  s_07ad378b22bb3b::t_fedfe6a044c27c 29-31
+src/contexts/ChecksContext.tsx
+  s_07ad378b22bb3b::t_2f16169a4ee7c3 9,36-45,62,81,114-115
+src/components/shell/AppRoutes.ts
+  s_07ad378b22bb3b::t_01df0e6078d5b4 4,22,35,44
+src/components/shell/UpdateBar.tsx
+  s_07ad378b22bb3b::t_618fff946f972a 1-89
+src/components/investments/InvestmentsScreen.tsx
+  s_07ad378b22bb3b::t_fedfe6a044c27c 155-157,160,172-180,568,1012
+src/components/update/UpdateWorkRow.tsx
+  s_07ad378b22bb3b::t_618fff946f972a 1-50
+src/components/transactions/TransactionForm.tsx
+  s_07ad378b22bb3b::t_2f16169a4ee7c3 45-47,58,63,65
+tests/testUtils/AppTestFactory.tsx
+  s_07ad378b22bb3b::t_01df0e6078d5b4 14,233,237
+  s_07ad378b22bb3b::t_fedfe6a044c27c 234-236
+src/components/shell/AppShell.tsx
+  s_07ad378b22bb3b::t_618fff946f972a 16,18
+  s_07ad378b22bb3b::t_01df0e6078d5b4 22-23,35-36,48,68-71,87-88
+  s_07ad378b22bb3b::t_fedfe6a044c27c 72-86
+src/components/update/CashAccountWork.tsx
+  s_07ad378b22bb3b::t_618fff946f972a 1-105,114-134,136-157
+  s_07ad378b22bb3b::t_b22d19fc238ff8 106-113,135
+src/contexts/UpdateRunContext.tsx
+  s_07ad378b22bb3b::t_2f16169a4ee7c3 1-177
+docs/technical/08-decisions-why.md
+  s_07ad378b22bb3b::t_ef7d55f4f4bf1e 21
+src/components/update/UpdateStepItem.tsx
+  s_07ad378b22bb3b::t_618fff946f972a 1-203
+src/components/shell/AppShell.css
+  s_07ad378b22bb3b::t_01df0e6078d5b4 8-16
+src/logic/update/UpdateWording.ts
+  s_07ad378b22bb3b::t_618fff946f972a 1-98
+tests/components/AppShell.test.tsx
+  s_07ad378b22bb3b::t_b22d19fc238ff8 6,11
+docs/technical/02-repository-map.md
+  s_07ad378b22bb3b::t_ef7d55f4f4bf1e 71,73,76,79,95,101,132-133
+src/components/shell/Sidebar.tsx
+  s_07ad378b22bb3b::t_01df0e6078d5b4 9,12,30-32,39,42,94-97
+  s_07ad378b22bb3b::t_dd6599537f3639 98
+src/components/shell/UpdateBar.css
+  s_07ad378b22bb3b::t_618fff946f972a 1-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "d1d549f29293048b82755ce56e316c0780478a2f",
+  "prompts": {},
+  "humans": {
+    "h_08e8a5184a38af": {
+      "author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_07ad378b22bb3b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a67a7a2c-e4b5-448e-95d8-12407800492c",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  }
+}
