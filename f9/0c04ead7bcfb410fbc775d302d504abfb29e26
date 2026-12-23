@@ -1,0 +1,54 @@
+docs/functional/specs/13-validation.md
+  s_07ad378b22bb3b::t_7ab2d176b677cb 51
+docs/functional/specs/17-update.md
+  s_07ad378b22bb3b::t_15dc80377fb56f 25,47
+  s_07ad378b22bb3b::t_12f2a1e6ff16d7 1-24,26-46,48-83
+docs/functional/why/17-update.md
+  s_07ad378b22bb3b::t_12f2a1e6ff16d7 1-27
+docs/functional/specs/04-accounts.md
+  s_07ad378b22bb3b::t_7ab2d176b677cb 40
+docs/functional/specs/05-transactions.md
+  s_07ad378b22bb3b::t_7ab2d176b677cb 26,40,65,82,87,92
+docs/functional/specs/12-storage.md
+  s_07ad378b22bb3b::t_7ab2d176b677cb 60,70-71
+docs/functional/specs/07-investments.md
+  s_07ad378b22bb3b::t_7ab2d176b677cb 87,154,206,208
+docs/functional/why/16-returns.md
+  s_07ad378b22bb3b::t_7ab2d176b677cb 34
+docs/functional/why/15-out-of-scope.md
+  s_07ad378b22bb3b::t_7ab2d176b677cb 8
+docs/functional/specs/15-out-of-scope.md
+  s_07ad378b22bb3b::t_7ab2d176b677cb 22-24
+docs/functional/README.md
+  s_07ad378b22bb3b::t_7ab2d176b677cb 5,29,44
+docs/functional/why/05-transactions.md
+  s_07ad378b22bb3b::t_7ab2d176b677cb 18
+docs/functional/specs/08-salaries.md
+  s_07ad378b22bb3b::t_7ab2d176b677cb 29
+docs/functional/specs/14-empty-and-error-states.md
+  s_07ad378b22bb3b::t_7ab2d176b677cb 36
+docs/functional/specs/16-returns.md
+  s_07ad378b22bb3b::t_15dc80377fb56f 5
+  s_07ad378b22bb3b::t_7ab2d176b677cb 75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "f90c04ead7bcfb410fbc775d302d504abfb29e26",
+  "prompts": {},
+  "humans": {
+    "h_08e8a5184a38af": {
+      "author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_07ad378b22bb3b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a67a7a2c-e4b5-448e-95d8-12407800492c",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  }
+}
