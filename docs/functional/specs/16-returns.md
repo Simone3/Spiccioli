@@ -2,7 +2,7 @@
 
 *[Index](../README.md) · [why it is this way](../why/16-returns.md)*
 
-How well the money has done. No tabs, and nothing on it can be edited. **Portfolio says what the money is, where it sits and how it has grown ([§3](03-portfolio.md)); this screen says how well it was kept** — what each kind of money earned, year by year and over the life of the file, against what it would have earned doing nothing. It sits **second in the sidebar, right after Portfolio**, and is numbered last only because section numbers never change ([README](../README.md)).
+How well the money has done. No tabs, and nothing on it can be edited. **Portfolio says what the money is, where it sits and how it has grown ([§3](03-portfolio.md)); this screen says how well it was kept** — what each kind of money earned, year by year and over the life of the file, against what it would have earned doing nothing. It sits **second in the sidebar, right after Portfolio**, and is numbered sixteenth only because section numbers never change ([README](../README.md)).
 
 Every figure on it is [§11.9](11-calculations.md#119-returns-on-the-whole-portfolio)'s, and the kinds, the flows and the sources it names are defined there.
 
@@ -72,4 +72,4 @@ Every figure on it is [§11.9](11-calculations.md#119-returns-on-the-whole-portf
 
 ---
 
-[← §15 Out of scope](15-out-of-scope.md)
+[← §15 Out of scope](15-out-of-scope.md) · [§17 Update →](17-update.md)

@@ -31,4 +31,4 @@
 
 ---
 
-[← §15 Out of scope](15-out-of-scope.md)
+[← §15 Out of scope](15-out-of-scope.md) · [§17 Update →](17-update.md)
