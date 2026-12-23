@@ -9,7 +9,7 @@ import { ImportPreviewTable } from 'src/components/import/ImportPreviewTable';
 import { TemplateChooserDialog } from 'src/components/import/TemplateChooserDialog';
 import { APP_ROUTES } from 'src/components/shell/AppRoutes';
 import { ScreenLayout } from 'src/components/shell/ScreenLayout';
-import { useHandOverToTransactions } from 'src/components/shell/ScreenHandoff';
+import { useBulkImportHandoff, useHandOverToTransactions } from 'src/components/shell/ScreenHandoff';
 import { useLedger } from 'src/contexts/LedgerContext';
 import { useFormatter, usePreferences } from 'src/contexts/PreferencesContext';
 import { useUnsavedDraft } from 'src/contexts/UnsavedDraftContext';
@@ -81,7 +81,10 @@ export const BulkImportScreen = (): ReactElement => {
 	const formatter = useFormatter();
 	const { document, updateDocument } = useLedger();
 	const handOverToTransactions = useHandOverToTransactions();
-	const [ accountId, setAccountId ] = useState<LedgerId | undefined>(undefined);
+	const handoff = useBulkImportHandoff();
+
+	// Unchosen, unless an account's own step of an update is what opened the screen
+	const [ accountId, setAccountId ] = useState<LedgerId | undefined>(handoff?.accountId);
 	const [ pasted, setPasted ] = useState('');
 	const [ selection, setSelection ] = useState<ReadonlySet<number>>(new Set<number>());
 	const [ separatorRefusal, setSeparatorRefusal ] = useState<'decimal' | 'thousands' | undefined>(undefined);

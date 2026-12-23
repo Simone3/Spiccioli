@@ -26,6 +26,9 @@ import {
  * an addition to what was left there. Every hand-over goes through `src/components/shell/ScreenHandoff.ts`, which is the one
  * place that forgets before it navigates.
  *
+ * **An update in progress is not here**: it is not what one screen was showing but what every screen's bar reads, so it is held by
+ * `UpdateRunContext`, which ends it with the file on the same terms.
+ *
  * **This lives in memory and nowhere else.** It is not a preference and not a field of the file: it is dropped whole when the
  * open file changes, so nothing survives a `New…`, an `Open…` or a run of the application.
  *

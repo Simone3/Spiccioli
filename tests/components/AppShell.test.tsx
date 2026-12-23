@@ -3,12 +3,12 @@ import userEvent from '@testing-library/user-event';
 import { makeAccount, makeSeededDocument, renderOpenLedger } from '../testUtils';
 
 describe('the shell', () => {
-	test('carries the nine screens and never the file name', async() => {
+	test('carries the ten screens and never the file name', async() => {
 		await renderOpenLedger();
 
 		const sidebar = screen.getByRole('navigation', { name: 'Screens' });
 
-		for(const name of [ 'Portfolio', 'Returns', 'Accounts', 'Transactions', 'Categories', 'Investments', 'Salaries', 'Checks', 'Settings' ]) {
+		for(const name of [ 'Portfolio', 'Returns', 'Accounts', 'Transactions', 'Categories', 'Investments', 'Salaries', 'Update', 'Checks', 'Settings' ]) {
 			expect(screen.getByRole('link', { name })).toBeInTheDocument();
 		}
 

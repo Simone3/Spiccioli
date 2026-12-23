@@ -11,6 +11,7 @@ import { LedgerProvider } from 'src/contexts/LedgerContext';
 import { PreferencesProvider } from 'src/contexts/PreferencesContext';
 import { ScreenMemoryProvider } from 'src/contexts/ScreenMemoryContext';
 import { UnsavedDraftProvider } from 'src/contexts/UnsavedDraftContext';
+import { UpdateRunProvider } from 'src/contexts/UpdateRunContext';
 import { TranslationProvider } from 'src/i18n/TranslationContext';
 import { DEFAULT_PREFERENCES } from 'src/logic/preferences/Preferences';
 import type { SpiccioliAppInfoApi } from 'src/types/AppInfoTypes';
@@ -229,9 +230,11 @@ const AppTestProviders = ({ children }: { children: ReactNode }): ReactElement =
 				<UnsavedDraftProvider>
 					<LedgerProvider>
 						<ChecksProvider>
-							<MemoryRouter>
-								<ScreenMemoryProvider>{children}</ScreenMemoryProvider>
-							</MemoryRouter>
+							<UpdateRunProvider>
+								<MemoryRouter>
+									<ScreenMemoryProvider>{children}</ScreenMemoryProvider>
+								</MemoryRouter>
+							</UpdateRunProvider>
 						</ChecksProvider>
 					</LedgerProvider>
 				</UnsavedDraftProvider>

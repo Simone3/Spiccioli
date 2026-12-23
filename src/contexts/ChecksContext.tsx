@@ -6,6 +6,7 @@ import { useTranslator } from 'src/i18n/TranslationContext';
 import { DateUtils } from 'src/framework/utils/DateUtils';
 import { countFailingChecks, runChecks, type CheckResult } from 'src/logic/checks/Checks';
 import { deriveMatching, type DerivedMatching } from 'src/logic/checks/Matching';
+import type { LedgerDocument } from 'src/types/LedgerTypes';
 
 /**
  * The one place the sixteen checks are run, and the one place the five pairings are derived.
@@ -32,6 +33,16 @@ export interface ChecksContextValue {
 
 	// The five pairings, which the three *Matched* columns read. Undefined before the first run and while no file is open.
 	matching: DerivedMatching | undefined;
+
+	// The file the results above describe, which is behind the open one until the run a change scheduled has landed
+	checkedDocument: LedgerDocument | undefined;
+}
+
+// One run, whole: the two halves of it and the file both were read from
+interface ChecksRun {
+	document: LedgerDocument;
+	results: readonly CheckResult[];
+	matching: DerivedMatching;
 }
 
 const ChecksContext = createContext<ChecksContextValue | undefined>(undefined);
@@ -48,7 +59,7 @@ export const ChecksProvider = ({ children }: { children: ReactNode }): ReactElem
 	const formatter = useFormatter();
 	const { preferences } = usePreferences();
 	const { document, filePath } = useLedger();
-	const [ run, setRun ] = useState<{ results: readonly CheckResult[]; matching: DerivedMatching } | undefined>(undefined);
+	const [ run, setRun ] = useState<ChecksRun | undefined>(undefined);
 
 	// Which file the results on screen belong to. A file that has just been opened is what the first, undebounced run is for.
 	const runFilePathRef = useRef<string | undefined>(undefined);
@@ -67,6 +78,7 @@ export const ChecksProvider = ({ children }: { children: ReactNode }): ReactElem
 			const matching = deriveMatching({ document, preferences });
 
 			setRun({
+				document,
 				matching,
 				results: runChecks({
 					document,
@@ -99,7 +111,8 @@ export const ChecksProvider = ({ children }: { children: ReactNode }): ReactElem
 		return {
 			results: run?.results,
 			failingCount: run ? countFailingChecks(run.results) : 0,
-			matching: run?.matching
+			matching: run?.matching,
+			checkedDocument: run?.document
 		};
 	}, [ run ]);
 

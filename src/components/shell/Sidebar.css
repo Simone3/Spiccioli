@@ -66,6 +66,14 @@
 	color: var(--colors-danger-text);
 }
 
+/* How far a running update has got, in plain figures: the badge is what a failing check wears */
+.sidebar-progress {
+	font-family: var(--font-family-mono);
+	font-size: 10.5px;
+	font-variant-numeric: tabular-nums;
+	color: var(--colors-text-faint);
+}
+
 /* The save state, and nothing else: the sidebar never carries the file's name */
 .sidebar-save-state {
 	margin: auto 0 0;

@@ -42,6 +42,9 @@ export interface TransactionFormProps {
 	// The transaction being corrected, or undefined while one is being created
 	transaction: Transaction | undefined;
 
+	// The account the form opens on, where it was opened from that account's own step of an update. Unchosen everywhere else.
+	initialAccountId?: LedgerId;
+
 	// Called with the row to write, and with whether the panel stays open for the next one
 	onSave: (values: TransactionFormValues, addAnother: boolean) => void;
 
@@ -52,13 +55,14 @@ export interface TransactionFormProps {
  * The transaction form.
  * @param props The form's props.
  * @param props.transaction The transaction being corrected, where one is.
+ * @param props.initialAccountId The account it opens on, where one was named by what opened it.
  * @param props.onSave What to do with the transaction the form holds.
  * @param props.onCancel What abandoning it does.
  * @returns The form.
  */
-export const TransactionForm = ({ transaction, onSave, onCancel }: TransactionFormProps): ReactElement => {
+export const TransactionForm = ({ transaction, initialAccountId, onSave, onCancel }: TransactionFormProps): ReactElement => {
 	const { t } = useTranslator();
-	const [ accountId, setAccountId ] = useState<LedgerId | undefined>(transaction?.accountId);
+	const [ accountId, setAccountId ] = useState<LedgerId | undefined>(transaction?.accountId ?? initialAccountId);
 	const [ date, setDate ] = useState<IsoDate | undefined>(transaction?.date ?? DateUtils.toStandardYearMonthDay(new Date()));
 	const [ description, setDescription ] = useState(transaction?.description ?? '');
 	const [ amount, setAmount ] = useState<Cents | undefined>(transaction?.amount);

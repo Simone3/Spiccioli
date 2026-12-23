@@ -11,6 +11,7 @@ import { LedgerProvider } from 'src/contexts/LedgerContext';
 import { PreferencesProvider } from 'src/contexts/PreferencesContext';
 import { ScreenMemoryProvider } from 'src/contexts/ScreenMemoryContext';
 import { UnsavedDraftProvider } from 'src/contexts/UnsavedDraftContext';
+import { UpdateRunProvider } from 'src/contexts/UpdateRunContext';
 import { TranslationProvider } from 'src/i18n/TranslationContext';
 
 // The router is installed once, here. It is a hash history because a packaged run loads the built page over "file://", where a
@@ -24,11 +25,13 @@ root.render(
 					<UnsavedDraftProvider>
 						<LedgerProvider>
 							<ChecksProvider>
-								<HashRouter>
-									<ScreenMemoryProvider>
-										<SpiccioliApp/>
-									</ScreenMemoryProvider>
-								</HashRouter>
+								<UpdateRunProvider>
+									<HashRouter>
+										<ScreenMemoryProvider>
+											<SpiccioliApp/>
+										</ScreenMemoryProvider>
+									</HashRouter>
+								</UpdateRunProvider>
 							</ChecksProvider>
 						</LedgerProvider>
 					</UnsavedDraftProvider>

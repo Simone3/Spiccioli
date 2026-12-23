@@ -57,6 +57,16 @@ export interface TransactionFilters {
 	search: string;
 }
 
+export interface TransactionCreationOptions {
+
+	// Every field a person fills in, and none of the two that are the application's
+	values: Omit<Transaction, 'id' | 'insertionSeq'>;
+
+	// Every transaction and rule of the file the row is going into
+	transactions: readonly Transaction[];
+	rules: readonly Rule[];
+}
+
 export interface TransactionDuplicationOptions {
 	transaction: Transaction;
 
@@ -238,6 +248,18 @@ export const pageHoldingTransaction = (transactions: readonly Transaction[], id:
 	return pageHolding(transactions, (transaction) => {
 		return transaction.id === id;
 	}, TRANSACTIONS_CONFIG.rowsPerPage);
+};
+
+/**
+ * Builds a transaction out of what its form holds, which is the same row whichever screen the form was opened on.
+ * @param options What was typed and what it goes into.
+ * @param options.values The fields of the form.
+ * @param options.transactions Every transaction in the file.
+ * @param options.rules The rule list, which decides the category where the row is automatic.
+ * @returns The transaction, ready to be written.
+ */
+export const createTransaction = ({ values, transactions, rules }: TransactionCreationOptions): Transaction => {
+	return categoriseTransaction({ id: createLedgerId(), ...values, insertionSeq: nextInsertionSeq(transactions) }, rules);
 };
 
 /**

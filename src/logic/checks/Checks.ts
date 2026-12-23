@@ -942,7 +942,7 @@ const checkPensionFundRevalued = (context: CheckContext): CheckOutcome => {
  * @param document The ledger.
  * @returns One balance per account, closed ones included.
  */
-const sumAccountBalances = (document: LedgerDocument): Map<LedgerId, Cents> => {
+export const sumAccountBalances = (document: LedgerDocument): Map<LedgerId, Cents> => {
 	const balances = new Map<LedgerId, Cents>();
 
 	for(const account of document.accounts) {

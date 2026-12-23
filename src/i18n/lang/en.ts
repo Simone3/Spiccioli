@@ -109,6 +109,7 @@ export const EN_TRANSLATIONS = {
 		categories: 'Categories',
 		investments: 'Investments',
 		salaries: 'Salaries',
+		update: 'Update',
 		checks: 'Checks',
 		settings: 'Settings'
 	},
@@ -1827,6 +1828,228 @@ export const EN_TRANSLATIONS = {
 
 	// What is said when something on screen has not been written and the user is leaving anyway. There is no *apply*
 	// here, and no *import*.
+	// The Update screen, and the bar that recaps it on every other one
+	update: {
+		start: 'Start update',
+		startAnother: 'Start another update',
+		end: 'End update',
+		finish: 'Finish update',
+		backToUpdate: 'Back to update',
+		progress: '{handled}/{total}',
+
+		idle: {
+			latest: 'The latest transaction in the file is dated {date}.',
+			latestAge: {
+				one: 'The latest transaction in the file is dated {date}, {count} day ago.',
+				other: 'The latest transaction in the file is dated {date}, {count} days ago.'
+			},
+			noTransactions: 'No transaction has been recorded yet.',
+			explanation: 'An update walks through each open account, then prices, payslips, categories, receipts and checks. You can leave it at any point and come back to it for as long as the file is open.'
+		},
+
+		summary: {
+			title: 'The update is over',
+			added: 'It added {transactions}, {trades}, {dividends}, {prices} and {payslips}.',
+			nothingAdded: 'It added nothing to the file.',
+			transactions: {
+				one: '{count} transaction',
+				other: '{count} transactions'
+			},
+			trades: {
+				one: '{count} trade',
+				other: '{count} trades'
+			},
+			dividends: {
+				one: '{count} dividend',
+				other: '{count} dividends'
+			},
+			prices: {
+				one: '{count} price',
+				other: '{count} prices'
+			},
+			payslips: {
+				one: '{count} payslip',
+				other: '{count} payslips'
+			},
+			checksFailing: {
+				one: '{count} check is still failing.',
+				other: '{count} checks are still failing.'
+			},
+			checksPassing: 'Every check passes.'
+		},
+
+		heading: {
+			done: '{count} done',
+			skipped: '{count} skipped',
+			toGo: '{count} to go',
+			progressLabel: 'Steps done or skipped'
+		},
+
+		endConfirmation: {
+			title: 'End this update?',
+			message: {
+				one: '{count} step is still open. Everything you imported or typed stays in the file; only the list of what you have been through is dropped.',
+				other: '{count} steps are still open. Everything you imported or typed stays in the file; only the list of what you have been through is dropped.'
+			},
+			stay: 'Keep going'
+		},
+
+		groups: {
+			accounts: 'Accounts',
+			following: 'Then'
+		},
+
+		// A line of a heading, said as a sentence once the step is open
+		sentence: '{line}.',
+
+		// What a step's mark is read as, the mark itself being a character
+		states: {
+			done: 'Done',
+			skipped: 'Skipped',
+			mismatch: 'Does not match',
+			toDo: 'To do'
+		},
+
+		steps: {
+			prices: 'Prices',
+			payslips: 'Payslips',
+			categories: 'Categories',
+			receipts: 'Receipts',
+			checks: 'Checks'
+		},
+
+		// The one line a step's heading carries, which the bar repeats
+		lines: {
+			skipped: 'Skipped · {line}',
+			balanceMatches: 'Balance matches',
+			balanceMatchesAdded: {
+				one: '{count} transaction added, balance matches',
+				other: '{count} transactions added, balance matches'
+			},
+			balanceOff: 'Balance off by {difference}',
+			balanceToCheck: {
+				one: '{count} transaction added, balance still to check',
+				other: '{count} transactions added, balance still to check'
+			},
+			latestTransaction: 'Last transaction {date}',
+			noTransactions: 'No transactions yet',
+			recordsAdded: {
+				one: '{count} trade or dividend added',
+				other: '{count} trades and dividends added'
+			},
+			paymentsWaiting: {
+				one: '{count} payment with no trade or dividend',
+				other: '{count} payments with no trade or dividend'
+			},
+			latestTrade: 'Last trade {date}',
+			noTrades: 'No trades yet',
+			afterAccounts: 'After the accounts',
+			prices: {
+				one: '{count} security has no recent price',
+				other: '{count} securities have no recent price'
+			},
+			pricesNone: 'Every price is recent',
+			payslips: {
+				one: '{count} salary has no payslip',
+				other: '{count} salaries have no payslip'
+			},
+			payslipsNone: 'No salary is waiting for a payslip',
+			categories: {
+				one: '{count} transaction has no category',
+				other: '{count} transactions have no category'
+			},
+			categoriesNone: 'Every transaction has a category',
+			receipts: {
+				one: '{count} transaction has no receipt state',
+				other: '{count} transactions have no receipt state'
+			},
+			receiptsNone: 'No receipt is missing',
+			checks: {
+				one: '{count} check is failing',
+				other: '{count} checks are failing'
+			},
+			checksNone: 'Every check passes'
+		},
+
+		transactions: {
+			importTitle: 'Import transactions',
+			importFrom: 'Download them from {institution}’s site, from {date} onwards. Rows already in the file are recognised and left out.',
+			addTitle: 'Add transactions',
+			addSince: 'What you spent or withdrew since {date}.',
+			added: {
+				one: '{count} transaction added.',
+				other: '{count} transactions added.'
+			},
+			openImport: 'Open bulk import',
+			importMore: 'Import more',
+			add: 'Add transaction',
+			addAnother: 'Add another'
+		},
+
+		balance: {
+			title: 'Check the balance',
+			prompt: 'Type the balance {institution} shows now. It is compared with your transactions.',
+			promptCash: 'Count what is in it and type the total. It is compared with your transactions.',
+			field: 'Balance now',
+			save: 'Save balance',
+			matches: 'It matches your transactions: {balance}.',
+			off: 'Off by {difference}. Your transactions give {derived}.',
+			offImportFirst: 'Import the new ones first.',
+			offCheckRows: 'One is missing or wrong.',
+			showTransactions: 'Show its transactions'
+		},
+
+		trades: {
+			title: 'Import trades',
+			waiting: {
+				one: '{count} payment at {institution} has no matching trade or dividend yet.',
+				other: '{count} payments at {institution} have no matching trade or dividend yet.'
+			},
+			prompt: 'Purchases, sales and dividends, from the file {institution} lets you download. The latest trade in the file is dated {date}.',
+			promptNone: 'Purchases, sales and dividends, from the file {institution} lets you download. The account holds no trade yet.',
+			action: 'Import from broker'
+		},
+
+		// The five that follow: what each asks for and the button that goes there
+		following: {
+			prices: {
+				title: 'Update prices',
+				action: 'Update prices'
+			},
+			payslips: {
+				title: 'Import payslips',
+				action: 'Import payslip'
+			},
+			categories: {
+				title: 'Categorise what no rule matched',
+				action: 'Show them'
+			},
+			receipts: {
+				title: 'Check the receipts',
+				action: 'Show them'
+			},
+			checks: {
+				title: 'Look at what still fails',
+				action: 'Open Checks'
+			},
+			afterAccounts: 'Nothing so far. This is worth a look once every account has its transactions.'
+		},
+
+		skip: {
+			nothing: 'Nothing to update, skip',
+			anyway: 'Skip for this update',
+			skipped: 'Skipped in this update.',
+			undo: 'Undo skip'
+		},
+
+		bar: {
+			label: 'Update in progress',
+			progress: 'Update {handled}/{total}',
+			next: 'Next: {step}',
+			finished: 'Everything has been gone through'
+		}
+	},
+
 	unsavedDraft: {
 		rules: {
 			title: 'These changes have not been applied',

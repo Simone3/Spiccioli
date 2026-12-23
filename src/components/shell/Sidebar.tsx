@@ -6,9 +6,10 @@ import { useLedger } from 'src/contexts/LedgerContext';
 import { useFormatter } from 'src/contexts/PreferencesContext';
 import { useUnsavedDraftGuard } from 'src/contexts/UnsavedDraftContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
+import type { UpdateProgress } from 'src/logic/update/UpdateSteps';
 
 /**
- * The sidebar: the nine screens, the failing-check badge and the save state.
+ * The sidebar: the ten screens, the failing-check badge, how far a running update has got, and the save state.
  *
  * **It does not carry the file's name** — the window title is where the current file is named, and its full path is on Settings.
  *
@@ -26,15 +27,19 @@ export interface SidebarProps {
 	// How many of the sixteen checks are failing, never how many records they name between them. Nothing at all is shown when
 	// every check passes.
 	failingCheckCount: number;
+
+	// How far a running update has got, or undefined while none is. It is a plain figure, a badge being what a failing check wears.
+	updateProgress: UpdateProgress | undefined;
 }
 
 /**
  * The sidebar.
  * @param props The sidebar's props.
  * @param props.failingCheckCount How many checks are failing.
+ * @param props.updateProgress How far a running update has got.
  * @returns The sidebar.
  */
-export const Sidebar = ({ failingCheckCount }: SidebarProps): ReactElement => {
+export const Sidebar = ({ failingCheckCount, updateProgress }: SidebarProps): ReactElement => {
 	const { t } = useTranslator();
 	const formatter = useFormatter();
 	const { saveState } = useLedger();
@@ -85,6 +90,11 @@ export const Sidebar = ({ failingCheckCount }: SidebarProps): ReactElement => {
 							<span>{t(entry.labelKey)}</span>
 							{entry.route === APP_ROUTES.checks && failingCheckCount > 0 && (
 								<span className='sidebar-badge'>{formatter.integer(failingCheckCount)}</span>
+							)}
+							{entry.route === APP_ROUTES.update && updateProgress && (
+								<span className='sidebar-progress'>
+									{t('update.progress', { handled: updateProgress.handled, total: updateProgress.total })}
+								</span>
 							)}
 						</NavLink>
 					);

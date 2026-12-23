@@ -1,7 +1,7 @@
 import type { SpiccioliTranslationKey } from 'src/i18n/Translations';
 
 /**
- * The nine screens, and the one screen that is reached from another rather than from the sidebar.
+ * The ten screens, and the one screen that is reached from another rather than from the sidebar.
  *
  * The paths are written down once, here, so that a link, a route and a sidebar entry can never disagree. They are hash paths:
  * a packaged run loads the built page over "file://", where a path-based history has nothing to write into.
@@ -19,6 +19,7 @@ export const APP_ROUTES = {
 	categories: '/categories',
 	investments: '/investments',
 	salaries: '/salaries',
+	update: '/update',
 	checks: '/checks',
 	settings: '/settings'
 } as const;
@@ -31,7 +32,7 @@ export interface SidebarEntry {
 	isRoot?: boolean;
 }
 
-// The order the sidebar lists them in, which is the order of the specification
+// The order the sidebar lists them in, which is the order they are worked in rather than the one the specification numbers them in
 export const SIDEBAR_ENTRIES: readonly SidebarEntry[] = [
 	{ route: APP_ROUTES.portfolio, labelKey: 'screens.portfolio', isRoot: true },
 	{ route: APP_ROUTES.returns, labelKey: 'screens.returns' },
@@ -40,6 +41,7 @@ export const SIDEBAR_ENTRIES: readonly SidebarEntry[] = [
 	{ route: APP_ROUTES.categories, labelKey: 'screens.categories' },
 	{ route: APP_ROUTES.investments, labelKey: 'screens.investments' },
 	{ route: APP_ROUTES.salaries, labelKey: 'screens.salaries' },
+	{ route: APP_ROUTES.update, labelKey: 'screens.update' },
 	{ route: APP_ROUTES.checks, labelKey: 'screens.checks' },
 	{ route: APP_ROUTES.settings, labelKey: 'screens.settings' }
 ];

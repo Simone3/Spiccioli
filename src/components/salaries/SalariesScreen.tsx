@@ -117,7 +117,8 @@ export const SalariesScreen = (): ReactElement => {
 
 	const today = DateUtils.toStandardYearMonthDay(DateUtils.startOfToday());
 
-	// A check entry naming a payslip arrives with the contract and the year it is under, which is the pair this tab is scoped by
+	// A check entry naming a payslip arrives with the contract and the year it is under, which is the pair this tab is scoped by.
+	// A step of an update arrives with neither, which leaves the screen where it opens by itself, and with the import up.
 	const handoff = useSalariesHandoff();
 
 	useEffect(() => {
@@ -128,6 +129,7 @@ export const SalariesScreen = (): ReactElement => {
 		setTab('payslips');
 		setChosenContractId(handoff.contractId);
 		setChosenYear(handoff.year);
+		setTemplateDialogOpen(handoff.importPayslip === true);
 	}, [ handoff, setChosenContractId, setChosenYear, setTab ]);
 
 	const contracts = useMemo(() => {

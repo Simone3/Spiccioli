@@ -152,9 +152,12 @@ export const InvestmentsScreen = (): ReactElement => {
 	// The tab *Import from broker…* was pressed on, which is where the import lands when it has written, or undefined while none is open
 	const [ importingFrom, setImportingFrom ] = useState<ImportOrigin | undefined>(undefined);
 
+	// The account the import opens on, which only a step of an update names
+	const [ importAccountId, setImportAccountId ] = useState<LedgerId | undefined>(undefined);
+
 	const today = DateUtils.toStandardYearMonthDay(DateUtils.startOfToday());
 
-	// A check entry arrives with the tab its record lives on and the filters that select it, and changes nothing else about
+	// A check entry or a step of an update arrives with the tab its record lives on and the filters that select it, and changes nothing else about
 	// the screen: the same tables, the same orderings, every control free to be changed or cleared. What the screen was left
 	// showing was forgotten before it arrived, so what is set below is the whole of what is set.
 	const handoff = useInvestmentsHandoff();
@@ -165,6 +168,15 @@ export const InvestmentsScreen = (): ReactElement => {
 		}
 
 		setTab(handoff.tab);
+
+		// A step of an update arrives with the dialog up that the tab's own button would have opened
+		if(handoff.open?.dialog === 'update-prices') {
+			setIsUpdatingPrices(true);
+		}
+		else if(handoff.open?.dialog === 'import-trades') {
+			setImportAccountId(handoff.open.accountId);
+			setImportingFrom('purchase');
+		}
 
 		if(handoff.tab === 'securities') {
 			setSelectedSecurityId(handoff.securityId);
@@ -553,6 +565,7 @@ export const InvestmentsScreen = (): ReactElement => {
 			<AppButton
 				onClick={() => {
 					setRefusal(undefined);
+					setImportAccountId(undefined);
 					setImportingFrom(kind);
 				}}>
 				{t('trades.import.action')}
@@ -996,6 +1009,7 @@ export const InvestmentsScreen = (): ReactElement => {
 
 		return (
 			<TradeImportFlow
+				initialAccountId={importAccountId}
 				onWrite={(written, accountId) => {
 					writeImportedTrades(importingFrom, written, accountId);
 				}}

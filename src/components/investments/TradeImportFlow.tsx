@@ -54,6 +54,9 @@ interface TradeImportRead {
 
 export interface TradeImportFlowProps {
 
+	// The account it opens on, where that account's own step of an update is what opened it. Unchosen everywhere else.
+	initialAccountId?: LedgerId;
+
 	// What the import writes, which the screen puts in the file in one step, with the account it was read into
 	onWrite: (written: TradeImportWrite, accountId: LedgerId) => void;
 
@@ -66,18 +69,19 @@ export interface TradeImportFlowProps {
 /**
  * The import.
  * @param props The import's props.
+ * @param props.initialAccountId The account it opens on, where one was named by what opened it.
  * @param props.onWrite What writing the ticked rows does.
  * @param props.onRefused What a file that cannot be read at all does.
  * @param props.onClose What leaving without writing does.
  * @returns Whichever of its panels is up.
  */
-export const TradeImportFlow = ({ onWrite, onRefused, onClose }: TradeImportFlowProps): ReactElement => {
+export const TradeImportFlow = ({ initialAccountId, onWrite, onRefused, onClose }: TradeImportFlowProps): ReactElement => {
 	const translator = useTranslator();
 	const { t } = translator;
 	const { document } = useLedger();
 
-	// The account and the template open unchosen every time, like every picker in the application
-	const [ accountId, setAccountId ] = useState<LedgerId | undefined>(undefined);
+	// The template opens unchosen every time, and the account does too unless what opened the import named one
+	const [ accountId, setAccountId ] = useState<LedgerId | undefined>(initialAccountId);
 	const [ reading, setReading ] = useState(false);
 	const [ read, setRead ] = useState<TradeImportRead | undefined>(undefined);
 	const [ created, setCreated ] = useState<readonly CreatedSecurity[]>([]);

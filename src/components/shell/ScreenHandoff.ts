@@ -3,13 +3,14 @@ import { useLocation, useNavigate } from 'react-router';
 import { APP_ROUTES } from 'src/components/shell/AppRoutes';
 import { useScreenMemory, type RememberedScreen } from 'src/contexts/ScreenMemoryContext';
 import type { CheckLink } from 'src/logic/checks/Checks';
+import type { ReceiptFilter } from 'src/logic/transactions/Transactions';
 import type { IsoDate, LedgerId, TradeKind } from 'src/types/LedgerTypes';
 
 /**
  * How one screen hands its filters to another, and the way back to a record from somewhere that only names it.
  *
- * **However a screen is reached, it is the same screen.** Arriving from a finished import, from a report cell or from a failing
- * check's entry sets the filters where the user would have set them and changes nothing else: the same tables, the same
+ * **However a screen is reached, it is the same screen.** Arriving from a finished import, from a report cell, from a failing
+ * check's entry or from a step of an update sets the filters where the user would have set them and changes nothing else: the same tables, the same
  * orderings, and every control free to be changed or cleared. **An import leaves no trace on the transactions it created** —
  * the filters are an ordinary set, reachable by hand like any other.
  *
@@ -35,6 +36,15 @@ export interface TransactionHandoff {
 
 	// One category, which is what a report cell hands over along with the year it covers
 	category?: LedgerId;
+
+	// What a step of an update asks for, where it is after the rows still missing a document
+	receipt?: ReceiptFilter;
+}
+
+export interface BulkImportHandoff {
+
+	// The account whose step of an update opened the screen, which arrives chosen and stays free to be changed
+	accountId: LedgerId;
 }
 
 export interface AccountsHandoff {
@@ -56,13 +66,21 @@ export interface InvestmentsHandoff {
 	// Both ends inclusive, and a single record is handed over as the one day it is on
 	fromDate?: IsoDate;
 	toDate?: IsoDate;
+
+	// The one thing on the tab to arrive with open, which a step of an update asks for where the user would have pressed its button
+	open?: { dialog: 'update-prices' } | { dialog: 'import-trades'; accountId: LedgerId };
 }
 
 export interface SalariesHandoff {
-	contractId: LedgerId;
+
+	// Undefined leaves the screen on the contract it opens on by itself
+	contractId?: LedgerId;
 
 	// Which year of that contract's payslips to select, the per-year table always having a row selected
-	year: number;
+	year?: number;
+
+	// Whether to arrive with *Import payslip* already pressed, which is what the Payslips step of an update asks for
+	importPayslip?: boolean;
 }
 
 /**
@@ -84,6 +102,16 @@ export const useTransactionHandoff = (): TransactionHandoff | undefined => {
 
 	// The router types its state as anything at all, so it is read as the one shape this application ever puts there
 	return (location.state as TransactionHandoff | null) ?? undefined;
+};
+
+/**
+ * Reads the account the bulk-import screen was handed.
+ * @returns The hand-over, or undefined when the screen was reached from Transactions.
+ */
+export const useBulkImportHandoff = (): BulkImportHandoff | undefined => {
+	const location = useLocation();
+
+	return (location.state as BulkImportHandoff | null) ?? undefined;
 };
 
 /**
@@ -214,4 +242,48 @@ export const useFollowCheckLink = (): (link: CheckLink) => void => {
 				arriveAt('accounts', APP_ROUTES.accounts, { tab: 'accounts' } satisfies AccountsHandoff);
 		}
 	}, [ arriveAt ]);
+};
+
+/** Every way a step of an update leaves the list, one for each screen it leads to ([§17.4]). */
+export interface UpdateDepartures {
+	toBulkImport: (accountId: LedgerId) => void;
+	toTransactions: (handoff: TransactionHandoff) => void;
+	toTradeImport: (accountId: LedgerId) => void;
+	toUpdatePrices: () => void;
+	toPayslipImport: () => void;
+	toChecks: () => void;
+}
+
+/**
+ * The way from a step of an update to the screen that does its work.
+ *
+ * **Each lands on an ordinary screen, started over**, with the account chosen or the dialog open where the user would have
+ * chosen and opened it. Nothing comes back by itself: the bar at the top of every other screen is the way back.
+ * @returns The hand-overs, one for each screen a step leads to.
+ */
+export const useUpdateDepartures = (): UpdateDepartures => {
+	const arriveAt = useArrival();
+	const toTransactions = useHandOverToTransactions();
+
+	return {
+		toTransactions,
+		toBulkImport: (accountId) => {
+			arriveAt(undefined, APP_ROUTES.bulkImport, { accountId } satisfies BulkImportHandoff);
+		},
+		toTradeImport: (accountId) => {
+			arriveAt('investments', APP_ROUTES.investments, {
+				tab: 'purchases',
+				open: { dialog: 'import-trades', accountId }
+			} satisfies InvestmentsHandoff);
+		},
+		toUpdatePrices: () => {
+			arriveAt('investments', APP_ROUTES.investments, { tab: 'securities', open: { dialog: 'update-prices' } } satisfies InvestmentsHandoff);
+		},
+		toPayslipImport: () => {
+			arriveAt('salaries', APP_ROUTES.salaries, { importPayslip: true } satisfies SalariesHandoff);
+		},
+		toChecks: () => {
+			arriveAt(undefined, APP_ROUTES.checks);
+		}
+	};
 };

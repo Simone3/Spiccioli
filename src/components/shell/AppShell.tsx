@@ -13,10 +13,14 @@ import { SettingsScreen } from 'src/components/settings/SettingsScreen';
 import { APP_ROUTES } from 'src/components/shell/AppRoutes';
 import { Sidebar } from 'src/components/shell/Sidebar';
 import { StorageNotices } from 'src/components/shell/StorageNotices';
+import { UpdateBar } from 'src/components/shell/UpdateBar';
 import { TransactionsScreen } from 'src/components/transactions/TransactionsScreen';
+import { UpdateScreen } from 'src/components/update/UpdateScreen';
 import { useChecks } from 'src/contexts/ChecksContext';
 import { useLedger } from 'src/contexts/LedgerContext';
 import { useScreenMemory } from 'src/contexts/ScreenMemoryContext';
+import { useUpdateRun } from 'src/contexts/UpdateRunContext';
+import { measureUpdate } from 'src/logic/update/UpdateSteps';
 
 /**
  * What an open file looks like: the sidebar, and one of the screens beside it.
@@ -27,6 +31,8 @@ import { useScreenMemory } from 'src/contexts/ScreenMemoryContext';
  *
  * **Within one open file they are remembered**, which is what `ScreenMemoryContext` holds and this is the one place that empties:
  * the memory describes the open file, so it ends where that file does.
+ *
+ * **The bar of a running update sits above the screen and outside what scrolls**, so it is in view however far down a list is.
  *
  * The routing is "react-router" in declarative mode and nothing more: the router is installed once at the root, over a hash
  * history because a packaged run loads the built page over "file://".
@@ -39,6 +45,7 @@ import { useScreenMemory } from 'src/contexts/ScreenMemoryContext';
 export const AppShell = (): ReactElement => {
 	const { filePath } = useLedger();
 	const { failingCount } = useChecks();
+	const { steps } = useUpdateRun();
 	const { forgetEverything } = useScreenMemory();
 	const navigate = useNavigate();
 
@@ -58,23 +65,27 @@ export const AppShell = (): ReactElement => {
 
 	return (
 		<div className='app-shell'>
-			<Sidebar failingCheckCount={failingCount}/>
-			<main className='app-shell-main'>
-				<StorageNotices/>
-				<Routes>
-					<Route path={APP_ROUTES.portfolio} element={<PortfolioScreen/>}/>
-					<Route path={APP_ROUTES.returns} element={<ReturnsScreen/>}/>
-					<Route path={APP_ROUTES.accounts} element={<AccountsScreen/>}/>
-					<Route path={APP_ROUTES.transactions} element={<TransactionsScreen/>}/>
-					<Route path={APP_ROUTES.bulkImport} element={<BulkImportScreen/>}/>
-					<Route path={APP_ROUTES.categories} element={<CategoriesScreen/>}/>
-					<Route path={APP_ROUTES.investments} element={<InvestmentsScreen/>}/>
-					<Route path={APP_ROUTES.salaries} element={<SalariesScreen/>}/>
-					<Route path={APP_ROUTES.checks} element={<ChecksScreen/>}/>
-					<Route path={APP_ROUTES.settings} element={<SettingsScreen/>}/>
-					<Route path='*' element={<Navigate to={APP_ROUTES.portfolio} replace/>}/>
-				</Routes>
-			</main>
+			<Sidebar failingCheckCount={failingCount} updateProgress={steps && measureUpdate(steps)}/>
+			<div className='app-shell-content'>
+				<UpdateBar/>
+				<main className='app-shell-main'>
+					<StorageNotices/>
+					<Routes>
+						<Route path={APP_ROUTES.portfolio} element={<PortfolioScreen/>}/>
+						<Route path={APP_ROUTES.returns} element={<ReturnsScreen/>}/>
+						<Route path={APP_ROUTES.accounts} element={<AccountsScreen/>}/>
+						<Route path={APP_ROUTES.transactions} element={<TransactionsScreen/>}/>
+						<Route path={APP_ROUTES.bulkImport} element={<BulkImportScreen/>}/>
+						<Route path={APP_ROUTES.categories} element={<CategoriesScreen/>}/>
+						<Route path={APP_ROUTES.investments} element={<InvestmentsScreen/>}/>
+						<Route path={APP_ROUTES.salaries} element={<SalariesScreen/>}/>
+						<Route path={APP_ROUTES.update} element={<UpdateScreen/>}/>
+						<Route path={APP_ROUTES.checks} element={<ChecksScreen/>}/>
+						<Route path={APP_ROUTES.settings} element={<SettingsScreen/>}/>
+						<Route path='*' element={<Navigate to={APP_ROUTES.portfolio} replace/>}/>
+					</Routes>
+				</main>
+			</div>
 		</div>
 	);
 };

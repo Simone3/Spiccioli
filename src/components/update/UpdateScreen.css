@@ -1,0 +1,222 @@
+.update-screen-idle {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 14px;
+	max-width: 640px;
+}
+
+.update-screen-idle p {
+	margin: 0;
+	font-size: 13.5px;
+	line-height: 1.6;
+	color: var(--colors-text-secondary);
+}
+
+.update-screen-summary {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	box-sizing: border-box;
+	width: 100%;
+	padding: 14px 16px;
+	border: 1px solid var(--colors-border-subtle);
+	border-radius: 10px;
+	background-color: var(--colors-background-secondary);
+}
+
+.update-screen-summary-title {
+	margin: 0;
+	font-size: 13.5px;
+	font-weight: 600;
+}
+
+/* The native bar, drawn as the one thin line it is here */
+.update-screen-progress {
+	appearance: none;
+	display: block;
+	width: 100%;
+	height: 3px;
+	border: none;
+	border-radius: 2px;
+	background-color: var(--colors-border-strong);
+	overflow: hidden;
+}
+
+.update-screen-progress::-webkit-progress-bar {
+	background-color: var(--colors-border-strong);
+}
+
+.update-screen-progress::-webkit-progress-value {
+	background-color: var(--colors-accent-primary);
+	transition: width 0.25s;
+}
+
+.update-screen-group {
+	display: flex;
+	flex-direction: column;
+	gap: 7px;
+}
+
+.update-screen-group-label {
+	margin: 0;
+	font-family: var(--font-family-mono);
+	font-size: 10px;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--colors-text-faint);
+}
+
+.update-screen-steps {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border: 1px solid var(--colors-border-subtle);
+	border-radius: 10px;
+	background-color: var(--colors-background-secondary);
+}
+
+.update-screen-step + .update-screen-step {
+	border-top: 1px solid var(--colors-border-subtle);
+}
+
+.update-screen-step:first-child,
+.update-screen-step:first-child .update-screen-step-heading {
+	border-top-left-radius: 9px;
+	border-top-right-radius: 9px;
+}
+
+.update-screen-step:last-child,
+.update-screen-step:last-child:not(.update-screen-step-open) .update-screen-step-heading {
+	border-bottom-left-radius: 9px;
+	border-bottom-right-radius: 9px;
+}
+
+.update-screen-step-open {
+	background-color: var(--colors-background-raised);
+}
+
+.update-screen-step-title {
+	margin: 0;
+	font: inherit;
+}
+
+.update-screen-step-heading {
+	display: grid;
+	grid-template-columns: 18px minmax(0, 1fr) auto;
+	gap: 12px;
+	align-items: baseline;
+	box-sizing: border-box;
+	width: 100%;
+	padding: 11px 16px;
+	background: none;
+	border: none;
+	font: inherit;
+	font-size: 13.5px;
+	text-align: left;
+	color: inherit;
+	cursor: pointer;
+}
+
+.update-screen-step-heading:hover {
+	background-color: var(--colors-interactive-hover-background);
+}
+
+.update-screen-step-handled .update-screen-step-name {
+	color: var(--colors-text-secondary);
+}
+
+.update-screen-step-line {
+	font-size: 12.5px;
+	text-align: right;
+	color: var(--colors-text-secondary);
+}
+
+.update-screen-mark {
+	font-family: var(--font-family-mono);
+	font-size: 12px;
+	color: var(--colors-text-faint);
+}
+
+.update-screen-mark-current,
+.update-screen-step-open .update-screen-mark-to-do {
+	color: var(--colors-accent-primary);
+}
+
+.update-screen-mark-done {
+	color: var(--colors-positive-text);
+}
+
+.update-screen-mark-mismatch,
+.update-screen-step-line.update-screen-mismatch,
+.update-screen-mismatch {
+	color: var(--colors-danger-text);
+}
+
+.update-screen-step-body {
+	padding: 0 16px 8px 46px;
+}
+
+.update-screen-work {
+	display: grid;
+	grid-template-columns: 18px minmax(0, 1fr) auto;
+	gap: 12px;
+	align-items: start;
+	padding: 11px 0;
+	border-top: 1px solid var(--colors-border-strong);
+}
+
+.update-screen-work .update-screen-mark {
+	line-height: 20px;
+}
+
+.update-screen-work-title {
+	margin: 0;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 20px;
+}
+
+.update-screen-work-text p {
+	margin: 2px 0 0;
+	max-width: 62ch;
+	font-size: 12.5px;
+	line-height: 1.5;
+	color: var(--colors-text-secondary);
+}
+
+.update-screen-work-actions,
+.update-screen-balance {
+	display: flex;
+	align-items: flex-start;
+	justify-content: flex-end;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.update-screen-balance .decimal-field {
+	width: 150px;
+}
+
+.update-screen-link {
+	padding: 0;
+	background: none;
+	border: none;
+	border-radius: 3px;
+	font: inherit;
+	color: var(--colors-accent-primary);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+
+.update-screen-skip {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	padding: 8px 0 2px;
+	border-top: 1px solid var(--colors-border-strong);
+	font-size: 12.5px;
+	color: var(--colors-text-secondary);
+}

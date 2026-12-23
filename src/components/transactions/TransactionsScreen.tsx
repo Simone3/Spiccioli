@@ -19,8 +19,8 @@ import { indexInstitutions } from 'src/logic/accounts/Accounts';
 import { indexCategories } from 'src/logic/categories/Categories';
 import { describeMatchedTransactions } from 'src/logic/checks/Matching';
 import { categoriseTransaction } from 'src/logic/categories/Categorisation';
-import { createLedgerId, nextInsertionSeq } from 'src/logic/ledger/LedgerDocument';
 import {
+	createTransaction,
 	duplicateTransaction,
 	filterTransactions,
 	FIRST_TRANSACTION_PAGE,
@@ -233,11 +233,7 @@ export const TransactionsScreen = (): ReactElement => {
 		}
 
 		writeAndFollow((current) => {
-			return categoriseTransaction({
-				id: createLedgerId(),
-				...values,
-				insertionSeq: nextInsertionSeq(current.transactions)
-			}, current.rules);
+			return createTransaction({ values, transactions: current.transactions, rules: current.rules });
 		});
 
 		if(!addAnother) {
