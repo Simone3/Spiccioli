@@ -1999,6 +1999,9 @@ export const EN_TRANSLATIONS = {
 			showTransactions: 'Show its transactions'
 		},
 
+		// Over the notes the account carries, which are the user's own words
+		notes: 'Notes',
+
 		trades: {
 			title: 'Import trades',
 			waiting: {

@@ -157,6 +157,25 @@
 	padding: 0 16px 8px 46px;
 }
 
+/* Lined up with the text of the work under it, past the column its marks are in */
+.update-screen-notes {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 11px 0 11px 30px;
+	border-top: 1px solid var(--colors-border-strong);
+}
+
+/* An address has no space to break at, and is the likeliest thing in here */
+.update-screen-notes p {
+	margin: 0;
+	max-width: 72ch;
+	font-size: 12.5px;
+	line-height: 1.5;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
 .update-screen-work {
 	display: grid;
 	grid-template-columns: 18px minmax(0, 1fr) auto;

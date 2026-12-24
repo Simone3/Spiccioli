@@ -25,6 +25,7 @@ Bringing the file up to date, one account at a time. **A list of what an update 
 - **A step is a heading that opens onto its work.** The heading carries the step's mark, its name and one line saying where it stands. The mark is the first of these that applies: `✓` when it is done, `–` when it is skipped, `!` when a balance was saved and does not match, and `○` otherwise.
 - **At most one step is open at a time.** Clicking a heading opens it and closes the one that was open; clicking the open one closes it. **Any step can be opened at any moment**, done and skipped ones included: the order is a suggestion and nothing enforces it.
 - **A step that becomes done or is skipped while it is the open one closes, and the next that is neither opens** — the next one down, then round from the top. That holds when it is completed from another screen, so coming back finds the next step open. A done or skipped step opened by hand stays open until it is closed.
+- **An open account step starts with the account's own notes** ([§2](02-domain-model.md)), as they were typed, which makes them the place for how its institution's export is reached. They are read there and changed on the account's form ([§4.3](04-accounts.md#43-creating-and-editing)). An account with none shows nothing in their place.
 - **Done is read from the file and never ticked by hand.** A step that was done goes back to being open the moment the file stops bearing it out — a transaction added to an account whose balance matched is the ordinary case.
 
 ### A cash account

@@ -8,6 +8,7 @@ import { useUpdateRun } from 'src/contexts/UpdateRunContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
 import { UNCATEGORISED_FILTER } from 'src/logic/transactions/Transactions';
 import {
+	isAccountStep,
 	isStepHandled,
 	type BrokerageAccountStep,
 	type FollowingStep,
@@ -22,6 +23,8 @@ import { describeUpdateStep, nameUpdateStep } from 'src/logic/update/UpdateWordi
  *
  * **The work is always a screen that already exists.** What is here says what is wanted of it and takes the user there with the
  * account chosen or the filter set, and the one figure entered in place is the balance, which no other screen compares.
+ *
+ * **An account's step starts with the account's own notes**, which is where the user keeps how that institution's export is reached.
  *
  * **Every step that is not done can be skipped**, and a skipped one stays usable: completing it makes it done.
  */
@@ -67,6 +70,19 @@ export const UpdateStepItem = ({ step, isOpen, headingRef, onAddTransaction }: U
 	const { toChecks, toPayslipImport, toTradeImport, toTransactions, toUpdatePrices } = useUpdateDepartures();
 	const bodyId = useId();
 	const line = describeUpdateStep(step, translator, formatter);
+
+	const renderNotes = (): ReactElement | undefined => {
+		if(!isAccountStep(step) || step.account.notes === '') {
+			return undefined;
+		}
+
+		return (
+			<div className='update-screen-notes'>
+				<h3 className='update-screen-group-label'>{t('update.notes')}</h3>
+				<p>{step.account.notes}</p>
+			</div>
+		);
+	};
 
 	const renderBrokerageWork = (brokerage: BrokerageAccountStep): ReactElement => {
 		const institution = brokerage.institution?.name ?? brokerage.account.name;
@@ -194,6 +210,7 @@ export const UpdateStepItem = ({ step, isOpen, headingRef, onAddTransaction }: U
 			</h2>
 			{isOpen && (
 				<div className='update-screen-step-body' id={bodyId}>
+					{renderNotes()}
 					{renderWork()}
 					{renderSkip()}
 				</div>

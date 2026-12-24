@@ -125,6 +125,31 @@ describe('the balance', () => {
 	});
 });
 
+describe('the notes of an account', () => {
+	test('are on its step as they were typed, cash and brokerage alike, and take no room where there are none', async() => {
+		const [ current, dossier, wallet ] = ledger().accounts;
+
+		await startUpdate(ledger({
+			accounts: [
+				{ ...current, notes: 'Movements, then Export: https://bank.example/export' },
+				{ ...dossier, notes: 'Pick the CSV and not the PDF' },
+				wallet
+			]
+		}));
+
+		expect(screen.getByText('Movements, then Export: https://bank.example/export')).toBeInTheDocument();
+
+		await userEvent.click(heading(/Dossier titoli/));
+
+		expect(screen.getByText('Pick the CSV and not the PDF')).toBeInTheDocument();
+		expect(screen.queryByText(/bank\.example/)).not.toBeInTheDocument();
+
+		await userEvent.click(heading(/Portafoglio/));
+
+		expect(screen.queryByRole('heading', { name: 'Notes' })).not.toBeInTheDocument();
+	});
+});
+
 describe('leaving the list', () => {
 	test('arrives on the import with the account chosen, asks before the bar drops a paste, and counts what was imported', async() => {
 		await startUpdate();
