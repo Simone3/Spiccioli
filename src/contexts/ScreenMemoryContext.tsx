@@ -19,7 +19,7 @@ import {
  * it was on, the filters that were set on it, what its tables were sorted by and the row that was selected. **What comes back is what the screen was showing,
  * never what it was doing** — an open form, a confirmation, an unwritten rule draft and a bulk selection are the screen acting,
  * and they are gone the moment it is left — so the fields below are the whole of it, listed screen by screen where a reader can
- * see what is remembered without opening five screens to find out.
+ * see what is remembered without opening seven screens to find out.
  *
  * **A hand-over starts the screen over**, which is why `forget` exists: a screen reached from a report cell, a finished import
  * or a failing check's entry is a fresh arrival, and the filters it was handed are the whole of what is set on it rather than
@@ -36,7 +36,7 @@ import {
  * would not be the safeguard this one is.
  */
 
-// The six screens with something to remember, and exactly what each of them remembers. Checks and Settings carry nothing the
+// The seven screens with something to remember, and exactly what each of them remembers. Checks and Settings carry nothing the
 // user sets, and the bulk-import screen belongs to its paste from beginning to end ([§5.7]), so none of the three is here.
 // Two of the fields are not filters: the window Portfolio's line is read over and the one the two salary charts share change
 // what is drawn and nothing that is computed ([§3.1], [§8.1]).

@@ -75,7 +75,7 @@ export const TransactionsScreen = (): ReactElement => {
 	const formatter = useFormatter();
 	const { document, updateDocument } = useLedger();
 
-	// The five pairings, derived by the checks run. Named apart from the filtered rows below, which are this screen's own match.
+	// The six pairings, derived by the checks run. Named apart from the filtered rows below, which are this screen's own match.
 	const { matching: pairings } = useChecks();
 	const handoff = useTransactionHandoff();
 

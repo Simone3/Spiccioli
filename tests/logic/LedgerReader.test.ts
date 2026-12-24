@@ -146,7 +146,7 @@ describe('what is not understood', () => {
 		}
 	});
 
-	test('refuses a role outside the nine', () => {
+	test('refuses a role outside the ten', () => {
 		expectRefusal(makeRawDocument((raw) => {
 			(raw.categories as Record<string, unknown>[])[0].role = 'rent';
 		}), 'unknown-enum-value', 'role');

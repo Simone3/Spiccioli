@@ -302,7 +302,7 @@ const compareCandidates = (first: MatchCandidate, second: MatchCandidate): numbe
  * days separate them from the leading record, then — two of them being equally far on either side — the **later** one first,
  * forwards being the direction the events themselves run in, then by `insertionSeq` and by `id` as everywhere else.
  *
- * On a window that only runs forwards this is the bucket's own order, so nothing about the other four pairings changes.
+ * On a window that only runs forwards this is the bucket's own order, so nothing about the other five pairings changes.
  * @param eligible The counterparts inside the claim's window, in the bucket's order.
  * @param pivotDate The leading record's day, which is what the distances are measured from.
  * @returns The same counterparts, nearest first.

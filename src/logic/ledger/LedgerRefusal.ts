@@ -29,10 +29,10 @@ export const LEDGER_REFUSAL_REASONS = [
 	// A key this version requires. A value that is not there is written as null, so a key that is absent is a shape this build did not write.
 	'missing-key',
 
-	// A value outside the closed set its field takes
+	// A value outside the closed set its field takes, a category's role included
 	'unknown-enum-value',
 
-	// A category id this version does not seed, or a role outside the nine
+	// A category id this version does not seed
 	'unknown-category',
 
 	// A figure that is not an integer at its field's scale. A fraction of a cent is a file this application did not write, and it is not rounded away.

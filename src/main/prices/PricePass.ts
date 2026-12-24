@@ -25,7 +25,7 @@ import type {
  * latest quote whichever answer was given.
  *
  * **A pass says how far it has got as it goes**, one report per listing answered, carrying the answer with it: the review is
- * drawn while the pass runs and fills in row by row. It is the only thing the main process pushes to the renderer.
+ * drawn while the pass runs and fills in row by row. It is the only thing a pass pushes to the renderer.
  *
  * **A pass can be abandoned and cannot be paused.** Asked to stop, it finishes the request in flight, asks for nothing further
  * and reports nothing more — and what it gathered goes nowhere, a cancelled pass ending at nothing.

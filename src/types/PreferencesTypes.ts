@@ -1,5 +1,5 @@
 /**
- * The thirteen preferences, and the list of recently opened files.
+ * The fourteen preferences, and the list of recently opened files.
  *
  * **Neither is in the ledger.** They belong to the installation and live in the platform's own application-data folder, so they
  * survive switching files, apply to every file opened afterwards, and do not travel with a ledger that is copied or sent to

@@ -9,7 +9,7 @@ import { deriveMatching, type DerivedMatching } from 'src/logic/checks/Matching'
 import type { LedgerDocument } from 'src/types/LedgerTypes';
 
 /**
- * The one place the sixteen checks are run, and the one place the five pairings are derived.
+ * The one place the sixteen checks are run, and the one place the six pairings are derived.
  *
  * **They run at startup and after every change, debounced**: a change schedules a run rather than performing one, and a run
  * already scheduled is superseded by the next. Typing in a cell produces one run when the typing stops, not one per keystroke.
@@ -19,8 +19,8 @@ import type { LedgerDocument } from 'src/types/LedgerTypes';
  * and the badge and the screen would both be reporting a state nobody has computed yet; every run after it is.
  *
  * **The matching is derived here rather than on the screens that show it**, because it is one computation with two readers: the
- * checks report what it left over, and the *Matched* columns of Transactions, Purchases and Sales name what it paired. A cell
- * therefore names its counterpart on the same run that reports it, and never a run apart from it.
+ * checks report what it left over, and the *Matched* columns of Transactions, Purchases, Sales and Dividends name what it paired.
+ * A cell therefore names its counterpart on the same run that reports it, and never a run apart from it.
  */
 
 export interface ChecksContextValue {
@@ -31,7 +31,7 @@ export interface ChecksContextValue {
 	// A count of failing checks, never of the records they name between them. Zero until the first run has landed.
 	failingCount: number;
 
-	// The five pairings, which the three *Matched* columns read. Undefined before the first run and while no file is open.
+	// The six pairings, which the four *Matched* columns read. Undefined before the first run and while no file is open.
 	matching: DerivedMatching | undefined;
 
 	// The file the results above describe, which is behind the open one until the run a change scheduled has landed
@@ -48,7 +48,7 @@ interface ChecksRun {
 const ChecksContext = createContext<ChecksContextValue | undefined>(undefined);
 
 /**
- * Runs the checks over whatever file is open, and hands the results to the sidebar, the Checks screen and the three *Matched*
+ * Runs the checks over whatever file is open, and hands the results to the sidebar, the Checks screen and the four *Matched*
  * columns.
  * @param props The provider's props.
  * @param props.children The tree that reads the checks.

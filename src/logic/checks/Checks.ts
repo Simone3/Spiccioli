@@ -437,7 +437,7 @@ const settingFragment = (text: string): DescriptionRuns => {
 };
 
 /**
- * The window either side of a transfer's sending leg, which is two preferences and the one window of the five that reaches
+ * The window either side of a transfer's sending leg, which is two preferences and the one window of them all that reaches
  * backwards. **A window of no days at all is the same day** rather than “up to 0 days”, on either side and on both.
  * @param context What the check reads.
  * @returns The clause, in runs.
