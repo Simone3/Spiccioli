@@ -1,0 +1,19 @@
+docs/functional/specs/05-transactions.md
+  s_ccff8b093cd8c6::t_449e13acce367c 111
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "77fc358f1ffc223b3ae49e0adc44f2da82004c22",
+  "prompts": {},
+  "sessions": {
+    "s_ccff8b093cd8c6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c5f1ac07-1548-43a2-8e20-d906cf17c3ae",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  }
+}
