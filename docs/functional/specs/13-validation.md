@@ -2,7 +2,7 @@
 
 *[Index](../README.md) · [why it is this way](../why/13-validation.md)*
 
-What the forms refuse. Everything here is enforced at the point of entry, by the field or by the save; nothing here is a check ([§9](09-checks.md)). The division is: a **rule about one record in isolation** is a validation and is prevented, while a **rule about how two records relate** is a check and is reported. That is why a trade cannot have a negative quantity but can sell more than was ever bought.
+What the forms refuse. Everything here is enforced at the point of entry, by the field or by the save; nothing here is a check ([§9](09-checks.md)). The division is: a **rule about one record in isolation** is a validation and is prevented, while a **rule about how two records relate** is a check and is reported. A trade cannot have a negative quantity, but can sell more than was ever bought.
 
 **Four families of rule cross that line and are prevented anyway. They are the exceptions, and there are no others** — every other two-record rule in the application is a check.
 
@@ -11,7 +11,7 @@ What the forms refuse. Everything here is enforced at the point of entry, by the
 - **The two locks** — an account's `type` **across the cash/brokerage boundary**, from the moment the account exists, and a trade's `kind` once it exists.
 - **A contract's dates and its payslips must agree, and it is enforced from both sides** — a payslip's month must fall inside the contract's life, and the contract's dates cannot be narrowed past a payslip or a ContractYear that already exists.
 
-**What a reference is allowed to point at is not on this list, because nothing is refused.** A transaction's account picker holds cash accounts and no others, a trade's holds brokerage accounts, a rule's category picker holds real categories: the wrong kind of record is never offered, so there is no invalid choice to reject and no message to write ([§2](02-domain-model.md), [§9](09-checks.md)).
+**A reference to the wrong kind of record is never offered**, so there is nothing to refuse: a transaction's account picker holds cash accounts and no others, a trade's holds brokerage accounts, a rule's category picker holds real categories.
 
 ---
 
@@ -19,16 +19,16 @@ What the forms refuse. Everything here is enforced at the point of entry, by the
 
 - **Invalid input is refused as it is typed**, not on save, wherever the field can tell: letters in an amount, a thirteenth month, a fifth decimal. What cannot be judged until the whole form is known — a required field left empty, a duplicate name — marks the field and disables the save button, with the reason beside the field.
 - **Never a modal.** The message sits where the offending value is ([§14](14-empty-and-error-states.md)).
-- **A record is only ever changed by a form.** No table cell in the application is edited where it sits, so there is no half-changed row to reason about: a form that cannot be saved is not saved, and abandoning one leaves the record exactly as it was ([§5.4](05-transactions.md#54-editing), [§7.2](07-investments.md#72-purchases)).
+- **A record is only ever changed by a form.** No table cell in the application is edited where it sits, and abandoning a form leaves the record exactly as it was.
 - **Text is trimmed on save**, everywhere, and a field that trims to nothing counts as empty. Interior whitespace is left alone — exported descriptions carry it and rules match on it.
 - **`notes` is optional on every entity that has one**, trimmed like any other text, of no bounded length, and read by nothing in the application ([§5.1](05-transactions.md#51-columns)) but the step of an update that shows an account's and makes links of the web addresses in them ([§17.2](17-update.md#172-the-steps)).
-- **An imported row is validated exactly as a typed one.** A pasted row whose date does not parse under the import's date control, **whose date is in the future**, whose amount does not parse under its two separator controls, or whose description is empty after trimming **cannot be read**, is marked with the reason and cannot be ticked ([§5.7](05-transactions.md#57-bulk-import)). **There is no value the form refuses that a paste can nevertheless put in the file.** **A zero amount is not one of them** — it is legal on both paths, and an import that met one would bring it in.
-- **Once the import's three controls have said what a row's characters mean, the paste and the form admit exactly the same values.** A typed `1234` and a pasted `1234` are both `€ 1.234,00`; a non-zero third decimal is refused on both paths. The asymmetries run the harmless way and there are two of them: the amount field will not accept a thousands separator at all, while a paste may carry them, since a field knows there is none in play and an account export does not say so until the control does; and a paste may carry zeros past the cent, `3,860000` reading as `€ 3,86`, since an export writes the places its own format has while a field is typed one character at a time. Neither admits a value the other would have turned into a different figure ([§5.7](05-transactions.md#57-bulk-import)).
+- **An imported row is validated exactly as a typed one.** A pasted row whose date does not parse under the import's date control, **whose date is in the future**, whose amount does not parse under its two separator controls, or whose description is empty after trimming **cannot be read**, is marked with the reason and cannot be ticked ([§5.7](05-transactions.md#57-bulk-import)). There is no value the form refuses that a paste can nevertheless put in the file.
+- **Once the import's three controls have said what a row's characters mean, the paste and the form admit exactly the same values.** A paste is laxer in two harmless ways: it may carry thousands separators, which the amount field does not accept, and zeros past the cent, `3,860000` reading as `€ 3,86`. A non-zero third decimal is refused on both paths.
 - **Every monetary field in the application is the same field.** One control, used wherever an amount is entered — opening balance, transaction amount, fee, tax, sell fee, every figure on a payslip: **at most two decimals**, digits and at most one decimal separator, nothing else typeable. Whether it accepts a sign and whether zero is allowed vary by field and are stated below; the shape never does. A price is the one exception and carries **four** decimals, and a quantity carries **six** ([§11](11-calculations.md)).
-- **No amount field has an upper bound, and that is a decision rather than an omission.** Any ceiling this document named would be a number invented here — large enough to be useless as a check on a typo, small enough to one day refuse a figure that is simply true. What catches a misplaced digit is not a bound but the screens: a transaction three orders of magnitude out moves the footer total, the report cell and net worth on the same pass, and every one of those is read. The decimal rules are the only shape constraint, and they are the ones that catch the mistake a keyboard actually makes.
-- **The decimal character the field accepts is the one `decimalSeparator` names** ([§10](10-settings.md)). With the preference at `,` a `.` is simply not typeable in an amount, and a thousands separator is not typeable under either setting. Changing the preference changes which key produces the separator and nothing else: no stored figure moves, and no figure already entered is re-read.
-- **There is no currency field, on any form or in any record.** Every amount is EUR ([§1](01-premise-and-constraints.md)), so there is nothing to choose, nothing to validate and nothing that could be set wrong.
-- **The rules on this page are not re-applied on open.** Two different questions are asked at two different moments. **Is this file something the application understands?** — its schema version, its shape, whether it holds a category, role or field this version has never heard of — is asked on open, and a file that fails it is not opened at all ([§12](12-storage.md)). **Is this value one a person could have typed?** is the subject of this section, and it is asked at the point of entry and nowhere else. A file may therefore be perfectly readable and still hold a payslip with a gross of zero: the application shows it faithfully and the checks complain about it.
+- **No amount field has an upper bound.**
+- **The decimal character the field accepts is the one `decimalSeparator` names** ([§10](10-settings.md)). With the preference at `,` a `.` is simply not typeable in an amount, and a thousands separator is not typeable under either setting.
+- **There is no currency field**, on any form or in any record.
+- **The rules on this page are not re-applied on open.** Whether the file is something the application understands — its schema version, its shape, its categories, roles and fields — is asked on open ([§12](12-storage.md)); whether a value is one a person could have typed is asked at the point of entry and nowhere else. A file may be readable and still hold a payslip with a gross of zero, which is shown faithfully.
 
 ## 13.2 The rules
 
@@ -44,9 +44,9 @@ What the forms refuse. Everything here is enforced at the point of entry, by the
 
 | Field | Rule |
 | --- | --- |
-| name | Required, trimmed, unique **within its institution**, and unique among the accounts that have none. Two *Conto Corrente* at different banks are fine and normal; two at the same bank are a mistake. |
+| name | Required, trimmed, unique **within its institution**, and unique among the accounts that have none. |
 | institutionId | **Required on every type but `Cash`**, where the field is **disabled**, shows *None* and holds nothing. The picker itself offers the recorded institutions and nothing else: *None* is a disabled state, never an entry in the list. Switching the type to `Cash` clears the field; switching away from it re-enables the field empty and marks it ([§4.3](04-accounts.md#43-creating-and-editing)). |
-| type | Required. **The seven cash types are freely interchangeable at any time**; the boundary between them and `Brokerage` is **locked from the moment the account exists**, empty or not. `Brokerage cash` is on the cash side of that boundary, its name notwithstanding ([§2](02-domain-model.md)). An account created as `Brokerage` stays a `Brokerage` one and an account created as cash stays cash — the picker offers only the side the account is already on. To move one across that boundary, delete it and record it again. |
+| type | Required. **The seven cash types are freely interchangeable at any time**; the boundary between them and `Brokerage` is **locked from the moment the account exists**, empty or not. `Brokerage cash` is on the cash side of that boundary, its name notwithstanding ([§2](02-domain-model.md)). The picker offers only the side the account is already on. |
 | openingBalance | Amount field, required, any sign. **Not on the form of a `Brokerage` account**, which stores 0 ([§2](02-domain-model.md)); choosing that type clears it to 0. |
 | actualBalance | Amount field, required, any sign, starting at 0. **Not on the form of a `Brokerage` account**, on the same terms as the opening balance. On the Update screen the field starts empty instead, and *Save balance* is disabled until it holds an amount ([§17.2](17-update.md#a-cash-account)). |
 | exitTaxRate | **Only on `Pension fund`**, where it is required; **empty and disabled on every other type**, and switching the type away from `Pension fund` clears it. Entered and shown as a percentage, 0 – 100 with at most 1 decimal, stored as the fraction it names, exactly as `Security.taxRate` below. **Pre-filled with 15,0** ([§4.3](04-accounts.md#43-creating-and-editing)). |
@@ -61,7 +61,7 @@ What the forms refuse. Everything here is enforced at the point of entry, by the
 | accountId | Required. The picker lists **cash accounts only**; a brokerage account can never be chosen, here or on an import. **Closed accounts are listed**, marked and after the open ones ([§4.3](04-accounts.md#43-creating-and-editing)). |
 | date | Required, date picker. **Not in the future** — the picker offers no day after today, on every form that carries a date. A pasted row dated ahead cannot be read ([§5.7](05-transactions.md#57-bulk-import)). No bound against the *account's* dates — check 12 reports those. |
 | description | Required, trimmed, non-empty. It is the only thing a rule matches on. |
-| amount | Amount field, required, either sign. **Zero is legal.** Empty still blocks the save: zero is a value that was typed, empty is a field that was not. |
+| amount | Amount field, required, either sign. **Zero is legal.** Empty blocks the save. |
 | categoryId | **Either a category or *Automatic* — never nothing.** The picker offers no clearing entry, so a `manual` row always carries a category and the only empty category in the file is one no rule matched ([§2](02-domain-model.md)). |
 | receiptState | One of the three values, never empty. Defaults to `na` and is **set by hand and by nothing else** — on the add-transaction form as the row is created ([§5.5](05-transactions.md#55-add-transaction)), or on the row afterwards. A row created any other way starts `na` ([§6.3](06-categories.md#63-category-list)). |
 
@@ -95,12 +95,12 @@ What the forms refuse. Everything here is enforced at the point of entry, by the
 | Field | Rule |
 | --- | --- |
 | isin | Required, unique, 12 characters, two letters then nine alphanumerics then a digit. The format is checked; the check digit is not recomputed. |
-| ticker | Required, trimmed. **The code the security's `exchange` lists it under** ([§2](02-domain-model.md)), since the two together are what *Update prices* asks the provider for ([§7.6](07-investments.md#76-prices)). **It is not checked against the provider and nothing here contacts the network**: a code no provider carries is a security with no quote available, which is not an invalid security. |
-| exchange | Required, one of the eighteen of [§2](02-domain-model.md). Freely editable afterwards, like `ticker` — a listing corrected here is the same instrument, and its price history stays with it. **There is no *none***: every security the model admits is exchange-traded ([§2](02-domain-model.md)). |
+| ticker | Required, trimmed. **The code the security's `exchange` lists it under** ([§2](02-domain-model.md)), since the two together are what *Update prices* asks the provider for ([§7.6](07-investments.md#76-prices)). It is not checked against the provider. |
+| exchange | Required, one of the eighteen of [§2](02-domain-model.md). Freely editable afterwards, like `ticker`; its price history stays with it. **There is no *none*.** |
 | name | Required, trimmed. |
 | type | Required, one of the four of [§2](02-domain-model.md). Freely editable afterwards. **There is no `Bond`** ([§15](15-out-of-scope.md)). |
 | taxRate | Required. **Entered and shown as a percentage**, 0 – 100 with at most 1 decimal, and stored as the fraction it names — 12,5 is typed and `0,125` is kept ([§11](11-calculations.md)). |
-| delete | Refused while any **trade or dividend** points at it. Prices are not dependent data — they go with the security, and deleting it deletes its price history in the same breath, the confirmation saying how many records that is. |
+| delete | Refused while any **trade or dividend** points at it. Its price history goes with it, the confirmation saying how many records that is. |
 
 ### Price
 
@@ -108,7 +108,7 @@ What the forms refuse. Everything here is enforced at the point of entry, by the
 | --- | --- |
 | date | Required. **Not in the future** — a price is a fact about a day that has happened. |
 | value | Required, > 0, at most 4 decimals. |
-| collision | **Never asked about in an editor.** Saving onto a day that already has a price replaces it, and moving a record onto an occupied day does the same ([§2](02-domain-model.md), [§7.4](07-investments.md#74-securities)). **The editor shows the value the day currently holds while it is open**, which is what makes the replacement visible without a prompt. A fetch is not an exception to this: it asks nothing per day either, and instead puts **the whole pass** up for one confirmation before writing any of it ([§7.6](07-investments.md#76-prices)). |
+| collision | **Never asked about in an editor.** Saving onto a day that already has a price replaces it, and moving a record onto an occupied day does the same ([§2](02-domain-model.md), [§7.4](07-investments.md#74-securities)). **The editor shows the value the day currently holds while it is open**, which is what makes the replacement visible without a prompt. A fetch asks nothing per day either, and puts **the whole pass** up for one confirmation ([§7.6](07-investments.md#76-prices)). |
 | source | **Not a field on any form.** It is set by whatever wrote the record — `fetched` by *Update prices* ([§7.6](07-investments.md#76-prices)), `manual` by every editor and by every user edit of a fetched record, value or date ([§2](02-domain-model.md)). It is shown in the price history of [§7.4](07-investments.md#74-securities) and read by nothing. |
 
 ### Contract
@@ -126,7 +126,7 @@ What the forms refuse. Everything here is enforced at the point of entry, by the
 | Field | Rule |
 | --- | --- |
 | workingDays | Integer 1 – 366, **or empty**. Empty is a legitimate state meaning “not entered yet”, and is what makes the hourly columns read *undefined* rather than wrong ([§11.7](11-calculations.md#117-salary-figures)). Zero is refused. |
-| the record | **The one-field form is the record**: saving a number creates it and saving the form empty deletes it ([§8.1](08-salaries.md#81-payslips)). Saving it empty returns the year to exactly the state it had before anything was entered. It is the one delete that is **not confirmed**, everywhere else a delete being past undoing once the file is closed, and therefore confirmed ([§12.3](12-storage.md#123-history)). |
+| the record | **The one-field form is the record**: saving a number creates it and saving the form empty deletes it ([§8.1](08-salaries.md#81-payslips)). It is the one delete that is **not confirmed**. |
 
 ### Payslip
 

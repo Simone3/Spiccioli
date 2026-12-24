@@ -1,8 +1,8 @@
 # Spiccioli — a private ledger for one person
 
-**Functional analysis · v1**
+What the application does: the domain model, every screen, the forms behind each action, the calculations, the consistency checks, and what is deliberately left out. The application is built and released, and the code adheres to this document. How it is built is in [`docs/technical/`](../technical/README.md).
 
-Everything needed to build the application: the domain model, every screen, the forms behind each action, the calculations, the consistency checks, and what is deliberately left out. Self-contained — no other document is required to implement it. Sections 3 to 10, 16 and 17 are the ten sidebar items: 3 to 10 in sidebar order, 16, *Returns*, second in the sidebar, right after Portfolio, and 17, *Update*, between Salaries and Checks — those two came after the numbers were fixed, and the numbers never change. Where a screen has tabs, each tab is one of its subsections.
+Sections 3 to 10, 16 and 17 are the ten sidebar items: 3 to 10 in sidebar order, 16, *Returns*, second in the sidebar, right after Portfolio, and 17, *Update*, between Salaries and Checks. Where a screen has tabs, each tab is one of its subsections.
 
 ---
 
@@ -37,11 +37,10 @@ docs/functional/
 └── why/               the reasoning behind each section, one file per spec, same name
 ```
 
-- **The specification is Markdown, and it is prose.** A section's writing lives in `specs/NN-name.md`, and the screens and dialogs it describes are described there in full: what each one carries, in what order, and how it behaves.
-- **The numbers are the specification's vocabulary and never change.** `§7.6` means section 7, subsection 6. File names carry the same number so a directory listing reads in document order.
-- **The specification and the reasoning are separate files.** `specs/NN-name.md` is the specification: what the application does, with no argument in it. `why/NN-name.md` — the same number, the same name, one folder across — is ***Why it is this way***: why each decision is the one taken, what was rejected and what it would have cost. **The why file introduces nothing new** — every fact lives in the specification. Read the spec to build the screen, read its why file before changing anything on it, and treat a disagreement between the two as a defect in this document.
-- **Implementing one screen means reading the spec for that section.** [§2](specs/02-domain-model.md) is the one other file worth having open, since every screen's fields come from it. The why file is not needed to build the screen; it is needed to change it.
-- **Sections 3 to 10, 12, 16 and 17 are the ones with screens.** The rest — 1, 2, 11, 13, 14 and 15 — are the model, the formulas and the cross-cutting rules.
+- **The numbers are the specification's vocabulary and never change.** `§7.6` means section 7, subsection 6. Headings are linked from the code and the technical documentation, so they do not change either.
+- **The specification and the reasoning are separate files.** `specs/NN-name.md` says what the application does, with no argument in it. `why/NN-name.md`, same number and name, says why each decision is the one taken, what was rejected and what it would have cost. The why file introduces no new fact; a disagreement between the two is a defect in this documentation.
+- **To work on one screen, read its spec**, with [§2](specs/02-domain-model.md) for the fields and [§11](specs/11-calculations.md) for the formulas it links to. **Read its why file only when a decision is being questioned.**
+- **A fact is stated once**, in the section that owns it, and linked from anywhere else.
 
 ## Conventions
 

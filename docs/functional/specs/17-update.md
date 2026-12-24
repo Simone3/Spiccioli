@@ -2,14 +2,14 @@
 
 *[Index](../README.md) · [why it is this way](../why/17-update.md)*
 
-Bringing the file up to date, one account at a time. **A list of what an update is made of, each step leading to the screen that does the work**, and nothing on it does a second time what another screen already does. No tabs. It sits **between Salaries and Checks in the sidebar**, and is numbered last only because section numbers never change ([README](../README.md)).
+Bringing the file up to date, one account at a time. **A list of what an update is made of, each step leading to the screen that does the work**, and nothing on it does a second time what another screen already does. No tabs. It sits **between Salaries and Checks in the sidebar**.
 
 ---
 
 ## 17.1 Starting and ending
 
 - **An update is started by hand and by nothing else.** With none running, the screen states the date of the file's latest transaction and how many days ago that was, and offers *Start update*. Nothing announces that one is due ([§15](15-out-of-scope.md)).
-- **An update records nothing of its own.** Which steps were skipped, which balances were saved in it and what the file held when it started **live in memory and nowhere else** — not in the file and not in the preferences ([§10](10-settings.md)). What the steps themselves write — transactions, trades, prices, payslips, actual balances — is in the file like anything else.
+- **An update records nothing of its own.** Which steps were skipped, which balances were saved in it and what the file held when it started **live in memory and nowhere else** — not in the file and not in the preferences ([§10](10-settings.md)).
 - **It lasts until it is ended or the file is no longer open.** Going to other screens leaves it running, and there is nothing to pause. Opening another file, closing this one and quitting end it, with no question asked about it.
 - **The heading states how it stands** — *3 done · 2 skipped · 5 to go* — over a bar that fills with the steps done and skipped, and carries the button that ends it:
   - **End update** while any step is still to go. It asks first, stating how many are open and that everything imported or typed stays in the file.
@@ -25,7 +25,7 @@ Bringing the file up to date, one account at a time. **A list of what an update 
 - **A step is a heading that opens onto its work.** The heading carries the step's mark, its name and one line saying where it stands. The mark is the first of these that applies: `✓` when it is done, `–` when it is skipped, `!` when a balance was saved and does not match, and `○` otherwise.
 - **At most one step is open at a time.** Clicking a heading opens it and closes the one that was open; clicking the open one closes it. **Any step can be opened at any moment**, done and skipped ones included: the order is a suggestion and nothing enforces it.
 - **A step that becomes done or is skipped while it is the open one closes, and the next that is neither opens** — the next one down, then round from the top. That holds when it is completed from another screen, so coming back finds the next step open. A done or skipped step opened by hand stays open until it is closed.
-- **An open account step starts with the account's own notes** ([§2](02-domain-model.md)), as they were typed, which makes them the place for how its institution's export is reached. They are read there and changed on the account's form ([§4.3](04-accounts.md#43-creating-and-editing)). An account with none shows nothing in their place.
+- **An open account step starts with the account's own notes** ([§2](02-domain-model.md)), as they were typed. They are read there and changed on the account's form ([§4.3](04-accounts.md#43-creating-and-editing)). An account with none shows nothing in their place.
   - **A web address in them is a link**, which opens in the user's own browser and only when it is pressed. An address is what starts with `http://` or `https://`; everything else stays text. The application fetches nothing from it and sends nothing with it.
 - **Done is read from the file and never ticked by hand.** A step that was done goes back to being open the moment the file stops bearing it out — a transaction added to an account whose balance matched is the ordinary case.
 
@@ -40,7 +40,7 @@ Two sub-steps, numbered, both on screen for as long as the step is open. **Neith
 - **2 · Check the balance.** An amount field for what the institution shows now, or what was counted in the wallet, and *Save balance* beside it. **Pressing the button or Enter writes the account's `actualBalance`** ([§2](02-domain-model.md)) — the field on the account's own form ([§4.3](04-accounts.md#43-creating-and-editing)), under the same rules ([§13](13-validation.md)).
   - **The field starts empty in every update.** The balance saved last time is not proposed, and neither is the one the transactions give.
   - **The comparison is check 16's** ([§9](09-checks.md)): the balance saved against the opening balance plus every transaction, a pension fund's before its exit tax. The answer is stated as soon as it is saved: that it matches, or **the difference, what the transactions give**, and a link to the account's rows on Transactions.
-- **The step is done when a balance has been saved during this update and it matches.** The first sub-step is not required: an account can be brought up to date by typing, or have moved by nothing at all. **A balance saved on the account's own form does not count**, the update being unable to tell one read today from one read last month.
+- **The step is done when a balance has been saved during this update and it matches.** The first sub-step is not required: an account can be brought up to date by typing, or have moved by nothing at all. **A balance saved on the account's own form does not count**.
   - **It counts for as long as the account still holds it.** Undoing it on History ([§12.3](12-storage.md#123-history)), or typing another on the account's own form, leaves the balance to be checked again; redoing it counts again.
 - The heading says, in this order of precedence: that the balance matches, with how many transactions were added; what it is off by; how many transactions were added, with the balance still to check; or the date of the latest transaction.
 
@@ -60,7 +60,7 @@ Two sub-steps, numbered, both on screen for as long as the step is open. **Neith
 | Receipts | How many transactions check 13 names | Transactions, filtered to *N/A (missing)* ([§5.3](05-transactions.md#53-filters)) | Check 13 passes |
 | Checks | How many checks fail | Checks ([§9](09-checks.md)) | All sixteen pass |
 
-- **Payslips, Categories, Receipts and Checks are never done before every cash account has been dealt with** — a balance saved in this update, matching or not, or the step skipped. Until then a count of zero says only that nothing has arrived yet, and Categories and Receipts say so in place of the count. Prices depends on no account and can be done from the start.
+- **Payslips, Categories, Receipts and Checks are never done before every cash account has been dealt with** — a balance saved in this update, matching or not, or the step skipped. Until then Categories and Receipts say that nothing has arrived yet in place of a count of zero. Prices depends on no account and can be done from the start.
 - **The counts are over the whole file**, not over what the update brought in: they are the checks' own.
 - ***Update prices* sends nothing from here.** The step opens the modal and the pass starts where it always does ([§7.6](07-investments.md#76-prices)).
 

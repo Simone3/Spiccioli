@@ -23,7 +23,7 @@ Twelve stored entities and one derived one. *Italic* marks a derived field.
 | --- | --- | --- |
 | id | id | |
 | name | text | |
-| institutionId | ref? | **Required on every type but `Cash`, where the field is disabled and the value always empty** ([§13](13-validation.md)). Every other type is money held *by* somebody; `Cash` is the one that is held by nobody. |
+| institutionId | ref? | **Required on every type but `Cash`, where the field is disabled and the value always empty** ([§13](13-validation.md)). |
 | type | enum | `Current account` · `Cash` · `Brokerage cash` · `Deposit account` · `Term deposit` · `Pension fund` · `Voucher` · `Brokerage` |
 | openingBalance | amount | Default 0. For accounts whose history starts mid-life. Always 0 on a `Brokerage` account. **On a `Pension fund` it counts wholly towards `contributions` below**, which overstates the exit tax where part of it was really revaluation — a known approximation with a direction ([§11.3](11-calculations.md#113-hypothetical-liquidation)). |
 | actualBalance | amount | Default 0. **What the account really holds, as its institution or a count of the wallet says**, typed in by hand and compared with the balance the file derives by check 16 ([§9](09-checks.md)). **Read by that check and by nothing else**: no figure, total or chart is computed from it. Always 0 on a `Brokerage` account, whose value is its holdings and which the check leaves out. |
@@ -38,11 +38,11 @@ Twelve stored entities and one derived one. *Italic* marks a derived field.
 
 **Cash and securities never live in the same account.** The seven cash types hold transactions and no holdings; `Brokerage` holds holdings and no transactions. A broker is therefore two accounts — a `Brokerage cash` one for the money, a `Brokerage` one for the securities — and the money leaving the first to fund a purchase is what check 6 pairs against the trade recorded in the second ([§11.6](11-calculations.md#116-derived-matching)).
 
-**Three of the seven cash types are ordinary money, and what separates them is where the money sits rather than what it does.** A `Current account` is a bank's *conto corrente*, the account a salary lands in and the bills leave from. A `Brokerage cash` account is the cash leg at a broker — the wire in, the fees out, and the uninvested balance waiting for the next purchase — and it is a cash account despite its name, on the cash side of every rule below. `Cash` is money in a wallet. **Nothing is derived from which of the three an account is.** What the split buys is a slice each in the breakdown of [§3.1](03-portfolio.md#31-behaviour), a name on the account that funds a trade, and one field made certain: **`Cash` is the only type that has no institution, and the form disables the field rather than merely allowing it to be empty** ([§13](13-validation.md)).
+**Three of the seven cash types are ordinary money, told apart by where the money sits.** A `Current account` is a bank's *conto corrente*. A `Brokerage cash` account is the cash leg at a broker — the wire in, the fees out, the uninvested balance — and is on the cash side of every rule below despite its name. `Cash` is money in a wallet, and is **the only type with no institution**: the form disables the field ([§13](13-validation.md)). **Nothing is derived from which of the three an account is**, beyond its slice in the breakdown of [§3.1](03-portfolio.md#31-behaviour).
 
-**Two of the eight types are valued as if they had been realised, and the other six at their face balance.** A `Brokerage` account is worth what its holdings would leave you with after the sell fee and the capital-gains tax, and a `Pension fund` account is worth its balance after the tax its payout would carry ([§11.3](11-calculations.md#113-hypothetical-liquidation)). `Current account`, `Cash`, `Brokerage cash`, `Deposit account`, `Term deposit` and `Voucher` are money that is already money and carry no haircut at all. That is why a pension fund is the one cash type whose transactions are split two ways: **what was paid in is what a payout is taxed on, and what the fund's own investments earned has been taxed inside the fund already** ([§11.3](11-calculations.md#113-hypothetical-liquidation)).
+**Two of the eight types are valued as if they had been realised, and the other six at their face balance.** A `Brokerage` account is worth what its holdings would leave you with after the sell fee and the capital-gains tax, and a `Pension fund` account is worth its balance after the tax its payout would carry ([§11.3](11-calculations.md#113-hypothetical-liquidation)).
 
-**The split runs all the way out to every account list in the application.** Anywhere accounts are offered — a form's picker, a screen's filter — the list holds only the kind that screen can contain: **cash accounts** where transactions are created, edited, imported, filtered or reported ([§5](05-transactions.md), [§5.7](05-transactions.md#57-bulk-import), [§6.1](06-categories.md#61-report)), **brokerage accounts** where trades and holdings are ([§7.1](07-investments.md#71-holdings), [§7.2](07-investments.md#72-purchases), [§7.3](07-investments.md#73-sales)). Neither list ever shows the other kind. Closed accounts are the one thing both lists still carry, marked and last ([§4.3](04-accounts.md#43-creating-and-editing)). The Portfolio and Accounts screens are the two that show every account together, and neither of them filters.
+**The split runs all the way out to every account list in the application.** Anywhere accounts are offered — a form's picker, a screen's filter — the list holds only the kind that screen can contain: **cash accounts** where transactions are created, edited, imported, filtered or reported ([§5](05-transactions.md), [§5.7](05-transactions.md#57-bulk-import), [§6.1](06-categories.md#61-report)), **brokerage accounts** where holdings, trades and dividends are ([§7](07-investments.md)). Closed accounts are the one thing both lists still carry, marked and last ([§4.3](04-accounts.md#43-creating-and-editing)). The Portfolio and Accounts screens are the two that show every account together, and neither of them filters.
 
 ## Security
 
@@ -51,19 +51,19 @@ Twelve stored entities and one derived one. *Italic* marks a derived field.
 | id | id | |
 | isin | text | Unique. Used to recognise an existing security during trade entry. |
 | ticker | text | **The code the security's `exchange` lists it under** — `SWDA` on Milan, `EUNL` on XETRA — and not a label of the user's choosing, because `ticker` and `exchange` together are what *Update prices* asks the provider for ([§7.6](07-investments.md#76-prices)). It is also the ordering key of both Investments tabs ([§7.1](07-investments.md#71-holdings), [§7.4](07-investments.md#74-securities)). |
-| exchange | enum | Where the security is listed. `Milan` · `XETRA` · `Frankfurt` · `Amsterdam` · `Paris` · `Brussels` · `Lisbon` · `Madrid` · `Vienna` · `Helsinki` · `Dublin` · `Athens` · `Stuttgart` · `Düsseldorf` · `Munich` · `Hamburg` · `Tallinn` · `Vilnius`. **Eurozone only, and that is the point**: every amount in the file is EUR ([§1](01-premise-and-constraints.md)), so a listing quoted in anything else is one this application has nowhere to record. It closes the same door [§7.6](07-investments.md#76-prices)'s currency check closes, one step earlier — the check stays the authority, since a eurozone exchange may still carry the odd line quoted in something else. |
+| exchange | enum | Where the security is listed. `Milan` · `XETRA` · `Frankfurt` · `Amsterdam` · `Paris` · `Brussels` · `Lisbon` · `Madrid` · `Vienna` · `Helsinki` · `Dublin` · `Athens` · `Stuttgart` · `Düsseldorf` · `Munich` · `Hamburg` · `Tallinn` · `Vilnius`. **Eurozone only**, every amount in the file being EUR ([§1](01-premise-and-constraints.md)). A eurozone exchange may still carry a line quoted in something else, which the currency check of [§7.6](07-investments.md#76-prices) refuses. |
 | name | text | |
 | type | enum | `Stock` · `Stock ETF` · `Bond ETF` · `ETC`. Four, and each one is a slice of the portfolio breakdown ([§3.1](03-portfolio.md#31-behaviour)). **Individual bonds are not one of them** and are out of scope for v1 ([§15](15-out-of-scope.md)); bond exposure is held through a `Bond ETF`, which is quoted and settled like any other fund. |
-| taxRate | fraction | Capital-gains rate this instrument would be taxed at, **stored 0 – 1 and shown as a percentage** ([§11](11-calculations.md)): `0,26` reads 26%. Used only by [§11.3](11-calculations.md#113-hypothetical-liquidation). Defaults to `defaultTaxRate` ([§10](10-settings.md)). A `Bond ETF` holding government paper is the case that is not the default: it carries **a blend of the reduced government rate and the ordinary one**, somewhere between 12,5% and 26% depending on what the fund holds — one number, read off the fund's own tax documentation and typed in. |
+| taxRate | fraction | Capital-gains rate this instrument would be taxed at, **stored 0 – 1 and shown as a percentage** ([§11](11-calculations.md)): `0,26` reads 26%. Used only by [§11.3](11-calculations.md#113-hypothetical-liquidation). Defaults to `defaultTaxRate` ([§10](10-settings.md)). A `Bond ETF` holding government paper is the case that is not the default: it carries **a blend of the reduced government rate and the ordinary one**, somewhere between 12,5% and 26% depending on what the fund holds, read off the fund's own documentation. |
 | notes | text | |
 
 A security belongs to no institution — it is the same instrument everywhere. The *holding* belongs to one, through its account, so the same security held at two institutions produces two holdings.
 
-**A security is one listing, and it takes two fields to say which.** `isin` says which instrument it is; `exchange` says where it is quoted. **`isin` alone cannot be what the price provider is asked for**, because one ISIN spans listings in more than one currency: `IE00B4L5Y983` is quoted in EUR on Milan, on XETRA and in Amsterdam, and in USD in London. An ISIN handed to a provider therefore comes back as whichever of those the provider happens to prefer, and [§7.6](07-investments.md#76-prices)'s currency check then refuses an entirely ordinary holding. **`ticker` and `exchange` name the one listing whose price belongs to this position**, which is the listing the trade was actually filled on.
+**A security is one listing, and it takes two fields to say which.** `isin` says which instrument it is, and one ISIN is quoted on several exchanges and in more than one currency; `ticker` and `exchange` name the one listing whose price belongs to this position, which is what the price provider is asked for.
 
-**Every security the model admits is exchange-traded**, which is why `exchange` is required and has no *none*. The four `type` values are all listed instruments and individual bonds are out of scope ([§15](15-out-of-scope.md)), so there is no v1 security that lacks a listing. A listing the price provider does not happen to carry is a different matter and needs no field: it is a security with no quote available, which [§7.6](07-investments.md#76-prices) already handles as an ordinary row in the review.
+**Every security the model admits is exchange-traded**, so `exchange` is required and has no *none*. A listing the provider does not carry is simply a security with no quote available ([§7.6](07-investments.md#76-prices)).
 
-**The tax rate is per security, not per type.** Two securities of one type may carry two rates. The rate is a fact about the instrument, filled in once when the security is created and rarely touched again; `type` groups the portfolio into slices ([§3.1](03-portfolio.md#31-behaviour)) and nothing else.
+**The tax rate is per security, not per type.** Two securities of one type may carry two rates. `type` groups the portfolio into slices ([§3.1](03-portfolio.md#31-behaviour)) and nothing else.
 
 ## Price
 
@@ -115,9 +115,7 @@ A security belongs to no institution — it is the same instrument everywhere. T
 
 **A trade never generates a transaction, and a transaction never generates a trade.** Both are recorded independently; [§9](09-checks.md) compares them.
 
-**A sale carries the tax the broker actually withheld.** Under the Italian *regime amministrato* the broker withholds the tax at the moment of the sale, so the amount that reaches the account is already net of it. It is entered from the trade confirmation, never computed.
-
-**A purchase may carry a tax too, and it is a different one.** The Italian financial transaction tax is charged to whoever buys shares of a large Italian company, on what the shares cost and whether or not they ever gain anything; the broker takes it with the purchase, in the same movement of money. It is entered from the trade confirmation like the other, never computed, and it is part of what the position cost.
+**A trade carries the tax the broker actually took, entered from the trade confirmation and never computed.** On a sale it is the capital-gains tax, which the Italian *regime amministrato* withholds at the moment of the sale, so what reaches the account is already net of it. On a purchase it is the Italian financial transaction tax, charged on buying shares of a large Italian company, and it is part of what the position cost.
 
 ## Dividend
 
@@ -133,9 +131,9 @@ A security belongs to no institution — it is the same instrument everywhere. T
 | insertionSeq | int | Monotonic among dividends. |
 | *net* | *amount* | amount − taxes: what reached the account |
 
-**A dividend never generates a transaction, and a transaction never generates a dividend** — the rule a trade follows, for the reason a trade follows it: both are recorded independently and [§9](09-checks.md) compares them.
+**A dividend never generates a transaction, and a transaction never generates a dividend**, exactly as for a trade.
 
-**It is the gross that is stored, and the tax beside it, exactly as a sale stores its proceeds and the tax taken from them.** Every investment figure is gross of tax ([§7.1](07-investments.md#71-holdings)), and the institution only ever credits the net. **There is no fees field**: a charge for paying a dividend out is a `bank fees` transaction of its own, the way a trade's commission is ([§11.6](11-calculations.md#116-derived-matching)).
+**The gross is stored with the tax beside it**, every investment figure being gross of tax ([§7.1](07-investments.md#71-holdings)) and the institution only ever crediting the net. **There is no fees field**: a charge for paying a dividend out is a `bank fees` transaction of its own ([§11.6](11-calculations.md#116-derived-matching)).
 
 **A dividend is not a trade.** It moves no quantity, it has no unit price, and nothing that reads trades — the walk of [§11.1](11-calculations.md#111-weighted-average-cost), the realised gain of a sale, check 8 — reads it. **Coupons are not dividends**, there being no individual bonds to pay them ([§15](15-out-of-scope.md)); a *Bond ETF*'s distribution is a dividend like any other.
 
@@ -176,13 +174,13 @@ A security belongs to no institution — it is the same instrument everywhere. T
 | notes | text | |
 | *netSalary* | *amount* | netPayment − refunds + carPayment. **The only derived field on a payslip** ([§11.7](11-calculations.md#117-salary-figures)). |
 
-**`gross` is a line copied off a document, not a quantity this application defines.** Every other figure on a payslip here is unambiguous — what reached the bank, what was withheld for the car, what the fund was credited — and each is a single amount with one possible reading. *Totale lordo* is not: what an employer's payroll puts into it varies, and the file records the number without recording its composition. **`netSalary` is therefore defined exactly and `gross` is defined by reference**, which is the one place in this model those two kinds of definition meet — **and nothing is ever computed across the two** ([§11.7](11-calculations.md#117-salary-figures), [§15](15-out-of-scope.md)). Every figure built on `gross` is a sum, a mean or a rate over that one field, so they agree with each other whatever the line contains.
+**`gross` is defined by reference and `netSalary` exactly.** What an employer's payroll puts into *totale lordo* varies, and the file records the number without its composition. **Nothing is ever computed across the two** ([§11.7](11-calculations.md#117-salary-figures), [§15](15-out-of-scope.md)); every figure built on `gross` is a sum, a mean or a rate over that one field.
 
-**`severanceContribution` is the TFR that reached the *fund*, and the model assumes that is all of it.** An employee who leaves some or all of their severance accruing with the employer instead has an asset that grows every month, is revalued by statute, and **has nowhere in this file to live**: no account holds it, no payslip field records it, and net worth does not know about it ([§15](15-out-of-scope.md)). Where the payslip's TFR line is the credit into the fund, as it is here, the figure is complete and nothing is missing.
+**`severanceContribution` is the TFR that reached the *fund*.** Severance left accruing with the employer is an asset this file has nowhere to record, and net worth does not include it ([§15](15-out-of-scope.md)).
 
-**The three pension figures are recorded separately because they reach the fund separately.** Employee share, employer share and TFR are three credits on the fund's statement, so the payslip carries three figures and check 5 pairs each one against its own transaction, exactly as check 4 pairs `netPayment` ([§11.6](11-calculations.md#116-derived-matching)). **A figure of 0 expects no credit and is not paired.**
+**The three pension figures reach the fund as three separate credits**, and check 5 pairs each heading on its own ([§11.6](11-calculations.md#116-derived-matching)). **A figure of 0 expects no credit and is not paired.**
 
-**A payslip for month M is often paid in month M+1.** There is no payment-date field. Checks 4 and 5 therefore look for their counterpart in month M *or* M+1 ([§11.6](11-calculations.md#116-derived-matching)).
+**A payslip for month M is often paid in month M+1, and there is no payment-date field.** Check 4 therefore looks for the payment in month M *or* M+1; how long after its period a pension credit may arrive is a preference ([§11.6](11-calculations.md#116-derived-matching), [§10](10-settings.md)).
 
 ## Category
 
@@ -191,7 +189,7 @@ A security belongs to no institution — it is the same instrument everywhere. T
 | id | id | Stable. Referenced by every transaction and never reused. |
 | name | text | |
 | type | enum | `Income` · `Expense` · `Investment` · `Divestment` · `Internal` · `Revaluation`. Drives the grouping in [§6.1](06-categories.md#61-report), where `Income`, `Expense` and `Internal` are a group each and the other three share one. |
-| role | enum? | `salary` · `pension contribution` · `securities purchase` · `securities sale` · `internal transfer` · `value adjustment` · `bank fees` · `wealth tax` · `interest` · `dividends`. **Nullable, and empty on most categories** — an empty role means no check and no card cares about this category, and that the returns of [§11.9](11-calculations.md#119-returns-on-the-whole-portfolio) count its transactions as money arriving or leaving. **What the checks, the Portfolio *gains and costs* card and those returns key off** — never a name. |
+| role | enum? | `salary` · `pension contribution` · `securities purchase` · `securities sale` · `internal transfer` · `value adjustment` · `bank fees` · `wealth tax` · `interest` · `dividends`. **Nullable, and empty on most categories**: no check and no card reads such a category, and the returns of [§11.9](11-calculations.md#119-returns-on-the-whole-portfolio) count its transactions as money arriving or leaving. **What the checks, the Portfolio *gains and costs* card and those returns key off** — never a name. |
 | receiptTracked | bool | Its transactions are expected to carry a receipt state other than `na` — check 13. |
 | order | int | Global display order, **used by the report and by nothing else** ([§6.1](06-categories.md#61-report)): it fixes the row order inside each of the report's four groups, and the numbering runs down the report's own reading order so the whole table ascends in it. Nothing anywhere sorts categories by their amounts. **Every other list of categories is alphabetical by name** — the category list tab, every picker and every filter ([§6.3](06-categories.md#63-category-list)). |
 
@@ -218,8 +216,8 @@ Rules are global. They are not scoped to an account.
 | quantity | purchasedQuantity − soldQuantity |
 | avgCost | Weighted average, [§11.1](11-calculations.md#111-weighted-average-cost) |
 | invested | quantity × avgCost |
-| price, priceDate | The Price record with the latest date for the security. **No Price record at all: price is 0** and check 3 fails ([§11.3](11-calculations.md#113-hypothetical-liquidation)) |
-| marketValue | quantity × price |
+| price, priceDate | The Price record with the latest date for the security. **No Price record at all: both are empty, the holding is carried at `invested`**, and check 3 fails ([§11.3](11-calculations.md#113-hypothetical-liquidation)) |
+| marketValue | quantity × price, or `invested` where there is no price |
 | gain | marketValue − invested |
 | gainPct | gain ÷ invested |
 | netProceeds, netGain | marketValue and gain after the hypothetical tax and sell fee of [§11.3](11-calculations.md#113-hypothetical-liquidation) |
@@ -228,9 +226,9 @@ Rules are global. They are not scoped to an account.
 
 A holding exists while its quantity is greater than 0 **and its running quantity has never gone below 0** at any point in the walk of [§11.1](11-calculations.md#111-weighted-average-cost). It is never edited; it changes only by recording a trade.
 
-**A running quantity that has gone below 0 produces no holding and no figures.** The row is absent from [§7.1](07-investments.md#71-holdings) and checks 8 and 9 name the trade that did it ([§9](09-checks.md)). **A dip disqualifies the position, not merely the moment it happened in**: a walk that went below zero and was brought back above it by a later purchase yields no holding either. The position stays underived until the trades are corrected.
+**A running quantity that has gone below 0 produces no holding and no figures.** The row is absent from [§7.1](07-investments.md#71-holdings) and checks 8 and 9 name the trade that did it ([§9](09-checks.md)). A later purchase that brings the quantity back above zero does not restore it: the position stays underived until the trades are corrected.
 
-**All three quantities are kept, and all three are shown** ([§7.1](07-investments.md#71-holdings)), all three in the detail panel: the net `quantity` first, then `purchasedQuantity` with the lots it came from and `soldQuantity` beside it. The table itself carries no quantity — it states what a position is worth, not what it is made of.
+All three quantities are kept and all three are shown, in the detail panel of [§7.1](07-investments.md#71-holdings).
 
 ---
 
