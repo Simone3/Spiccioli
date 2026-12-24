@@ -21,8 +21,13 @@ module.exports = {
 		appBundleId: 'io.github.simone3.spiccioli',
 		appCategoryType: 'public.app-category.finance',
 		ignore: [
-			// The icons are read from the repository at package time, so they do not need to be copied into the application itself
-			/^\/assets($|\/)/,
+			// **What goes in is named, and everything else stays out**, so that a file added to the repository is not shipped by being
+			// forgotten here: the two bundles, the manifest that says which one to start, and the license. The icons are read from the
+			// repository at package time and do not need to be copied into the application itself.
+			/^\/(?!(?:build|dist|node_modules|LICENSE|package\.json)(?:\/|$))/,
+
+			// The scripts write their samples beside the Electron bundle, and a sample ledger is not part of the application
+			/^\/dist\/(?!electron(?:\/|$))/,
 
 			// **Every dependency but one is bundled, so the package carries none of them.** Vite bundles the renderer's into "build/" —
 			// fonts and all, as emitted assets — and esbuild bundles the main process's into "dist/electron/main.js", the one file that
@@ -33,13 +38,7 @@ module.exports = {
 			// Shipping the installed copies as well is around 43 MB of a second copy of code that is already inside the two bundles
 			// ([§3.6](docs/technical/03-build-and-run.md#36-packaging)). **Adding a dependency that the bundlers cannot reach means naming
 			// it here**, beside "electron-log", or a packaged run fails on a module a development run resolves.
-			/^\/node_modules\/(?!electron-log(\/|$))/,
-
-			/^\/\.vscode($|\/)/,
-			/^\/coverage($|\/)/,
-			/^\/node_modules\/\.cache($|\/)/,
-			/^\/out($|\/)/,
-			/^\/tests($|\/)/
+			/^\/node_modules\/(?!electron-log(\/|$))/
 		]
 	},
 	rebuildConfig: {},
