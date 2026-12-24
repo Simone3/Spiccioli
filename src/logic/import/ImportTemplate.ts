@@ -142,6 +142,29 @@ export type ImportAmount = {
 };
 
 /**
+ * A fee an export prints beside a movement rather than on a line of its own.
+ *
+ * **It goes into the box as a row of its own, right under the movement's**, a commission being a transaction of its own
+ * everywhere in this application ([§11.6](../../../docs/functional/specs/11-calculations.md#116-derived-matching)): taken off
+ * the amount it would leave checks 6 and 7 unable to pair the trade, and left out the account would never come to its balance.
+ */
+export interface ImportFee {
+
+	// Where the fee is printed, as money out
+	column: ImportColumn;
+
+	/**
+	 * What the row is described as, and the column whose text follows it where there is any.
+	 *
+	 * **It is never the movement's own description**, which would hand the fee to whichever rule files the trade. It stands in
+	 * for words the export does not print and becomes data in the file, which rules and the duplicate detection both match on, so
+	 * it is part of the template and not of the translation bundle.
+	 */
+	description: string;
+	detail: ImportColumn;
+}
+
+/**
  * The templates the application ships, as a closed set: a template's id is what names it in the translation bundle, so adding
  * one is adding a name here and an entry beside it there.
  */
@@ -163,6 +186,9 @@ export interface ImportTemplate {
 	description: ImportDescription;
 
 	amount: ImportAmount;
+
+	// The fee printed beside the amount, on an export that prints one there
+	fee?: ImportFee;
 
 	// What the three controls become when this template is chosen, because this export writes its dates and its figures this way
 	format: ImportFormat;
@@ -193,6 +219,7 @@ export type ApplyImportTemplateResult = {
 	// The paste box's text: three columns separated by tabs, one row per line
 	text: string;
 
+	// How many rows the text holds, a fee's own row included
 	rowCount: number;
 } | {
 	outcome: 'refused';
@@ -387,6 +414,32 @@ const lessWithheld = (amountCell: string, withheldCells: readonly string[], form
 };
 
 /**
+ * Reads the fee an export prints beside a movement into the amount of a row of its own.
+ *
+ * **An empty cell and a fee of zero are no row at all.** One that cannot be read, or that is not money out, goes into the box
+ * with the movement's own amount beside it, for the preview to mark, exactly as a withheld cell does.
+ * @param amountCell What the amount column holds.
+ * @param feeCell What the fee column holds.
+ * @param format What the template says its export's figures look like.
+ * @returns What goes into the amount column of the fee's row, or undefined where there is no fee.
+ */
+const feeAmount = (amountCell: string, feeCell: string, format: ImportFormat): string | undefined => {
+	const text = cleanImportCell(feeCell);
+
+	if(text === '') {
+		return undefined;
+	}
+
+	const fee = readAmount(text, format);
+
+	if(fee === undefined || fee > 0) {
+		return [ cleanImportCell(amountCell), text ].join(' ');
+	}
+
+	return fee === 0 ? undefined : text;
+};
+
+/**
  * Multiplies the count and the unit price a single cell states, and writes the product out for the box.
  *
  * **The cell goes into the box untouched wherever anything about it is not plain** — it does not match the pattern, the price
@@ -550,7 +603,8 @@ export const applyImportTemplate = (rows: readonly string[][], template: ImportT
 		...template.description.columns.map((column) => {
 			return { column, label: 'description' };
 		}),
-		...amountColumns()
+		...amountColumns(),
+		...template.fee ? [ { column: template.fee.column, label: 'fee' }, { column: template.fee.detail, label: 'fee' } ] : []
 	];
 
 	for(const entry of wanted) {
@@ -600,6 +654,24 @@ export const applyImportTemplate = (rows: readonly string[][], template: ImportT
 		return countTimesPrice(importCellAt(row, positionOf(template.amount.column)), template.amount, row, template.format, positionOf);
 	};
 
+	/**
+	 * Reads the fee printed beside a movement, where the template says one is.
+	 * @param row The row.
+	 * @param fee What the template says the fee is.
+	 * @returns The fee's own line of the box, or undefined where the row carries none.
+	 */
+	const feeLineOf = (row: readonly string[], fee: ImportFee): string | undefined => {
+		const amount = feeAmount(amountOf(row), importCellAt(row, positionOf(fee.column)), template.format);
+
+		if(amount === undefined) {
+			return undefined;
+		}
+
+		const description = cleanImportCell(`${fee.description} ${importCellAt(row, positionOf(fee.detail))}`);
+
+		return [ dateOf(row), description, amount ].join(COLUMN_SEPARATOR);
+	};
+
 	const lines: string[] = [];
 
 	for(const row of dataRows) {
@@ -622,6 +694,12 @@ export const applyImportTemplate = (rows: readonly string[][], template: ImportT
 		}).join(template.description.separator);
 
 		lines.push([ dateOf(row), description, amountOf(row) ].join(COLUMN_SEPARATOR));
+
+		const feeLine = template.fee ? feeLineOf(row, template.fee) : undefined;
+
+		if(feeLine !== undefined) {
+			lines.push(feeLine);
+		}
 	}
 
 	if(lines.length === 0) {

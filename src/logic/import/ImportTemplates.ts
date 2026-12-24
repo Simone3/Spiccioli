@@ -128,8 +128,9 @@ const EDENRED: ImportTemplate = {
  * **`amount` is the movement before the tax withheld from it**, which is printed beside it in `tax`, as money out: a dividend
  * reading `0.22` with `-0.08` of tax is the € 0,14 that was credited. The tax is therefore taken off, so a dividend is recorded
  * at what reached the account, a sale at its proceeds less the tax and a purchase at its cost plus the tax charged on it, which is
- * what checks 15, 7 and 6 pair against. **`fee` is not taken off**: a commission is a transaction of its own and never part of the
- * line for the trade ([§11.6]).
+ * what checks 15, 7 and 6 pair against. **`fee` is not taken off and becomes a row of its own**: a commission is a transaction of
+ * its own and never part of the line for the trade ([§11.6]), and this export prints it nowhere else. The row names the security
+ * by its ISIN, the export having no words for it.
  */
 const TRADE_REPUBLIC: ImportTemplate = {
 	id: 'trade-republic',
@@ -138,6 +139,7 @@ const TRADE_REPUBLIC: ImportTemplate = {
 	date: { column: { by: 'header', label: 'date' }, cell: 'text' },
 	description: { columns: [ { by: 'header', label: 'description' } ], separator: ' - ' },
 	amount: { kind: 'signed', column: { by: 'header', label: 'amount' }, withheld: [ { by: 'header', label: 'tax' } ] },
+	fee: { column: { by: 'header', label: 'fee' }, description: 'Trade Republic fee', detail: { by: 'header', label: 'symbol' } },
 	format: { dateFormat: 'YYYY-MM-DD', decimalSeparator: 'dot', thousandsSeparator: 'none' },
 	stopAtBlankRow: false
 };

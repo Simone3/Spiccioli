@@ -128,18 +128,20 @@ describe('every shipped template against its own export', () => {
 		]);
 	});
 
-	test('Trade Republic: ISO dates, six decimal places, a description carrying the delimiter, and the tax taken off', async() => {
+	test('Trade Republic: ISO dates, six decimal places, a description carrying the delimiter, the tax taken off and the fee on a row of its own', async() => {
 		expect(await readWith(templateFor('trade-republic'))).toEqual([
 			{ date: '2026-09-10', description: 'SpotifyIT', amount: -1199 },
 			{ date: '2026-09-08', description: 'Rimborso "spese" , settembre', amount: 15000 },
 			{ date: '2026-09-02', description: 'Savings plan execution', amount: -366 },
 
-			// What reached the account: the gross less the tax withheld from it, and never less the fee
+			// What reached the account: the gross less the tax withheld from it, and never less the fee, which is the row under it
 			{ date: '2026-09-01', description: 'Cash Dividend for ISIN US67066G1040', amount: 14 },
 			{ date: '2026-08-28', description: 'Sell trade US0378331005 Apple Inc.', amount: 40758 },
+			{ date: '2026-08-28', description: 'Trade Republic fee US0378331005', amount: -100 },
 
 			// And what left it: the cost of the shares and the tax charged on buying them, and never the fee
-			{ date: '2026-08-25', description: 'Buy trade IT0003128367 ENEL S.P.A.', amount: -8517 }
+			{ date: '2026-08-25', description: 'Buy trade IT0003128367 ENEL S.P.A.', amount: -8517 },
+			{ date: '2026-08-25', description: 'Trade Republic fee IT0003128367', amount: -100 }
 		]);
 	});
 

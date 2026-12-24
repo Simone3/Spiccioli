@@ -248,3 +248,52 @@ describe('a signed amount with what was withheld beside it', () => {
 		expect(amountOf('0.220000', '0.08')).toBe('0.220000 0.08');
 	});
 });
+
+describe('a fee printed beside the movement', () => {
+	const CHARGING: ImportTemplate = {
+		id: 'trade-republic',
+		source: { kind: 'csv', delimiter: ',', encoding: 'utf-8' },
+		header: { by: 'labels', labels: [ 'date', 'amount' ] },
+		date: { column: { by: 'header', label: 'date' }, cell: 'text' },
+		description: { columns: [ { by: 'header', label: 'description' } ], separator: ' ' },
+		amount: { kind: 'signed', column: { by: 'header', label: 'amount' } },
+		fee: { column: { by: 'header', label: 'fee' }, description: 'Broker fee', detail: { by: 'header', label: 'symbol' } },
+		format: { dateFormat: 'YYYY-MM-DD', decimalSeparator: 'dot', thousandsSeparator: 'none' },
+		stopAtBlankRow: false
+	};
+
+	const linesOf = (fee: string, symbol = 'IT0003128367'): string[] => {
+		return textOf([
+			[ 'date', 'description', 'symbol', 'amount', 'fee' ],
+			[ '2026-08-25', 'Buy trade', symbol, '-85.00', fee ]
+		], CHARGING).split('\n');
+	};
+
+	test('is a row of its own under the movement, which keeps its amount', () => {
+		expect(linesOf('-1.00')).toEqual([
+			'2026-08-25\tBuy trade\t-85.00',
+			'2026-08-25\tBroker fee IT0003128367\t-1.00'
+		]);
+	});
+
+	test('is described without the detail where the export has none', () => {
+		expect(linesOf('-1.00', '')[1]).toBe('2026-08-25\tBroker fee\t-1.00');
+	});
+
+	test('is no row at all where nothing was charged', () => {
+		expect(linesOf('')).toHaveLength(1);
+		expect(linesOf('0.00')).toHaveLength(1);
+	});
+
+	test('goes into the box beside the amount where it cannot be read or is not money out, for the preview to mark', () => {
+		expect(linesOf('n/a')[1]).toBe('2026-08-25\tBroker fee IT0003128367\t-85.00 n/a');
+		expect(linesOf('1.00')[1]).toBe('2026-08-25\tBroker fee IT0003128367\t-85.00 1.00');
+	});
+
+	test('refuses an export without the column, rather than leaving its fees out unsaid', () => {
+		expect(applyImportTemplate([
+			[ 'date', 'description', 'symbol', 'amount' ],
+			[ '2026-08-25', 'Buy trade', 'IT0003128367', '-85.00' ]
+		], CHARGING)).toEqual({ outcome: 'refused', refusal: { reason: 'column-missing', label: 'fee' } });
+	});
+});
