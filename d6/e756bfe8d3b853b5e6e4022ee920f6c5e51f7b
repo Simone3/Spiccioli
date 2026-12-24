@@ -1,0 +1,21 @@
+src/logic/import/PrintedImportTemplate.ts
+  s_ccff8b093cd8c6::t_6e43f9bbf2c991 22-25,60,188-189
+tests/logic/PrintedImportTemplate.test.ts
+  s_ccff8b093cd8c6::t_6e43f9bbf2c991 97-129
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "d6e756bfe8d3b853b5e6e4022ee920f6c5e51f7b",
+  "prompts": {},
+  "sessions": {
+    "s_ccff8b093cd8c6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c5f1ac07-1548-43a2-8e20-d906cf17c3ae",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  }
+}
