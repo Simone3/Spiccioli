@@ -94,13 +94,13 @@ export const LEDGER_FILE_CONFIG = {
 	refusedValueLengthLimit: 60
 } as const;
 
-// The three figures autosave runs on, and the timeout a single write is given
 // How far back the changes of one session can be undone. It bounds what a session left open for weeks can hold in memory, and is
 // far more than one sitting makes.
 export const HISTORY_CONFIG = {
 	maximumChangeCount: 200
 } as const;
 
+// The three figures autosave runs on, and the timeout a single write is given
 export const STORAGE_CONFIG = {
 	autosaveDebounceMs: 2000,
 	maximumWriteAttempts: 5,
@@ -173,7 +173,7 @@ export const PORTFOLIO_CONFIG = {
 } as const;
 
 // The sixteen checks: how often a change is allowed to start a run, and how many records one failing check names before it
-// states the whole count instead. Neither figure is fixed by the functional analysis; the five is what its examples show.
+// states the whole count instead, which is the five of [§9]. The functional analysis does not fix the first.
 export const CHECKS_CONFIG = {
 	debounceMs: 400,
 	maximumEntriesPerSide: 5

@@ -6,14 +6,14 @@ import { createLedgerId, nextInsertionSeq } from 'src/logic/ledger/LedgerDocumen
 import type { Category, CategorySource, Cents, IsoDate, LedgerId, Rule, Transaction } from 'src/types/LedgerTypes';
 
 /**
- * Everything pure about the transactions list: the one order it is in, the seven filters, the page it lands on and what a
+ * Everything pure about the transactions list: the order it opens in, the seven filters, the page it lands on and what a
  * duplicate carries over.
  *
- * **The three sort keys are fixed and are not configurable**: `date`, then `insertionSeq`, then `id`. Columns are not sortable,
- * so this is the only order the screen has, and `insertionSeq` is what keeps two rows of one day in the order they arrived in —
- * which is the order an account export had. **Ascending is the order everything else reads them in** — the checks, the matchers and
- * the walks they rest on; **the Transactions screen shows them descending**, most recent first, so its first page is the one
- * worth opening on.
+ * **The three sort keys are fixed and are not configurable**: `date`, then `insertionSeq`, then `id`. `insertionSeq` is what
+ * keeps two rows of one day in the order they arrived in — which is the order an account export had. **Ascending is the order
+ * everything else reads them in** — the checks, the matchers and the walks they rest on; **the Transactions screen opens on them
+ * descending**, most recent first, so its first page is the one worth opening on. Sorting that screen by another column is
+ * `TransactionSort.ts`'s, and leaves what it ties in this order.
  *
  * **Every filter takes one value or none**, and they combine with AND. That is what lets one screen hand its filters to another
  * and know they fit.
@@ -130,7 +130,7 @@ export const sortTransactions = (transactions: readonly Transaction[]): Transact
 };
 
 /**
- * Orders the transactions the one way the Transactions screen shows them: the same three keys, reversed, so the most recent row
+ * Orders the transactions the way the Transactions screen opens on them: the same three keys, reversed, so the most recent row
  * is the first row of the first page.
  * @param transactions The transactions.
  * @returns The transactions, newest first.
