@@ -98,7 +98,7 @@ export const EN_TRANSLATIONS = {
 		retry: 'Retry'
 	},
 
-	// The sidebar and the nine screens it lists
+	// The sidebar, the ten screens it lists, and the two reached from somewhere else
 	screens: {
 		navigation: 'Screens',
 		portfolio: 'Portfolio',
@@ -111,7 +111,8 @@ export const EN_TRANSLATIONS = {
 		salaries: 'Salaries',
 		update: 'Update',
 		checks: 'Checks',
-		settings: 'Settings'
+		settings: 'Settings',
+		history: 'History'
 	},
 
 	// What a screen with nothing on it says. Every one of them names the action that fills it, and none of them says "no data".
@@ -452,7 +453,7 @@ export const EN_TRANSLATIONS = {
 		},
 		rowMenu: 'What can be done to {name}',
 		deleteTitle: 'Delete this account?',
-		deleteMessage: 'Delete {name}? There is no undo.',
+		deleteMessage: 'Delete {name}? This can be undone in History until the file is closed.',
 		deleteConfirm: 'Delete account',
 
 		// A deletion refused because something points at the record says what does, where the record is, and never in a modal
@@ -517,7 +518,7 @@ export const EN_TRANSLATIONS = {
 		},
 		rowMenu: 'What can be done to {name}',
 		deleteTitle: 'Delete this institution?',
-		deleteMessage: 'Delete {name}? There is no undo.',
+		deleteMessage: 'Delete {name}? This can be undone in History until the file is closed.',
 		deleteConfirm: 'Delete institution',
 		deleteBlocked: {
 			one: '{name} cannot be deleted while an account points at it: {accounts}.',
@@ -577,13 +578,13 @@ export const EN_TRANSLATIONS = {
 		selectAll: 'Select every transaction these filters match',
 		rowMenu: 'What can be done to {description}',
 		deleteTitle: 'Delete this transaction?',
-		deleteMessage: 'Delete {description} of {amount}? There is no undo.',
+		deleteMessage: 'Delete {description} of {amount}? This can be undone in History until the file is closed.',
 		deleteConfirm: 'Delete transaction',
 		bulkDelete: 'Delete {count} selected',
 		bulkDeleteTitle: 'Delete these transactions?',
 		bulkDeleteMessage: {
-			one: 'Delete 1 transaction totalling {total}? There is no undo.',
-			other: 'Delete {count} transactions totalling {total}? There is no undo.'
+			one: 'Delete 1 transaction totalling {total}? This can be undone in History until the file is closed.',
+			other: 'Delete {count} transactions totalling {total}? This can be undone in History until the file is closed.'
 		},
 		bulkDeleteConfirm: 'Delete transactions',
 
@@ -1103,7 +1104,7 @@ export const EN_TRANSLATIONS = {
 		noNotes: '—',
 		rowMenu: 'What can be done to the {security} trade of {date}',
 		deleteTitle: 'Delete this trade?',
-		deleteMessage: 'Delete the {security} trade of {date} for {total}? There is no undo.',
+		deleteMessage: 'Delete the {security} trade of {date} for {total}? This can be undone in History until the file is closed.',
 		deleteConfirm: 'Delete trade',
 		filters: {
 			security: 'Security',
@@ -1254,7 +1255,7 @@ export const EN_TRANSLATIONS = {
 		},
 		rowMenu: 'What can be done to the {security} dividend of {date}',
 		deleteTitle: 'Delete this dividend?',
-		deleteMessage: 'Delete the {security} dividend of {date} for {amount} gross? There is no undo.',
+		deleteMessage: 'Delete the {security} dividend of {date} for {amount} gross? This can be undone in History until the file is closed.',
 		deleteConfirm: 'Delete dividend',
 		form: {
 			addTitle: 'Add dividend',
@@ -1305,10 +1306,10 @@ export const EN_TRANSLATIONS = {
 		rowMenu: 'What can be done to {ticker}',
 		deleteTitle: 'Delete this security?',
 		deleteMessage: {
-			one: 'Delete {ticker}? Its 1 price record goes with it. There is no undo.',
-			other: 'Delete {ticker}? Its {count} price records go with it. There is no undo.'
+			one: 'Delete {ticker}? Its 1 price record goes with it. This can be undone in History until the file is closed.',
+			other: 'Delete {ticker}? Its {count} price records go with it. This can be undone in History until the file is closed.'
 		},
-		deleteMessageNoPrices: 'Delete {ticker}? There is no undo.',
+		deleteMessageNoPrices: 'Delete {ticker}? This can be undone in History until the file is closed.',
 		deleteConfirm: 'Delete security',
 		deleteBlockedByTrades: {
 			one: '{ticker} cannot be deleted: 1 trade points at it.',
@@ -1363,24 +1364,24 @@ export const EN_TRANSLATIONS = {
 		},
 		rowMenu: 'What can be done to the price of {date}',
 		deleteTitle: 'Delete this price?',
-		deleteMessage: 'Delete the price of {date}, {value}? There is no undo.',
+		deleteMessage: 'Delete the price of {date}, {value}? This can be undone in History until the file is closed.',
 		deleteConfirm: 'Delete price',
 		historyMenu: 'What can be done to the whole price history of {ticker}',
 		clearAll: 'Delete all prices',
 		clearAllTitle: 'Delete the whole price history?',
 		clearAllMessage: {
-			one: 'Delete the 1 price record of {ticker}? There is no undo.',
-			other: 'Delete all {count} price records of {ticker}? There is no undo.'
+			one: 'Delete the 1 price record of {ticker}? This can be undone in History until the file is closed.',
+			other: 'Delete all {count} price records of {ticker}? This can be undone in History until the file is closed.'
 		},
 		clearAllMessageMixed: {
-			one: 'Delete the 1 price record of {ticker}? There is no undo.',
-			other: 'Delete all {count} price records of {ticker}? The ones you typed by hand go with them, and there is no undo.'
+			one: 'Delete the 1 price record of {ticker}? This can be undone in History until the file is closed.',
+			other: 'Delete all {count} price records of {ticker}? The ones you typed by hand go with them. This can be undone in History until the file is closed.'
 		},
 		clearFetched: 'Delete fetched prices',
 		clearFetchedTitle: 'Delete every fetched price?',
 		clearFetchedMessage: {
-			one: 'Delete the 1 price record of {ticker} that a price update wrote? What you typed by hand stays. There is no undo.',
-			other: 'Delete all {count} price records of {ticker} that a price update wrote? What you typed by hand stays. There is no undo.'
+			one: 'Delete the 1 price record of {ticker} that a price update wrote? What you typed by hand stays. This can be undone in History until the file is closed.',
+			other: 'Delete all {count} price records of {ticker} that a price update wrote? What you typed by hand stays. This can be undone in History until the file is closed.'
 		},
 		form: {
 			addTitle: 'Add price',
@@ -1606,7 +1607,7 @@ export const EN_TRANSLATIONS = {
 		},
 		rowMenu: 'Actions for {name}',
 		deleteTitle: 'Delete this contract?',
-		deleteMessage: '{name} will be removed, and the working days recorded against its years with it. This cannot be undone.',
+		deleteMessage: '{name} will be removed, and the working days recorded against its years with it. This can be undone in History until the file is closed.',
 		deleteConfirm: 'Delete contract',
 		deleteBlocked: {
 			one: '{name} cannot be deleted while 1 payslip points at it. Delete it first.',
@@ -1692,7 +1693,7 @@ export const EN_TRANSLATIONS = {
 		workingDaysComplete: 'every year has its working days',
 		rowMenu: 'Actions for the payslip of {month}',
 		deleteTitle: 'Delete this payslip?',
-		deleteMessage: 'The payslip of {month} for {net} will be removed. This cannot be undone.',
+		deleteMessage: 'The payslip of {month} for {net} will be removed. This can be undone in History until the file is closed.',
 		deleteConfirm: 'Delete payslip',
 
 		// The two charts, side by side, covering every year of the contract
@@ -2212,6 +2213,200 @@ export const EN_TRANSLATIONS = {
 		externalModificationNotCopied: 'This file was changed while you had it open, and the version that was on disk could not be copied to the backup folder: {message}. Your work has been kept and the next save overwrites that version.',
 		closingBackupFailed: 'The backup of the file you just closed could not be written: {message}',
 		dismiss: 'Dismiss'
+	},
+
+	// Every change to the open file, and the way back through them. A single record is named and several are counted.
+	history: {
+		empty: 'Nothing has been changed since this file was opened. Every change made from here on is listed here, and can be undone until the file is closed.',
+		summary: {
+			one: '{count} change since the file was opened',
+			other: '{count} changes since the file was opened'
+		},
+		summaryUndone: '{changes} · {undone} undone',
+		summaryTrimmed: {
+			one: 'The last change',
+			other: 'The last {count} changes'
+		},
+		undo: 'Undo',
+		redo: 'Redo',
+		goBack: 'Go back to here',
+		goBackTo: 'Go back to: {change}',
+		redoUpTo: 'Redo up to here',
+		redoUpToChange: 'Redo up to: {change}',
+		current: 'Now',
+		undone: 'Undone',
+
+		// A change that touched more than one kind of record says so for each
+		alsoChanged: '{changes} · {change}',
+		opened: 'The file as it was opened',
+		earliest: 'The earliest point that can be gone back to',
+
+		names: {
+			price: '{security} of {date}',
+			transaction: '{description}, {amount}',
+			purchase: '{security}, purchase of {date}',
+			sale: '{security}, sale of {date}',
+			dividend: '{security} of {date}',
+			contractYear: '{year}, {contract}',
+			payslip: '{period}, {contract}'
+		},
+
+		changes: {
+			institutions: {
+				added: {
+					one: 'Added institution {name}',
+					other: 'Added {count} institutions'
+				},
+				edited: {
+					one: 'Edited institution {name}',
+					other: 'Edited {count} institutions'
+				},
+				deleted: {
+					one: 'Deleted institution {name}',
+					other: 'Deleted {count} institutions'
+				}
+			},
+			accounts: {
+				added: {
+					one: 'Added account {name}',
+					other: 'Added {count} accounts'
+				},
+				edited: {
+					one: 'Edited account {name}',
+					other: 'Edited {count} accounts'
+				},
+				deleted: {
+					one: 'Deleted account {name}',
+					other: 'Deleted {count} accounts'
+				}
+			},
+			securities: {
+				added: {
+					one: 'Added security {name}',
+					other: 'Added {count} securities'
+				},
+				edited: {
+					one: 'Edited security {name}',
+					other: 'Edited {count} securities'
+				},
+				deleted: {
+					one: 'Deleted security {name}',
+					other: 'Deleted {count} securities'
+				}
+			},
+			prices: {
+				added: {
+					one: 'Added price {name}',
+					other: 'Added {count} prices'
+				},
+				edited: {
+					one: 'Edited price {name}',
+					other: 'Edited {count} prices'
+				},
+				deleted: {
+					one: 'Deleted price {name}',
+					other: 'Deleted {count} prices'
+				}
+			},
+			transactions: {
+				added: {
+					one: 'Added transaction {name}',
+					other: 'Added {count} transactions'
+				},
+				edited: {
+					one: 'Edited transaction {name}',
+					other: 'Edited {count} transactions'
+				},
+				deleted: {
+					one: 'Deleted transaction {name}',
+					other: 'Deleted {count} transactions'
+				}
+			},
+			trades: {
+				added: {
+					one: 'Added trade {name}',
+					other: 'Added {count} trades'
+				},
+				edited: {
+					one: 'Edited trade {name}',
+					other: 'Edited {count} trades'
+				},
+				deleted: {
+					one: 'Deleted trade {name}',
+					other: 'Deleted {count} trades'
+				}
+			},
+			dividends: {
+				added: {
+					one: 'Added dividend {name}',
+					other: 'Added {count} dividends'
+				},
+				edited: {
+					one: 'Edited dividend {name}',
+					other: 'Edited {count} dividends'
+				},
+				deleted: {
+					one: 'Deleted dividend {name}',
+					other: 'Deleted {count} dividends'
+				}
+			},
+			contracts: {
+				added: {
+					one: 'Added contract {name}',
+					other: 'Added {count} contracts'
+				},
+				edited: {
+					one: 'Edited contract {name}',
+					other: 'Edited {count} contracts'
+				},
+				deleted: {
+					one: 'Deleted contract {name}',
+					other: 'Deleted {count} contracts'
+				}
+			},
+			contractYears: {
+				added: {
+					one: 'Added working days for {name}',
+					other: 'Added {count} years of working days'
+				},
+				edited: {
+					one: 'Edited working days for {name}',
+					other: 'Edited {count} years of working days'
+				},
+				deleted: {
+					one: 'Deleted working days for {name}',
+					other: 'Deleted {count} years of working days'
+				}
+			},
+			payslips: {
+				added: {
+					one: 'Added payslip {name}',
+					other: 'Added {count} payslips'
+				},
+				edited: {
+					one: 'Edited payslip {name}',
+					other: 'Edited {count} payslips'
+				},
+				deleted: {
+					one: 'Deleted payslip {name}',
+					other: 'Deleted {count} payslips'
+				}
+			},
+			rules: {
+				added: {
+					one: 'Added rule {name}',
+					other: 'Added {count} rules'
+				},
+				edited: {
+					one: 'Edited rule {name}',
+					other: 'Edited {count} rules'
+				},
+				deleted: {
+					one: 'Deleted rule {name}',
+					other: 'Deleted {count} rules'
+				}
+			}
+		}
 	},
 
 	// The one error that belongs to no screen, and one of exactly two things in the application that block

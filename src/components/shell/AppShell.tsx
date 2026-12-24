@@ -5,6 +5,7 @@ import { AccountsScreen } from 'src/components/accounts/AccountsScreen';
 import { ChecksScreen } from 'src/components/checks/ChecksScreen';
 import { CategoriesScreen } from 'src/components/categories/CategoriesScreen';
 import { BulkImportScreen } from 'src/components/import/BulkImportScreen';
+import { HistoryScreen } from 'src/components/history/HistoryScreen';
 import { InvestmentsScreen } from 'src/components/investments/InvestmentsScreen';
 import { PortfolioScreen } from 'src/components/portfolio/PortfolioScreen';
 import { ReturnsScreen } from 'src/components/returns/ReturnsScreen';
@@ -82,6 +83,7 @@ export const AppShell = (): ReactElement => {
 						<Route path={APP_ROUTES.update} element={<UpdateScreen/>}/>
 						<Route path={APP_ROUTES.checks} element={<ChecksScreen/>}/>
 						<Route path={APP_ROUTES.settings} element={<SettingsScreen/>}/>
+						<Route path={APP_ROUTES.history} element={<HistoryScreen/>}/>
 						<Route path='*' element={<Navigate to={APP_ROUTES.portfolio} replace/>}/>
 					</Routes>
 				</main>

@@ -74,10 +74,18 @@
 	color: var(--colors-text-faint);
 }
 
-/* The save state, and nothing else: the sidebar never carries the file's name */
+/* The way to the session's history, and the save state under it: the sidebar never carries the file's name */
+.sidebar-foot {
+	margin-top: auto;
+	padding: 0 10px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
 .sidebar-save-state {
-	margin: auto 0 0;
-	padding: 0 18px;
+	margin: 0;
+	padding: 0 8px;
 	font-family: var(--font-family-mono);
 	font-size: 10.5px;
 	line-height: 1.5;

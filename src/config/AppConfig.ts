@@ -95,6 +95,12 @@ export const LEDGER_FILE_CONFIG = {
 } as const;
 
 // The three figures autosave runs on, and the timeout a single write is given
+// How far back the changes of one session can be undone. It bounds what a session left open for weeks can hold in memory, and is
+// far more than one sitting makes.
+export const HISTORY_CONFIG = {
+	maximumChangeCount: 200
+} as const;
+
 export const STORAGE_CONFIG = {
 	autosaveDebounceMs: 2000,
 	maximumWriteAttempts: 5,

@@ -12,6 +12,8 @@ describe('the shell', () => {
 			expect(screen.getByRole('link', { name })).toBeInTheDocument();
 		}
 
+		// At its foot and not among the ten
+		expect(screen.getByRole('link', { name: 'History' })).toBeInTheDocument();
 		expect(sidebar).not.toHaveTextContent('finances');
 	});
 

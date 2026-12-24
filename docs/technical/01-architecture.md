@@ -47,7 +47,7 @@ src/index.tsx                    mounts React, in StrictMode
       └── PreferencesProvider    the fourteen preferences, which are not in the ledger (§10 of the analysis)
           └── TranslationProvider  the translator every component reads wording from (§5)
               └── UnsavedDraftProvider  the guard every departure goes through, above the file because closing it is one
-                  └── LedgerProvider   the open file: the document, the save state, the storage lines
+                  └── LedgerProvider   the open file: the document, the session's history, the save state, the storage lines
                       └── ChecksProvider  the sixteen checks and the six pairings, run over whatever file is open (§9)
                           └── UpdateRunProvider  the update in progress, where one is (§17)
                               └── HashRouter   the one router, installed once, over a hash history
@@ -62,6 +62,14 @@ src/index.tsx                    mounts React, in StrictMode
 The failure goes to the operational log over `window.spiccioliDiagnostics`, because the renderer console is developer-facing and an installed Spiccioli cannot open it. **The renderer chooses neither the message nor the level**: it sends three texts and `src/main/ipc/DiagnosticsIpc.ts` decides what the entry is called and how long each text may be, so nothing the renderer sends can grow a log line without limit.
 
 `LedgerProvider` is where the model lives. It reads the file the main process hands it, writes the text the main process puts on disk, debounces the autosave, and owns the three things [§12](../functional/specs/12-storage.md) puts on screen — the save state, the line while a failed write is being retried and the blocking message after the fifth attempt, and the line saying something else changed the file.
+
+**Every change goes through `updateDocument`, and that is the whole of how undo works** ([§12.3](../functional/specs/12-storage.md#123-history)). It keeps the document each change produced, and *Undo* puts an earlier one back. Three things follow for anything that writes:
+
+- **An updater returns new arrays and new records and never mutates the ones it was given.** The history holds the old document itself and not a copy, so a mutation would rewrite the past. What a change did not touch is shared, which is what makes two hundred of them cheap to keep.
+- **One action is one call.** Two calls are two entries, and the user would undo half of what they did.
+- **Nothing says what it wrote.** `src/logic/history/LedgerChanges.ts` compares the two documents and finds out, so a new screen is on the list without doing anything. A new entity needs its name in `ChangeWording.ts` and its wording in the bundle, and does not compile without the first.
+
+State kept outside the document is not undone with it. The one place that mattered is the balance saved in an update, which `UpdateSteps.ts` counts only while the account still holds the figure that was saved.
 
 **Every write of the open file goes through the one scheduler**, the blocking message's own *Retry* included: it is `saveNow` rather than a save of its own, because a second writer on one file is the thing the main process's queue exists to prevent and the renderer must not be the one creating it.
 

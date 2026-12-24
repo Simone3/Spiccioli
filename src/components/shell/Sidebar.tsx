@@ -9,7 +9,8 @@ import { useTranslator } from 'src/i18n/TranslationContext';
 import type { UpdateProgress } from 'src/logic/update/UpdateSteps';
 
 /**
- * The sidebar: the ten screens, the failing-check badge, how far a running update has got, and the save state.
+ * The sidebar: the ten screens, the failing-check badge, how far a running update has got, and at its foot the way to the
+ * session's history and the save state.
  *
  * **It does not carry the file's name** — the window title is where the current file is named, and its full path is on Settings.
  *
@@ -64,6 +65,34 @@ export const Sidebar = ({ failingCheckCount, updateProgress }: SidebarProps): Re
 		}
 	};
 
+	const renderLink = (route: string, label: string, isRoot?: boolean): ReactElement => {
+		return (
+			<NavLink
+				key={route}
+				to={route}
+				end={isRoot}
+				className={({ isActive }) => {
+					return isActive ? 'sidebar-link sidebar-link-current' : 'sidebar-link';
+				}}
+				onClick={(event) => {
+					event.preventDefault();
+					requestDeparture(() => {
+						void navigate(route);
+					});
+				}}>
+				<span>{label}</span>
+				{route === APP_ROUTES.checks && failingCheckCount > 0 && (
+					<span className='sidebar-badge'>{formatter.integer(failingCheckCount)}</span>
+				)}
+				{route === APP_ROUTES.update && updateProgress && (
+					<span className='sidebar-progress'>
+						{t('update.progress', { handled: updateProgress.handled, total: updateProgress.total })}
+					</span>
+				)}
+			</NavLink>
+		);
+	};
+
 	return (
 		<nav className='sidebar' aria-label={t('screens.navigation')}>
 			<p className='sidebar-brand'>
@@ -73,35 +102,14 @@ export const Sidebar = ({ failingCheckCount, updateProgress }: SidebarProps): Re
 
 			<div className='sidebar-nav'>
 				{SIDEBAR_ENTRIES.map((entry) => {
-					return (
-						<NavLink
-							key={entry.route}
-							to={entry.route}
-							end={entry.isRoot}
-							className={({ isActive }) => {
-								return isActive ? 'sidebar-link sidebar-link-current' : 'sidebar-link';
-							}}
-							onClick={(event) => {
-								event.preventDefault();
-								requestDeparture(() => {
-									void navigate(entry.route);
-								});
-							}}>
-							<span>{t(entry.labelKey)}</span>
-							{entry.route === APP_ROUTES.checks && failingCheckCount > 0 && (
-								<span className='sidebar-badge'>{formatter.integer(failingCheckCount)}</span>
-							)}
-							{entry.route === APP_ROUTES.update && updateProgress && (
-								<span className='sidebar-progress'>
-									{t('update.progress', { handled: updateProgress.handled, total: updateProgress.total })}
-								</span>
-							)}
-						</NavLink>
-					);
+					return renderLink(entry.route, t(entry.labelKey), entry.isRoot);
 				})}
 			</div>
 
-			{describeSaveState()}
+			<div className='sidebar-foot'>
+				{renderLink(APP_ROUTES.history, t('screens.history'))}
+				{describeSaveState()}
+			</div>
 		</nav>
 	);
 };

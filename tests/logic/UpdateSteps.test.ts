@@ -79,8 +79,9 @@ const step = (run: UpdateRun, document: LedgerDocument, id: string): UpdateStep 
 	return found;
 };
 
-const withSavedBalance = (run: UpdateRun, accountId = 'account-1'): UpdateRun => {
-	return { ...run, savedBalances: new Set([ ...run.savedBalances, accountId ]) };
+// A balance counts for as long as the account still holds it, so what was saved is what the account in these tests is given
+const withSavedBalance = (run: UpdateRun, balance = 100000): UpdateRun => {
+	return { ...run, savedBalances: new Map(run.savedBalances).set('account-1', balance) };
 };
 
 const purchasePayment = (overrides: Partial<Transaction> = {}): Transaction => {
@@ -143,7 +144,7 @@ describe('a cash account', () => {
 
 	it('states what it is off by, and completes itself when the missing row arrives', () => {
 		const before = ledger({ accounts: [ makeAccount({ actualBalance: 95750 }) ] });
-		const run = withSavedBalance(startUpdateRun(before));
+		const run = withSavedBalance(startUpdateRun(before), 95750);
 
 		expect(step(run, before, CASH)).toMatchObject({ state: 'mismatch', difference: -4250, derivedBalance: 100000 });
 
@@ -155,9 +156,18 @@ describe('a cash account', () => {
 		expect(step(run, before, CASH).state).toBe('mismatch');
 	});
 
+	it('is to do again once the balance is no longer the one that was saved, and done again when it comes back', () => {
+		const saved = ledger();
+		const run = withSavedBalance(startUpdateRun(saved));
+		const undone = ledger({ accounts: [ makeAccount({ actualBalance: 0 }) ] });
+
+		expect(step(run, undone, CASH)).toMatchObject({ state: 'to-do', isBalanceSaved: false });
+		expect(step(run, saved, CASH).state).toBe('done');
+	});
+
 	it('goes on saying what it is off by while it is skipped, and completing it makes it done', () => {
 		const before = ledger({ accounts: [ makeAccount({ actualBalance: 95750 }) ] });
-		const saved = withSavedBalance(startUpdateRun(before));
+		const saved = withSavedBalance(startUpdateRun(before), 95750);
 		const run = skipUpdateStep(saved, step(saved, before, CASH));
 
 		expect(step(run, before, CASH)).toMatchObject({ state: 'skipped', difference: -4250 });
@@ -227,7 +237,7 @@ describe('the steps that follow', () => {
 
 	it('are let through by a balance that was saved and does not match', () => {
 		const document = ledger({ accounts: [ makeAccount({ actualBalance: 1 }) ] });
-		const run = withSavedBalance(startUpdateRun(document));
+		const run = withSavedBalance(startUpdateRun(document), 1);
 
 		expect(step(run, document, 'categories').state).toBe('done');
 		expect(step(run, document, 'checks')).toMatchObject({ state: 'to-do', outstanding: 1 });

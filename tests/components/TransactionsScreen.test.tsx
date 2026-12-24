@@ -182,7 +182,7 @@ describe('the Transactions screen', () => {
 		await userEvent.click(screen.getByRole('checkbox', { name: 'Select every transaction these filters match' }));
 		await userEvent.click(screen.getByRole('button', { name: 'Delete 2 selected' }));
 
-		expect(screen.getByRole('dialog')).toHaveTextContent('Delete 2 transactions totalling + € 2.222,69? There is no undo.');
+		expect(screen.getByRole('dialog')).toHaveTextContent('Delete 2 transactions totalling + € 2.222,69? This can be undone in History until the file is closed.');
 
 		await userEvent.click(screen.getByRole('button', { name: 'Delete transactions' }));
 

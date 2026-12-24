@@ -126,7 +126,7 @@ What the forms refuse. Everything here is enforced at the point of entry, by the
 | Field | Rule |
 | --- | --- |
 | workingDays | Integer 1 – 366, **or empty**. Empty is a legitimate state meaning “not entered yet”, and is what makes the hourly columns read *undefined* rather than wrong ([§11.7](11-calculations.md#117-salary-figures)). Zero is refused. |
-| the record | **The one-field form is the record**: saving a number creates it and saving the form empty deletes it ([§8.1](08-salaries.md#81-payslips)). Saving it empty returns the year to exactly the state it had before anything was entered. It is the one delete that is **not confirmed**, everywhere else there being no undo and therefore a confirmation ([§12](12-storage.md)). |
+| the record | **The one-field form is the record**: saving a number creates it and saving the form empty deletes it ([§8.1](08-salaries.md#81-payslips)). Saving it empty returns the year to exactly the state it had before anything was entered. It is the one delete that is **not confirmed**, everywhere else a delete being past undoing once the file is closed, and therefore confirmed ([§12.3](12-storage.md#123-history)). |
 
 ### Payslip
 

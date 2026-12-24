@@ -87,8 +87,9 @@ export interface UpdateRun {
 	// The file as it was when the update started, which every count of what was added is taken against
 	startedFrom: LedgerDocument;
 
-	// The accounts whose balance was saved from the update itself
-	savedBalances: ReadonlySet<LedgerId>;
+	// What was saved from the update itself as each account's balance. It counts for as long as the account still holds it, which
+	// is what has undoing one on History take it back from the update as well ([§17.2]).
+	savedBalances: ReadonlyMap<LedgerId, Cents>;
 
 	// What each skipped step had outstanding when it was skipped, by step
 	skips: ReadonlyMap<string, number>;
@@ -311,7 +312,7 @@ export const deriveUpdateSteps = ({ run, document, results, matching }: UpdateSt
 
 		const derivedBalance = balances.get(account.id) ?? 0;
 		const difference = account.actualBalance - derivedBalance;
-		const isBalanceSaved = run.savedBalances.has(account.id);
+		const isBalanceSaved = run.savedBalances.get(account.id) === account.actualBalance;
 		const addedCount = countAdded(account.id, document.transactions, run.startedFrom.transactions);
 
 		return {
@@ -422,7 +423,7 @@ export const measureUpdate = (steps: readonly UpdateStep[]): UpdateProgress => {
  * @returns The update.
  */
 export const startUpdateRun = (document: LedgerDocument): UpdateRun => {
-	return { startedFrom: document, savedBalances: new Set(), skips: new Map(), open: undefined, justCompletedStepId: undefined };
+	return { startedFrom: document, savedBalances: new Map(), skips: new Map(), open: undefined, justCompletedStepId: undefined };
 };
 
 /**

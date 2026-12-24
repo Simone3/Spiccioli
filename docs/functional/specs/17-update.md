@@ -41,6 +41,7 @@ Two sub-steps, numbered, both on screen for as long as the step is open. **Neith
   - **The field starts empty in every update.** The balance saved last time is not proposed, and neither is the one the transactions give.
   - **The comparison is check 16's** ([§9](09-checks.md)): the balance saved against the opening balance plus every transaction, a pension fund's before its exit tax. The answer is stated as soon as it is saved: that it matches, or **the difference, what the transactions give**, and a link to the account's rows on Transactions.
 - **The step is done when a balance has been saved during this update and it matches.** The first sub-step is not required: an account can be brought up to date by typing, or have moved by nothing at all. **A balance saved on the account's own form does not count**, the update being unable to tell one read today from one read last month.
+  - **It counts for as long as the account still holds it.** Undoing it on History ([§12.3](12-storage.md#123-history)), or typing another on the account's own form, leaves the balance to be checked again; redoing it counts again.
 - The heading says, in this order of precedence: that the balance matches, with how many transactions were added; what it is off by; how many transactions were added, with the balance still to check; or the date of the latest transaction.
 
 ### A brokerage account

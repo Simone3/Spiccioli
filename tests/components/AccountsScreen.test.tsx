@@ -168,7 +168,7 @@ describe('the Accounts screen', () => {
 		await userEvent.click(screen.getByRole('button', { name: 'What can be done to Conto Corrente' }));
 		await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
 
-		expect(screen.getByRole('dialog')).toHaveTextContent('Delete Fineco · Conto Corrente? There is no undo.');
+		expect(screen.getByRole('dialog')).toHaveTextContent('Delete Fineco · Conto Corrente? This can be undone in History until the file is closed.');
 
 		await userEvent.click(screen.getByRole('button', { name: 'Delete account' }));
 

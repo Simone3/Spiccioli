@@ -1,7 +1,8 @@
 import type { SpiccioliTranslationKey } from 'src/i18n/Translations';
 
 /**
- * The ten screens, and the one screen that is reached from another rather than from the sidebar.
+ * The ten screens the sidebar lists, and the two that are not among them: the bulk import, reached from Transactions, and the
+ * history of the session, reached from the foot of the sidebar.
  *
  * The paths are written down once, here, so that a link, a route and a sidebar entry can never disagree. They are hash paths:
  * a packaged run loads the built page over "file://", where a path-based history has nothing to write into.
@@ -21,7 +22,8 @@ export const APP_ROUTES = {
 	salaries: '/salaries',
 	update: '/update',
 	checks: '/checks',
-	settings: '/settings'
+	settings: '/settings',
+	history: '/history'
 } as const;
 
 export interface SidebarEntry {

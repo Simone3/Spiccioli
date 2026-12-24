@@ -60,7 +60,7 @@ interface TransactionDraft {
 	transaction: Transaction | undefined;
 }
 
-// The one bulk action, which confirms once with the count and the total because there is no undo
+// The one bulk action, which confirms once with the count and the total
 interface BulkDeletion {
 	transactions: readonly Transaction[];
 }

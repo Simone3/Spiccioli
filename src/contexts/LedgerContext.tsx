@@ -1,8 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
-import { STORAGE_CONFIG } from 'src/config/AppConfig';
+import { HISTORY_CONFIG, STORAGE_CONFIG } from 'src/config/AppConfig';
 import { useUnsavedDraftGuard } from 'src/contexts/UnsavedDraftContext';
 import { getErrorMessage } from 'src/framework/utils/ErrorUtils';
 import { useTranslator } from 'src/i18n/TranslationContext';
+import { ledgerAtPosition, moveLedgerHistory, recordLedgerChange, startLedgerHistory, type LedgerHistory } from 'src/logic/history/LedgerHistory';
 import { createSeededLedgerDocument, LEDGER_SCHEMA_VERSION } from 'src/logic/ledger/LedgerDocument';
 import { readLedgerDocument } from 'src/logic/ledger/LedgerReader';
 import { redactLedgerRefusal, type LedgerRefusal } from 'src/logic/ledger/LedgerRefusal';
@@ -21,6 +22,9 @@ import type { LedgerBackupResult, LedgerCloseDoor, LedgerExternalModificationEve
  *
  * It also owns the three things the storage specification puts on screen: the save state, the line while a failed write is
  * being retried and the blocking message after the fifth attempt, and the line saying something else changed the file.
+ *
+ * **Every change goes through "updateDocument", and that is where the history of the session is kept** ([§12.3]). A screen writes
+ * what it always wrote and is on the list for having written it.
  */
 
 export type LedgerSaveState = {
@@ -79,6 +83,9 @@ export interface LedgerUpgradePrompt {
 
 export interface LedgerContextValue {
 	document: LedgerDocument | undefined;
+
+	// Every change made since the file was opened, and which of them are in it
+	history: LedgerHistory | undefined;
 	filePath: string | undefined;
 	saveState: LedgerSaveState;
 	openFailure: LedgerOpenFailure | undefined;
@@ -106,6 +113,9 @@ export interface LedgerContextValue {
 
 	retrySave: () => Promise<void>;
 	updateDocument: (updater: (document: LedgerDocument) => LedgerDocument) => void;
+
+	// Undoes or redoes down to the point where this many of the session's changes are in the file
+	goToHistoryPosition: (position: number) => void;
 }
 
 const LedgerContext = createContext<LedgerContextValue | undefined>(undefined);
@@ -126,6 +136,7 @@ export const LedgerProvider = ({ children }: { children: ReactNode }): ReactElem
 	const translator = useTranslator();
 	const { requestDeparture } = useUnsavedDraftGuard();
 	const [ document, setDocument ] = useState<LedgerDocument | undefined>();
+	const [ history, setHistory ] = useState<LedgerHistory | undefined>();
 	const [ filePath, setFilePath ] = useState<string | undefined>();
 	const [ saveState, setSaveState ] = useState<LedgerSaveState>({ state: 'idle' });
 	const [ openFailure, setOpenFailure ] = useState<LedgerOpenFailure | undefined>();
@@ -138,6 +149,9 @@ export const LedgerProvider = ({ children }: { children: ReactNode }): ReactElem
 
 	// The document as the autosave and the retry see it, which has to be the newest one rather than the one this render closed over
 	const documentRef = useRef<LedgerDocument | undefined>(undefined);
+
+	// The history as the next change sees it, for the same reason
+	const historyRef = useRef<LedgerHistory | undefined>(undefined);
 
 	// The open file as the scheduler sees it, for the same reason: a write that rejected has to name the file it was about, and
 	// the scheduler is built once and never closes over a later render
@@ -179,6 +193,11 @@ export const LedgerProvider = ({ children }: { children: ReactNode }): ReactElem
 		});
 	}
 
+	const setCurrentHistory = useCallback((nextHistory: LedgerHistory | undefined): void => {
+		historyRef.current = nextHistory;
+		setHistory(nextHistory);
+	}, []);
+
 	const setOpenDocument = useCallback((nextFilePath: string, nextDocument: LedgerDocument): void => {
 		documentRef.current = nextDocument;
 		filePathRef.current = nextFilePath;
@@ -187,7 +206,8 @@ export const LedgerProvider = ({ children }: { children: ReactNode }): ReactElem
 		setSaveState({ state: 'idle' });
 		setOpenFailure(undefined);
 		setUpgradePrompt(undefined);
-	}, []);
+		setCurrentHistory(startLedgerHistory(nextDocument, new Date()));
+	}, [ setCurrentHistory ]);
 
 	// A door the main process is holding open for an answer, as opposed to one this window opened for itself
 	const isShutdownDoor = (door: LedgerCloseDoor): boolean => {
@@ -201,13 +221,14 @@ export const LedgerProvider = ({ children }: { children: ReactNode }): ReactElem
 		filePathRef.current = undefined;
 		lastWriteFailureRef.current = undefined;
 		setDocument(undefined);
+		setCurrentHistory(undefined);
 		setFilePath(undefined);
 		setSaveState({ state: 'idle' });
 		setExternalModification(undefined);
 		setClosingBackupFailureMessage(backup.written || !backup.message ? undefined : backup.message);
 
 		return backup;
-	}, []);
+	}, [ setCurrentHistory ]);
 
 	/**
 	 * Whatever ends the session — a menu action, the window closing, a quit — comes through here, so that the file is never left
@@ -443,6 +464,13 @@ export const LedgerProvider = ({ children }: { children: ReactNode }): ReactElem
 		}
 	}, [ setOpenDocument, translator, upgradePrompt ]);
 
+	// Makes a document the open one and has it written, which is what a change and an undo both come down to
+	const putInFile = useCallback((next: LedgerDocument): void => {
+		documentRef.current = next;
+		setDocument(next);
+		schedulerRef.current?.schedule(writeLedgerDocument(next));
+	}, []);
+
 	const updateDocument = useCallback((updater: (current: LedgerDocument) => LedgerDocument): void => {
 		const current = documentRef.current;
 
@@ -452,10 +480,35 @@ export const LedgerProvider = ({ children }: { children: ReactNode }): ReactElem
 
 		const next = updater(current);
 
-		documentRef.current = next;
-		setDocument(next);
-		schedulerRef.current?.schedule(writeLedgerDocument(next));
-	}, []);
+		if(historyRef.current) {
+			setCurrentHistory(recordLedgerChange({
+				history: historyRef.current,
+				document: next,
+				madeAt: new Date(),
+				limit: HISTORY_CONFIG.maximumChangeCount
+			}));
+		}
+
+		putInFile(next);
+	}, [ putInFile, setCurrentHistory ]);
+
+	// The document that comes back was the open one before, so nothing about it has to be checked or repaired
+	const goToHistoryPosition = useCallback((position: number): void => {
+		const current = historyRef.current;
+
+		if(!current) {
+			return;
+		}
+
+		const moved = moveLedgerHistory(current, position);
+
+		if(moved === current) {
+			return;
+		}
+
+		setCurrentHistory(moved);
+		putInFile(ledgerAtPosition(moved, moved.position));
+	}, [ putInFile, setCurrentHistory ]);
 
 	// The blocking message's own Retry runs the same write again, and succeeding puts the session back exactly where it was.
 	// **It goes through the scheduler like every other write**: a save of its own would be a second writer on one file, and two
@@ -577,6 +630,7 @@ export const LedgerProvider = ({ children }: { children: ReactNode }): ReactElem
 	const value = useMemo((): LedgerContextValue => {
 		return {
 			document,
+			history,
 			filePath,
 			saveState,
 			openFailure,
@@ -605,7 +659,8 @@ export const LedgerProvider = ({ children }: { children: ReactNode }): ReactElem
 			discardUnwrittenChanges,
 			keepUnwrittenChanges,
 			retrySave,
-			updateDocument
+			updateDocument,
+			goToHistoryPosition
 		};
 	}, [
 		closingBackupFailureMessage,
@@ -615,6 +670,8 @@ export const LedgerProvider = ({ children }: { children: ReactNode }): ReactElem
 		document,
 		externalModification,
 		filePath,
+		goToHistoryPosition,
+		history,
 		isBusy,
 		isSaving,
 		keepUnwrittenChanges,

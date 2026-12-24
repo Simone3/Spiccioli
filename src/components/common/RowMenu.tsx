@@ -22,7 +22,7 @@ export interface RowMenuAction {
 	label: string;
 	onSelect: () => void;
 
-	// A delete, which is the only kind of entry that is coloured, and which always confirms since there is no undo
+	// A delete, which is the only kind of entry that is coloured, and which always confirms
 	danger?: boolean;
 	disabled?: boolean;
 }

@@ -123,7 +123,7 @@ export const UpdateRunProvider = ({ children }: { children: ReactNode }): ReactE
 			};
 		});
 		change((current) => {
-			return { ...current, savedBalances: new Set([ ...current.savedBalances, accountId ]) };
+			return { ...current, savedBalances: new Map(current.savedBalances).set(accountId, balance) };
 		});
 	}, [ change, updateDocument ]);
 
