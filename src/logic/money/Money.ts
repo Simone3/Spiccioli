@@ -207,9 +207,9 @@ export const multiplyQuantityByRateScale = (quantity: number, rate: number): num
 /**
  * Rounds a working-scale figure to the cent and leaves it at the working scale.
  *
- * The calculations name exactly two figures that are rounded before they are subtracted rather than at display — the hypothetical
- * capital-gains tax on a holding and the exit tax on a pension fund — and this is that rounding. Everything downstream of it goes
- * on being combined at the working scale.
+ * The calculations name exactly two figures that are rounded before they are subtracted rather than at display, and this is the
+ * rounding of the first, the hypothetical capital-gains tax on a holding: everything downstream of it goes on being combined at the
+ * working scale. The second, the exit tax on a pension fund, is subtracted in cents and narrowed where it is worked out.
  * @param value Figure at the working scale.
  * @returns The same figure with nothing below the cent, still at the working scale.
  */
@@ -218,7 +218,7 @@ export const roundWorkingScaleToCents = (value: number): number => {
 };
 
 /**
- * Reads what a person typed into a figure in minor units. One of the four boundaries where a decimal becomes an integer.
+ * Reads what a person typed into a figure in minor units. One of the five boundaries where a decimal becomes an integer.
  *
  * It admits exactly one shape: an optional sign, digits, and at most as many decimals as the scale allows after a single
  * separator. Anything else — a thousands separator, a second separator, a letter, an empty field, more decimals than the scale
