@@ -1,0 +1,68 @@
+src/main/preload/Preload.ts
+  s_07ad378b22bb3b::t_22404328f191da 5,11,152-158,170
+src/vite-env.d.ts
+  s_07ad378b22bb3b::t_22404328f191da 5,17
+tests/logic/WebAddresses.test.ts
+  s_07ad378b22bb3b::t_22404328f191da 1-20,22-47,49-50
+  s_07ad378b22bb3b::t_3b6a8ec6c7c3e1 21,48
+tests/main/ExternalLinkIpc.test.ts
+  s_07ad378b22bb3b::t_3b6a8ec6c7c3e1 44-46,52,62-64
+  s_07ad378b22bb3b::t_22404328f191da 1-43,47-51,53-61,65-73
+src/components/common/LinkedText.css
+  s_07ad378b22bb3b::t_22404328f191da 1-6
+src/components/update/UpdateStepItem.tsx
+  s_07ad378b22bb3b::t_22404328f191da 3,83
+CLAUDE.md
+  s_07ad378b22bb3b::t_22404328f191da 64
+src/components/common/LinkedText.tsx
+  s_07ad378b22bb3b::t_22404328f191da 1-59
+src/main/ipc/ExternalLinkIpc.ts
+  s_07ad378b22bb3b::t_22404328f191da 1-39
+tests/components/UpdateScreen.test.tsx
+  s_07ad378b22bb3b::t_22404328f191da 129,140-146
+tests/testUtils/AppTestFactory.tsx
+  s_07ad378b22bb3b::t_22404328f191da 19,92-109,231
+docs/functional/specs/17-update.md
+  s_07ad378b22bb3b::t_22404328f191da 29
+docs/functional/specs/01-premise-and-constraints.md
+  s_07ad378b22bb3b::t_22404328f191da 9
+docs/functional/why/17-update.md
+  s_07ad378b22bb3b::t_22404328f191da 15
+src/main/Main.ts
+  s_07ad378b22bb3b::t_22404328f191da 3,18,577
+docs/technical/02-repository-map.md
+  s_07ad378b22bb3b::t_22404328f191da 38,71,136,152
+docs/functional/specs/13-validation.md
+  s_07ad378b22bb3b::t_22404328f191da 24
+docs/technical/08-decisions.md
+  s_07ad378b22bb3b::t_22404328f191da 126-132
+src/logic/format/WebAddresses.ts
+  s_07ad378b22bb3b::t_22404328f191da 1-92
+src/types/ExternalLinkIpcChannels.ts
+  s_07ad378b22bb3b::t_22404328f191da 1-6
+src/types/ExternalLinkTypes.ts
+  s_07ad378b22bb3b::t_22404328f191da 1-5
+docs/technical/01-architecture.md
+  s_07ad378b22bb3b::t_22404328f191da 20,29,32,121
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "c22c6648c21889a608dfdceea24509628437fdc9",
+  "prompts": {},
+  "humans": {
+    "h_08e8a5184a38af": {
+      "author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_07ad378b22bb3b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a67a7a2c-e4b5-448e-95d8-12407800492c",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  }
+}
