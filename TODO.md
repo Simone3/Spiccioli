@@ -1,18 +1,7 @@
 
 # current
 
-"check balance" function that shows you each account at a time with an ok button - also linked check that checks if done recently
-	or field to set somewhere and check simply compares balance and sum of movements?
 
-custom update workflow that drives you in the update, possibly automated in the future - resumable if you put it in background
-
-recupero nota spese
-
-
-REAL TEST
-	fix dividends and interest rules
-	change pension fund to 2 months
-	add purchase tax to reply and bper stocks
 
 
 # maybe in the future
@@ -33,13 +22,13 @@ backup browser: list the rotated copies, preview one, restore it
 
 a second backup location (an external drive, a synced folder)
 
-undo / redo
-
-sortable columns
-
-keyboard shortcuts
-
 command palette / global search across accounts, transactions, securities and payslips
+
+seamless value edits in tables
+
+keyboard shortcuts (?)
+
+## bank accounts
 
 taxes check on all accounts? (wealth taxes, imposta di bollo, etc.)
 
@@ -131,7 +120,7 @@ non-EUR quotes for investments converted rather than refused
 
 a time-weighted return alongside the money-weighted one
 
-bulk import of trades
+bulk import of trades (we already have the upload but not the pastable textarea like transactions)
 
 marking a same-day round trip
 
