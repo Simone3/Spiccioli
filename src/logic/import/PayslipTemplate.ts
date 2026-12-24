@@ -110,6 +110,18 @@ export interface PayslipPeriod {
 }
 
 /**
+ * Which lines of the document's table are read, and the column their figures are in.
+ */
+export interface PayslipTableLines {
+
+	// Matched against the whole text of the line
+	label: RegExp;
+
+	// Matched against one piece of the table's heading line
+	column: RegExp;
+}
+
+/**
  * Where one figure is printed.
  *
  * **Both shapes name a heading and read a column off it**, because on a payroll form the heading is the only thing that says
@@ -130,23 +142,26 @@ export type PayslipFigureSource = {
 
 	// The heading, matched against one piece of a line. The column it opens runs to wherever the next heading on it starts.
 	heading: RegExp;
-} | {
-
-	// A figure printed as one line of the document's table, found by the label that line carries
-	in: 'table';
+} | PayslipTableLines & {
 
 	/**
-	 * Which lines of the table are this figure's, matched against the whole text of the line.
+	 * A figure printed as lines of the document's table, found by the label those lines carry.
 	 *
 	 * **Every line that matches is summed**, because a figure the form asks for once is a figure the document is free to print
 	 * twice: a withholding for the car and a charge for a fine are two lines and one field. **A line that matches and carries
 	 * nothing readable in the column makes the whole figure missing** rather than a sum of the rest of them — a total short of
 	 * one of its parts is a wrong figure, and an empty field is not.
 	 */
-	label: RegExp;
+	in: 'table';
 
-	// Which column of the table the figure is in, matched against one piece of the table's heading line
-	column: RegExp;
+	/**
+	 * The lines that take back money an earlier document already counted under this figure, on a form that prints any. They are
+	 * subtracted, and their column is their own: what was credited is taken back as a withholding.
+	 *
+	 * **A figure they leave below zero is missing**, every figure read from the table being a magnitude
+	 * ([§13](../../../docs/functional/specs/13-validation.md)).
+	 */
+	reversal?: PayslipTableLines;
 };
 
 /**
@@ -382,7 +397,8 @@ const boxFigure = (lines: readonly PrintedLine[], heading: RegExp, format: Impor
  * @param table The heading naming the table, where the template declares one.
  * @param source Which lines of it and which column.
  * @param format What the document's figures look like.
- * @returns The sum of every line that matched, or undefined where none did or one of them could not be read.
+ * @returns The sum of every line that matched less every line that reverses one, or undefined where there is none of either, one
+ * of them could not be read, or more was reversed than was printed.
  */
 const tableFigure = (
 	lines: readonly PrintedLine[],
@@ -400,27 +416,40 @@ const tableFigure = (
 		return undefined;
 	}
 
-	const column = columnOf(lines[heading.line], source.column);
+	const terms: { lines: PayslipTableLines; sign: 1 | -1 }[] = [ { lines: source, sign: 1 } ];
 
-	if(column === undefined) {
-		return undefined;
+	if(source.reversal !== undefined) {
+		terms.push({ lines: source.reversal, sign: -1 });
 	}
 
 	let total: Cents | undefined;
 
-	for(const line of lines.slice(heading.line + 1)) {
-		if(!source.label.test(printedLineText(line))) {
-			continue;
-		}
+	for(const term of terms) {
+		const column = columnOf(lines[heading.line], term.lines.column);
 
-		const amount = amountIn(line, column, format);
-
-		// A line of this figure's that carries nothing readable is the figure, not a part of it that can be left out
-		if(amount === undefined) {
+		if(column === undefined) {
 			return undefined;
 		}
 
-		total = (total ?? 0) + amount;
+		for(const line of lines.slice(heading.line + 1)) {
+			if(!term.lines.label.test(printedLineText(line))) {
+				continue;
+			}
+
+			const amount = amountIn(line, column, format);
+
+			// A line of this figure's that carries nothing readable is the figure, not a part of it that can be left out
+			if(amount === undefined) {
+				return undefined;
+			}
+
+			total = (total ?? 0) + term.sign * amount;
+		}
+	}
+
+	// What is taken back belongs to an earlier document, so more of it than this one prints is not a figure of this one's
+	if(source.reversal !== undefined && total !== undefined && total < 0) {
+		return undefined;
 	}
 
 	return total;

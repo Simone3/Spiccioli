@@ -60,6 +60,12 @@ const PERIOD_NAMES = Object.keys(PERIOD_MONTHS).map((name) => {
  * **Expenses** are claimed a month in arrears, so the line names the month they were spent in: `NOTA SPESE SETTEMBRE` on an
  * October payslip. It is money paid over, so it is a `COMPETENZE` line.
  *
+ * **Or they are paid before the claim is processed**, and then they take two payslips: the first prints `ANTICIPO SPESE
+ * SETTEMBRE`, which is the money, and the next prints the `NOTA SPESE SETTEMBRE` it was for beside a `STORNO ANTICIPO SPESE SET`
+ * among the `TRATTENUTE`, which takes the advance back. So the advance is a refund in the month it was paid, and the claim and
+ * the reversal come to nothing in the month they are registered. **The reversal's month is not read**, the form cutting the
+ * label off part way through it.
+ *
  * **The car is withheld under two labels**: the standing charge for having one, and a fine that was paid for the employee and
  * is being taken back. Both are the same field and a month may print either or both, so every line that matches is summed.
  *
@@ -104,8 +110,12 @@ const REPLY_ITALY: PayslipTemplate = {
 		netPayment: { in: 'box', heading: /^NETTO BUSTA$/u },
 		refunds: {
 			in: 'table',
-			label: new RegExp(`\\bNOTA SPESE (?:${ITALIAN_MONTHS.join('|')})\\b`, 'u'),
-			column: /^COMPETENZE$/u
+			label: new RegExp(`(?<!\\bSTORNO )\\b(?:NOTA|ANTICIPO) SPESE (?:${ITALIAN_MONTHS.join('|')})\\b`, 'u'),
+			column: /^COMPETENZE$/u,
+			reversal: {
+				label: /\bSTORNO ANTICIPO SPESE\b/u,
+				column: /^TRATTENUTE$/u
+			}
 		},
 		carPayment: {
 			in: 'table',

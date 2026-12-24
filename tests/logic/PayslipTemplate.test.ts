@@ -168,6 +168,46 @@ describe('applyPayslipTemplate', () => {
 		expect(applied.outcome === 'read' && applied.values.figures.employerContribution).toBe(13050);
 	});
 
+	// Expenses paid before the claim was processed: the money is on this payslip and the claim is on the next one
+	it('reads an advance on the expenses as a refund, beside a claim of another month', () => {
+		const advance = entry('716 ANTICIPO SPESE SETTEMBRE', 'competenze', '120,50');
+		const alone = read(documentOf([ advance ]));
+		const beside = read(documentOf([ entry('715 NOTA SPESE AGOSTO', 'competenze', '30,00'), advance ]));
+
+		expect(alone.outcome === 'read' && alone.values.figures.refunds).toBe(12050);
+		expect(beside.outcome === 'read' && beside.values.figures.refunds).toBe(15050);
+	});
+
+	// Nothing was paid over this month, and the document says so: that is a zero it printed and not a figure it left out
+	it('takes the reversal of an advance off the claim it was for', () => {
+		const applied = read(documentOf([
+			entry('717 STORNO ANTICIPO SPESE SET', 'trattenute', '120,50'),
+			entry('715 NOTA SPESE SETTEMBRE', 'competenze', '120,50')
+		]));
+
+		expect(applied.outcome === 'read' && applied.values.figures.refunds).toBe(0);
+		expect(applied.outcome === 'read' && applied.missing).not.toContain('refunds');
+	});
+
+	it('counts what a claim comes to over the advance that is reversed beside it', () => {
+		const applied = read(documentOf([
+			entry('715 NOTA SPESE SETTEMBRE', 'competenze', '150,00'),
+			entry('717 STORNO ANTICIPO SPESE SET', 'trattenute', '120,50')
+		]));
+
+		expect(applied.outcome === 'read' && applied.values.figures.refunds).toBe(2950);
+	});
+
+	// Refunds are a magnitude, so a payslip taking back more than it pays over has no figure to put in the field
+	it('reports the refunds as missing when more is reversed than is printed, or the reversal cannot be read', () => {
+		const claim = entry('715 NOTA SPESE SETTEMBRE', 'competenze', '100,00');
+		const exceeding = read(documentOf([ claim, entry('717 STORNO ANTICIPO SPESE SET', 'trattenute', '120,50') ]));
+		const unreadable = read(documentOf([ claim, entry('717 STORNO ANTICIPO SPESE SET', 'trattenute', 'vedi nota') ]));
+
+		expect(exceeding.outcome === 'read' && exceeding.missing).toContain('refunds');
+		expect(unreadable.outcome === 'read' && unreadable.missing).toContain('refunds');
+	});
+
 	// A payslip with no car in a month with no car is the ordinary case: the field is left empty and is named, never zeroed
 	it('reports a figure the document does not print rather than writing a zero', () => {
 		const applied = read(documentOf([ entry('930 FONDO C/DIPE', 'trattenute', '60,00') ]));
