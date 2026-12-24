@@ -59,7 +59,7 @@ export const LOGGING_CONFIG = {
 } as const;
 
 // The list the launch screen and File › Open Recent both show. It is bounded so that the configuration file cannot grow without
-// limit; nothing in the functional analysis fixes the number.
+// limit, at the ten of [§12.1].
 export const RECENT_FILES_CONFIG = {
 	maximumEntries: 10,
 
