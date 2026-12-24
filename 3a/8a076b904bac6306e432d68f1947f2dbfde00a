@@ -1,0 +1,43 @@
+docs/technical/07-testing.md
+  s_2c2749e3a6bed6::t_c5478bbf608e9a 39
+docs/technical/01-architecture.md
+  s_2c2749e3a6bed6::t_c5478bbf608e9a 96
+docs/technical/03-build-and-run.md
+  s_2c2749e3a6bed6::t_c5478bbf608e9a 36,73
+docs/technical/08-decisions.md
+  s_2c2749e3a6bed6::t_c5478bbf608e9a 54-55,64,71-74
+docs/technical/05-text-and-languages.md
+  s_2c2749e3a6bed6::t_c5478bbf608e9a 36,39
+docs/technical/08-decisions-why.md
+  s_2c2749e3a6bed6::t_13ba203c68a3aa 101
+  s_2c2749e3a6bed6::t_c5478bbf608e9a 30,41,45-47,49,51,61,79,95,97,99,103
+docs/technical/09-file-format.md
+  s_2c2749e3a6bed6::t_c5478bbf608e9a 7,235,419
+README.md
+  s_2c2749e3a6bed6::t_c5478bbf608e9a 10,16
+docs/technical/04-framework.md
+  s_2c2749e3a6bed6::t_c5478bbf608e9a 15,53,65
+CLAUDE.md
+  s_2c2749e3a6bed6::t_c5478bbf608e9a 79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "3a8a076b904bac6306e432d68f1947f2dbfde00a",
+  "prompts": {},
+  "humans": {
+    "h_08e8a5184a38af": {
+      "author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_2c2749e3a6bed6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "104f2a95-d9b0-468f-9d45-f53420c7b26f",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  }
+}
