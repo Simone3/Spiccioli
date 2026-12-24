@@ -356,7 +356,7 @@ export const clearPriceHistory = (prices: readonly Price[], securityId: LedgerId
  * Says whether a price has aged past the threshold the preferences hold.
  *
  * The age is measured against **the computer's own clock**, read at the moment the figure is computed, exactly as every other age
- * in the application is. A day with no price at all is not stale: there is no date to age, and the price cell has already said so.
+ * in the application is. A day with no price at all is not stale: there is no date to age.
  * @param date The day the price is as of.
  * @param stalenessDays How many days a price may be old before it is marked.
  * @returns Whether the date is older than the threshold.

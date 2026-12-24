@@ -396,7 +396,7 @@ describe('the Investments screen', () => {
 		await userEvent.click(screen.getByRole('button', { name: 'Delete all prices' }));
 
 		expect(screen.queryByRole('table', { name: 'Price history' })).not.toBeInTheDocument();
-		expect(screen.getByText('Nothing has been priced yet. Add a price, or record one on the Holdings tab.')).toBeInTheDocument();
+		expect(screen.getByText('Nothing has been priced yet. Add a price, or fetch one with Update prices.')).toBeInTheDocument();
 
 		// A history that holds nothing has nothing that can be taken off it, so the menu is gone with it
 		expect(screen.queryByRole('button', { name: 'What can be done to the whole price history of SWDA' })).not.toBeInTheDocument();

@@ -536,7 +536,7 @@ export const EN_TRANSLATIONS = {
 		}
 	},
 
-	// The Transactions screen: the whole history in one order, seven filters over it, and every cell edited where it sits
+	// The Transactions screen: the whole history, seven filters over it, and every row edited on the form that recorded it
 	transactions: {
 		add: 'Add transaction',
 		bulkImport: 'Bulk import',
@@ -983,7 +983,7 @@ export const EN_TRANSLATIONS = {
 		vilnius: 'Vilnius'
 	},
 
-	// The Holdings tab: every figure derived, every column read-only except the price, and before the cost of a sale throughout
+	// The Holdings tab: every figure derived, every column read-only, and before the cost of a sale throughout
 	holdings: {
 		table: 'Holdings',
 		summary: '{positions} · {accounts}',
@@ -1339,7 +1339,7 @@ export const EN_TRANSLATIONS = {
 		}
 	},
 
-	// The price history of one security: the only table in the application that reads newest first, and the only place a price is deleted
+	// The price history of one security: its records newest first, and the only place a price is recorded, corrected or deleted by hand
 	prices: {
 		// The button says one word, the panel around it saying which list it adds to; what a screen reader reads is the whole of it
 		add: 'Add',
@@ -1350,7 +1350,7 @@ export const EN_TRANSLATIONS = {
 			one: '1 record',
 			other: '{count} records'
 		},
-		empty: 'Nothing has been priced yet. Add a price, or record one on the Holdings tab.',
+		empty: 'Nothing has been priced yet. Add a price, or fetch one with Update prices.',
 		footer: '{count} · {range}',
 		range: '{from} – {to}',
 		columns: {

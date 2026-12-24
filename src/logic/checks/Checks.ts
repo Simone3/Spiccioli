@@ -590,7 +590,7 @@ const checkTransactionsCategorised = (context: CheckContext): CheckOutcome => {
 };
 
 /**
- * Check 3. **No price at all fails too, and is the more serious of the two**: that holding is valued at zero everywhere.
+ * Check 3. **No price at all fails too, and is the more serious of the two**: that holding is carried at its cost everywhere.
  * @param context What the check reads.
  * @returns The result.
  */
