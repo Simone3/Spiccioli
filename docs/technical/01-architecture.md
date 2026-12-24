@@ -93,7 +93,7 @@ A failure in that sequence is logged, reported to the user once there is a langu
 
 **A ledger handed over by the system** arrives by `open-file` (macOS), by this launch's command line, or by a refused launch's (`src/main/startup/LedgerFileArguments.ts`). All three end in `src/main/startup/FileOpenRequests.ts`, which holds the path and tells the renderer; the renderer takes it on mount or when told, and taking clears it. Asking for the file already open only brings the window forward.
 
-**The menu bar is drawn by the renderer on Windows only**, and only outside a development run. The window is then created without a title bar and the native menu stays installed but hidden, because its items answer the keyboard. A development run also gets reload, force reload and developer tools.
+**The menu bar is drawn by the renderer on Windows only**, and only outside a development run. The window is then created without a title bar and the native menu stays installed but hidden, because its items answer the keyboard. A development run also gets *Reload*, *Force Reload* and *Toggle Developer Tools*, at the end of the View menu.
 
 ### Closing
 

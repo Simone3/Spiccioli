@@ -33,6 +33,7 @@ npm run build-icons    # regenerate assets/icon.{icns,ico,png} from assets/icon.
 npm run write-sample-ledger  # write dist/sample-ledger.spiccioli from §9 alone
 npm run write-sample-imports # write dist/sample-imports/, one sample export per account and broker template
 npm run write-sample-payslips # write dist/sample-payslips/, the documents the shipped payslip template reads
+npm run package        # build both bundles and the unpacked application, without an installer
 npm run make           # build the installers for the current platform
 ```
 
@@ -67,11 +68,9 @@ Both configs resolve the `src/...` import prefix — Vite through an alias, esbu
 
 Editing a React source hot-reloads it in place. Editing `src/main` or `src/config` rebuilds and relaunches the window.
 
-**A development run has three menu entries an installed one does not**: *Reload*, *Force Reload* and *Toggle Developer Tools*, at the end of the View menu. It also keeps the native menu bar on Windows, so the bar Spiccioli draws there is exercised with `npm run start-packaged`.
-
 **The port is not fixed**, because the server picks it, which is why it is passed through the environment rather than written down anywhere.
 
-`npm run start-packaged` is the other half of the picture: it builds both bundles once and starts the application the way a packaged one starts, loading `build/index.html` from disk. Use it to check anything that behaves differently when the renderer is not served.
+`npm run start-packaged` is the other half of the picture: it builds both bundles once and starts the application the way a packaged one starts, loading `build/index.html` from disk. Use it to check anything that behaves differently when the renderer is not served, the menu bar drawn on Windows included ([§1.4](01-architecture.md#14-what-the-main-process-does-at-startup)).
 
 ## 3.5 The Content-Security-Policy, and why there are two
 

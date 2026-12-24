@@ -51,6 +51,8 @@ Versions are in `package.json`, pinned exactly. **Each library is imported by th
 | `recharts` | `components/common/LineChart.tsx`, `PieChart.tsx`, `BarChart.tsx` | Its Redux store is internal to it, and never a state library for the application |
 | `pdfjs-dist` | `main/import/PdfText.ts` | Text layer only, nothing rendered, and told not to fetch character maps or fonts. Imported when a document is read, the one dynamic import there is. Its worker is copied by the build ([§3.3](03-build-and-run.md#33-two-bundles-two-bundlers)) |
 
+Three more packages reach a packaged run and are not wrapped: `electron-log`, behind the framework's `AppLogger.ts`; `electron-squirrel-startup`, in `Main.ts`; and the font of [§6.2](06-styling.md#62-one-theme-and-it-is-dark).
+
 **Workbooks and delimited files are read by our own code**, in `src/main/import/`, because every spreadsheet library hands an amount back as an already rounded `number`. A cell crosses as the literal text the file spells it with, and so does a figure on a PDF. [Why the line falls there](08-decisions-why.md#why-spreadsheets-are-read-here-and-pdfs-are-not).
 
 ## 8.4 What D14 logs
@@ -59,13 +61,17 @@ Versions are in `package.json`, pinned exactly. **Each library is imported by th
 
 - **`debug`** is what happens on a timer or a keystroke; **`info`** the moments of a session; **`warn`** something refused or recovered; **`error`** something lost.
 - **The `logLevel` preference decides which are written**, `info` by default ([§10](../functional/specs/10-settings.md)). It applies to every entry, `config.startup` included, and a change applies to the next entry.
-- **Every entry carries a `type`**, named `area.event`. The older `blocked-navigation`, `startup-failed`, `uncaught-exception` and `unhandled-rejection` keep their names, and the configuration store writes `config.write` when it cannot save.
+- **Every entry carries a `type`**, named `area.event`; the four without an area are older and keep their names.
 
 **Never in the file**: an amount, a description, a name out of the ledger, an ISIN, a payslip figure, a rule's pattern, a web address from a note. **Paths are not redacted**, since no storage failure can be diagnosed without them. A price pass writes the `ticker`, the `exchange` and the quote, which is exactly what already left the machine.
 
 | `type` | Level | Written from | Carries |
 | --- | --- | --- | --- |
 | `config.startup` | `info` | `config/StartupConfigurationLog.ts` | The versions, platform, locale and language; where the renderer came from and whether it draws the menu bar; the runtime paths; the figures of D12, `backupCount`, the log's own limits, and the level in force |
+| `config.write` | `error` | `src/framework`, `JsonConfigStore.ts` | The path of the configuration file and what the system said when it could not be written |
+| `startup-failed` | `error` | `Main.ts` | The message and the stack |
+| `uncaught-exception`, `unhandled-rejection` | `error` | `src/framework`, `ProcessCrashHandlers.ts` | The message and the stack |
+| `blocked-navigation` | `warn` | `Main.ts` | The address the window was kept from ([§1.5](01-architecture.md#15-what-the-window-is-allowed-to-load)). A link in a note never gets that far, `LinkedText` answering every press of one |
 | `ledger.open-requested` | `info` | `startup/FileOpenRequests.ts` | The path a launch asked for, how it arrived, and whether it is waiting or already open |
 | `ledger.open` | `info` | `storage/LedgerSession.ts` | The path, the `schemaVersion`, the record count per entity, and how long parsing took |
 | `ledger.refused` | `warn` | `storage/LedgerSession.ts` | The path and either what the system said, or what was not understood and where. **The refusal arrives through `redactLedgerRefusal`, without the value** |

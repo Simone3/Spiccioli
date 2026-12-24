@@ -27,9 +27,7 @@
 
 ## Why D1 went the way it did
 
-Recorded because it is the decision every other one about the file rests on, and because the numbers are what keep it from being reopened on a hunch. Measured on a synthetic ledger built to the entities [§2](../functional/specs/02-domain-model.md) had then, on Node 24 — the runtime Electron bundles `node:sqlite` from.
-
-**A realistic ledger is 17 656 records**: 4 000 transactions, 13 000 prices, 400 trades, 130 payslips, 15 accounts. Ten years of one person's finances.
+Every other decision about the file rests on this one, and the numbers are what keep it from being reopened on a hunch. Measured on Node 24, on a synthetic ledger of ten years of one person's finances: **17 656 records**, of which 4 000 transactions, 13 000 prices, 400 trades, 130 payslips and 15 accounts.
 
 | | JSON | `node:sqlite` |
 | --- | --- | --- |
@@ -40,17 +38,17 @@ Recorded because it is the decision every other one about the file rests on, and
 | Backup copy | **0,5 ms**, `copyFile` | 4,4 ms, `VACUUM INTO` |
 | JS heap for the parsed model | **2 MB** | the same, once loaded |
 
-At **ten times that scale** — 40 000 transactions, further past anything this application will hold — JSON opens in 37 ms, saves in 25 ms and occupies 22 MB of heap. The aggregation worry inverts at that size: the in-JS pass over 40 000 transactions beats the SQL `GROUP BY` 0,7 ms to 9,4 ms, because the rows are already in the process and none of them have to be marshalled across a boundary.
+At **ten times that scale**, further than anything this application will hold, JSON opens in 37 ms, saves in 25 ms and occupies 22 MB of heap. Aggregating is where a database would be expected to win and it does not: summing 40 000 transactions already in memory takes 0,7 ms against 9,4 ms for the SQL `GROUP BY`.
 
 **Three things decided it, and speed was the least of them.**
 
-- **The file may live in a synced folder, and [§12](../functional/specs/12-storage.md) requires the application to make no assumption about where it is.** That rules out WAL outright — `-wal` and `-shm` must stay byte-consistent with the main file, and a sync client uploading them at different moments produces a corrupt ledger on the other machine. The framework's own [`AppDatabase.ts`](../../src/framework/main/storage/AppDatabase.ts) says as much in a comment, and says it about a database that is *never* in a synced folder. It also costs [§12](../functional/specs/12-storage.md) its first line: **one file** stops being true the moment a sidecar exists.
-- **External-modification detection has no coherent recovery on a live connection.** Tested three ways. When something replaces the file by rename — which is what every sync client does, and what our own atomic save does — SQLite notices (`SQLITE_READONLY_DBMOVED`) but is left permanently read-only over a stale cache on an unlinked inode, with the session's work in a file that no longer has a name. When something overwrites the file in place, the stale read is **not** noticed and the next write goes straight over the incoming version, silently. **The mismatch is semantic rather than mechanical**: [§12](../functional/specs/12-storage.md) says to copy the version found on disk into the backup folder and carry on with *the session in memory, whose next save overwrites it* — and on a live connection there is no in-memory session distinct from the file for that sentence to refer to. Over a JSON document it is four lines and loses nothing on either side.
-- **[§12](../functional/specs/12-storage.md) requires refusing a file carrying an unrecognised field.** Over a parsed document that is the reader's natural shape. Over SQLite every ordinary query succeeds regardless of what extra columns or tables the file holds, so catching it means deliberate `sqlite_master` and `PRAGMA table_info` introspection — exactly the kind of check that is written once and then quietly stops covering what is added later.
+- **The file may live in a synced folder** ([§12](../functional/specs/12-storage.md)). That rules out WAL: `-wal` and `-shm` must stay byte-consistent with the main file, and a sync client uploading them at different moments leaves a corrupt ledger on the other machine. A sidecar also ends **one file**.
+- **External modification has no coherent recovery on a live connection.** When the file is replaced by a rename, as every sync client does, SQLite is left permanently read-only over an unlinked inode, with the session's work in a file that no longer has a name. When it is overwritten in place, the stale read is **not** noticed and the next write goes silently over the incoming version. [§12](../functional/specs/12-storage.md) says to copy the version found on disk and carry on with the session in memory, and a live connection has no session distinct from the file for that to refer to.
+- **[§12](../functional/specs/12-storage.md) requires refusing a file carrying an unrecognised field.** That is the natural shape of a reader over a parsed document. Over SQLite every ordinary query succeeds whatever extra columns or tables the file holds, so it takes deliberate schema introspection, the kind of check that quietly stops covering what is added later.
 
-**What SQLite would genuinely have bought**, recorded so the decision stays argued: foreign keys enforcing the no-dangling-reference rule of [§12](../functional/specs/12-storage.md)'s upgrades in the engine rather than in a validator, row-level writes, and an [`AppDatabase.ts`](../../src/framework/main/storage/AppDatabase.ts) that already exists and is tested. The first is one rule where [§13](../functional/specs/13-validation.md) needs forty; the second is 3 ms against a debounce measured in seconds; and the third was built for a WAL database in the user-data folder with in-place migrations, which is the opposite of this file in every respect.
+**What SQLite would have bought**: foreign keys, which enforce one rule where [§13](../functional/specs/13-validation.md) needs forty; row-level writes, which save 3 ms against a debounce measured in seconds; and the framework's existing [`AppDatabase.ts`](../../src/framework/main/storage/AppDatabase.ts), which was built for a WAL database in the user-data folder.
 
-**The one thing that would reopen this is the model not fitting in memory.** It is 2 MB at real scale and 22 MB at ten times it, and the largest table is bounded by securities × days.
+**The one thing that would reopen this is the model not fitting in memory.** The largest table is bounded by securities × days.
 
 ## Why D3 is integer minor units
 
@@ -60,7 +58,7 @@ The scales, field by field, are in [§9.2](09-file-format.md#92-the-three-rules-
 
 **Two things follow at once.** A file round-trips exactly, because no figure in it was ever the nearest binary64 to something else. And **rounding at display is a no-op on every figure that is a sum of stored amounts** — an account balance, a table footer, a yearly total — so the exact-total comparisons of [§11.6](../functional/specs/11-calculations.md#116-derived-matching) need no epsilon and therefore no tie-break rule the specification does not have.
 
-**What it is not a no-op on is a figure a product went through, and net worth's four lines are two such figures beside two exact ones.** The lines add to the headline exactly at the working scale, so [§11.4](../functional/specs/11-calculations.md#114-balances-and-net-worth)'s "by construction and not by reconciliation" holds of the arithmetic; what does not follow from it is that five figures rounded independently print a column that adds up. **The display therefore fits the parts to the total rather than the total to the parts**, by largest remainder in `narrowPartsFromWorkingScale`: the headline is the one figure two other places on the screen are checked against, a part moves by at most a cent, and the part that moves is the one whose own rounding threw the most away.
+**It is not a no-op on a figure a product went through**, and net worth has two such lines beside two exact ones. The lines add to the headline exactly at the working scale ([§11.4](../functional/specs/11-calculations.md#114-balances-and-net-worth)), but five figures rounded independently can print a column that does not add up. **So the display fits the parts to the total, never the total to the parts**, the headline being the figure two other places on the screen are checked against. By largest remainder, a part moves by at most a cent, and the one that moves is the one whose own rounding threw the most away.
 
 **Half away from zero, and not the language's `Math.round`**, because it is symmetric on a negative figure where `Math.round` is not, and [§11.6](../functional/specs/11-calculations.md#116-derived-matching) compares signed totals.
 
@@ -78,9 +76,7 @@ The scales, field by field, are in [§9.2](09-file-format.md#92-the-three-rules-
 
 ## Why the provider is Yahoo's chart endpoint
 
-Recorded at length because it is the riskiest of the fourteen, because the survey behind it dates quickly, and because **it changed the specification rather than merely satisfying it**.
-
-**Three requirements, and the third is what does the work.** [§7.6](../functional/specs/07-investments.md#76-prices) asks for a free provider that covers the listing, states the day a quote belongs to, and **states the currency of that quote** — the last one because [§13](../functional/specs/13-validation.md) records no currency anywhere, so a dollar quote written into a Price record is wrong by the exchange rate and invisible to every check in [§9](../functional/specs/09-checks.md). Surveyed August 2026, each candidate tried against real EUR-denominated listings rather than read off its marketing:
+**[§7.6](../functional/specs/07-investments.md#76-prices) asks for a free provider that covers the listing, states the day a quote belongs to, and states its currency.** The last one does the work: [§13](../functional/specs/13-validation.md) records no currency anywhere, so a dollar quote written into a Price record is wrong by the exchange rate and invisible to every check in [§9](../functional/specs/09-checks.md). Surveyed in August 2026, each candidate tried against real EUR listings rather than read off its marketing:
 
 | Candidate | Free tier | European listings | States the currency | |
 | --- | --- | --- | --- | --- |
@@ -96,23 +92,15 @@ Recorded at length because it is the riskiest of the fourteen, because the surve
 | portfolio-report.net | — | — | — | **API host no longer resolves** |
 | OpenFIGI | keyless | ISIN → ticker, no prices | n/a | a resolver, not a provider |
 
-**The API-key question turned out not to be the question.** [§7.6](../functional/specs/07-investments.md#76-prices) used to forbid any credential, and that clause was relaxed on the assumption it was what stood in the way. It was not: nothing in the table is gated behind a key that would otherwise qualify. **What disqualifies a provider is coverage or the missing currency field**, and a key buys neither. The relaxation stays because it costs nothing and removes a clause that was never the real constraint — but v1 configures no key, and the *free* requirement it replaced is the one that now carries the weight.
+**What disqualifies a provider is coverage or the missing currency, and an API key buys neither.** Nothing in the table is gated behind a key that would otherwise qualify, so none is configured.
 
-**An ISIN does not identify a currency, and that is the finding that reshaped the decision.** `IE00B4L5Y983` is quoted in EUR on Milan, XETRA and Amsterdam and in **USD** in London — and Yahoo's own ISIN search returns the London line first. An ISIN-keyed fetch on the most widely held ETF in Europe would therefore return a dollar quote, [§7.6](../functional/specs/07-investments.md#76-prices)'s currency check would correctly refuse it, and the user would see a perfectly ordinary holding reported as unfetchable. **So the identifier is `ticker` + `exchange`**, [§2](../functional/specs/02-domain-model.md) gained a required `exchange` enum of eighteen eurozone venues, and `ticker` was tightened from free text to the code its exchange lists it under. The ISIN stays what it always was — the key to recognising a security during trade entry — and **no longer leaves the machine at all**.
+**An ISIN does not identify a currency.** `IE00B4L5Y983` is quoted in EUR on Milan, XETRA and Amsterdam and in **USD** in London, and Yahoo's own ISIN search returns the London line first. Fetched by ISIN, the most widely held ETF in Europe would come back in dollars and be refused by the currency check. **So a listing is identified by `ticker` + `exchange`** ([§2](../functional/specs/02-domain-model.md)), and the ISIN never leaves the machine.
 
-**The file stores neither Yahoo's symbols nor its suffixes.** `exchange` is our own enum and the suffix table (`Milan → .MI`, `XETRA → .DE`) lives in the provider adapter. That is what keeps [§7.6](../functional/specs/07-investments.md#76-prices)'s closing line affordable: when the provider has to change, a new version brings a new mapping table and every existing file still reads.
+**The file stores neither Yahoo's symbols nor its suffixes.** `exchange` is our own enum and the suffix table (`Milan → .MI`, `XETRA → .DE`) lives in the adapter, so a change of provider brings a new mapping and every existing file still reads.
 
-**Verified, August 2026** — one keyless `GET` each, all returning `meta.currency`, `meta.regularMarketPrice` and `meta.regularMarketTime`:
+One keyless `GET` answers with `meta.currency`, `meta.regularMarketPrice` and `meta.regularMarketTime`. **The eighteen venues were verified one by one**, and two that might have been expected are absent because Yahoo does not carry them: **Berlin and Riga**.
 
-```
-ENI.MI   EUR 23.695 | Milan      VWCE.DE  EUR 168.88 | XETRA
-SWDA.MI  EUR 128.86 | Milan      IWDA.AS  EUR 128.84 | Amsterdam
-SGLD.MI  EUR 364.44 | Milan      TTE.PA   EUR 75.78  | Paris
-```
-
-**The eighteen venues were verified one by one**, and two that might have been expected are absent because Yahoo does not carry them: **Berlin and Riga**, 0 for 4 and 0 for 2 on symbols that resolve elsewhere.
-
-**What this decision is honest about.** The endpoint is **undocumented and unsanctioned** — Yahoo's terms do not permit it, `v7/finance/quote` already answers 401 without a crumb, and `v8` can go the same way without notice. Three things make that a tolerable risk rather than a reckless one, and none of them is a guarantee: [§7.6](../functional/specs/07-investments.md#76-prices) already treats a provider failure as **a line in the review panel and never a blocked screen**; the application is **fully usable without ever pressing the button**, every price typed by hand; and the adapter is one file behind one interface, so replacing the provider is the size of a mapping table and a parser. **It is also the least surprising choice available** — it is what the comparable open-source trackers ship as their default — which is evidence about availability and none at all about permission. **`v8` going away is the event that reopens this**, and the table above is the shortlist to re-run when it does.
+**The endpoint is undocumented and unsanctioned.** Yahoo's terms do not permit it, `v7/finance/quote` already answers 401 without a crumb, and `v8` can go the same way without notice. [§8.5](08-decisions.md#85-the-risks-these-decisions-carry) says why that is tolerable. **`v8` going away is what reopens this decision**, and the table above is the shortlist to run again.
 
 ---
 

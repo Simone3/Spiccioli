@@ -8,8 +8,6 @@
 
 Testing stays minimal but meaningful: focused unit tests for logic that is worth being sure about, plus one or two smoke tests for a critical user flow. Not a coverage target — a suite that stays fast enough to run on every change, and that fails for a reason.
 
-New logic in `src/logic`, `src/main` and `src/framework` should come with unit tests.
-
 ## 7.2 Where they live
 
 | Folder | Holds | May depend on |
@@ -38,7 +36,7 @@ A test imports application code through the absolute `src/...` prefix and its ow
 - **Render through the factories in `tests/testUtils`**, which supply what a component needs as a wrapper rather than wrapping the element — that way `rerender` keeps the providers in place. `renderWithTranslations` is the translator alone; `renderWithProviders` is every provider a screen needs; `renderApp` is the whole application; and `renderOpenLedger` opens a file through the launch screen, which is the only way into the shell.
 - **A chart needs `stubChartLayout` before it draws anything.** The charting library measures the box it is put in, and jsdom lays nothing out and has no `ResizeObserver`; the factory stands both in, and every test that asserts on a drawn chart calls it from `beforeAll`.
 - **A test's router is a memory one**, where the application installs a hash one. It is the single difference between the tree a test renders and the real one, and it is what lets a test start on a screen without a URL.
-- **`stubLedgerBridge` stands in for the preload.** Every channel it publishes is answered, and a test overrides only the ones it cares about — so a channel added to the bridge is a compile error here rather than an undefined function at run time. It also puts the price bridge up, through `stubPricesBridge`, so that **no test can reach the network by forgetting to**: the default pass asks for nothing and comes back with nothing, and a test that wants a pass overrides it *after* opening the ledger.
+- **`stubLedgerBridge` stands in for the preload.** Every channel it publishes is answered, and a test overrides only the ones it cares about — so a channel added to the bridge is a compile error here rather than an undefined function at run time. It also puts up the app-info, import, external-link and price bridges, the last so that **no test can reach the network by forgetting to**: the default pass asks for nothing and comes back with nothing, and a test that wants a pass overrides it *after* opening the ledger.
 - **Stub Electron at the seam.** The main process modules take the parts of Electron they use as options — `Pick<App, 'getPath' | 'isPackaged'>`, `Pick<IpcMain, 'handle'>` — so a test passes an object rather than mocking the `electron` module.
 - **Test the refusal, not only the happy path.** The cases worth writing down are usually the ones that say no: a packaged run ignoring the development server variable, a bridge that does not answer.
 - **A path is made by the host and never written out.** These tests run on Windows too, where `path.resolve` puts a drive in front of `/Documents/finances.spiccioli`. So a test builds an expected path through `node:path`, and resolves the ones that stand for a path the application already holds. The same goes for line endings: a Windows checkout writes a document with CRLF.

@@ -12,7 +12,7 @@
 
 **What this copy adds, SPOT's does not have**: the three whole-file storage modules of [§4.2](#42-what-spiccioli-uses-today) and `utils/Paging.ts`. They sit beside SPOT's modules and edit none of them, so they are what there is to carry back.
 
-**The rule that keeps it liftable** is an ESLint rule: nothing under `src/framework` may import from `src/components`, `src/contexts`, `src/logic`, `src/main`, `src/types`, `src/utils`, `src/config` or `src/index*`. Everything it needs about the application arrives through its options — configuration values, wording, clocks. It holds no module-level state either, so everything is created by a factory; the process-wide `appLogger` and the pure `Intl` memoization caches inside the translator are the only exceptions.
+**The rule that keeps it liftable** is an ESLint rule: nothing under `src/framework` may import from `src/components`, `src/contexts`, `src/logic`, `src/main`, `src/types`, `src/utils`, `src/config` or `src/index*`. Everything it needs about the application arrives through its options — configuration values, wording, clocks. It holds no module-level state either, so everything is created by a factory; the process-wide `appLogger` and the pure memoization caches of `i18n/Translator.ts` and `utils/DateUtils.ts` are the only exceptions.
 
 ## 4.2 What Spiccioli uses today
 
@@ -50,7 +50,7 @@ The rest came along with the copy and mostly describes a persistence model Spicc
 
 ## 4.4 The logger
 
-`appLogger` is the one process-wide object in the framework, because a crash handler has to be able to reach it before anything has been constructed. `initializeAppLogger` points it at a directory, a file name, a maximum size, a number of archives to keep and **the level it opens at**; until then, calls report that logging is not initialized rather than throwing.
+`appLogger` is the one process-wide object in the framework, because a crash handler has to be able to reach it before anything has been constructed. `initializeAppLogger` points it at a directory, a file name, a maximum size, a number of archives to keep and **the level it opens at**; until then, an entry is dropped silently and `getStatus` says that logging is unavailable.
 
 It writes NDJSON — one JSON object per line, with a timestamp, a level, a message and whatever fields the caller passed. That is a format a person can read with `tail` and a script can parse without a grammar.
 
@@ -62,9 +62,7 @@ What is written into it, entry by entry, is D14 ([§8.4](08-decisions.md#84-what
 
 ## 4.5 Adding to it
 
-Put new code in `src/framework` only when it would be just as useful to a different application, and in Spiccioli otherwise. Moving something into the framework later is easy; untangling application knowledge out of it is not.
-
-The same change then belongs in SPOT's copy ([§4.1](#41-what-it-is)).
+Put new code in `src/framework` only when it would be just as useful to a different application, and in Spiccioli otherwise. Moving something into the framework later is easy; untangling application knowledge out of it is not. What is added is also owed to SPOT's copy ([§4.1](#41-what-it-is)).
 
 ---
 

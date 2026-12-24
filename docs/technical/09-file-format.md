@@ -4,7 +4,7 @@
 
 The format of a `.spiccioli` file, documented well enough for a script to write one the application opens. That is what this page exists for: [§12](../functional/specs/12-storage.md) requires it, because ten years of history are loaded by a one-off migration script rather than by the application.
 
-**Read [§8.1](08-decisions.md#81-the-fourteen-decisions) first if you want to know *why* the format is this.** This page says what it is.
+This page says what the format is. Why it is JSON and why its figures are integers is in [§8's why page](08-decisions-why.md#why-d1-went-the-way-it-did).
 
 **It is checked rather than trusted**: a test holds these tables and the worked example to the application's own reader ([§9.8](#98-writing-one-from-a-script)).
 
@@ -232,7 +232,7 @@ Every field of every entity, in the order the application writes them. `→` mar
 | **An earlier version** | The upgrade of [§12.1](../functional/specs/12-storage.md#121-the-launch-screen) is offered: a copy of the file as it stands is written to the backup folder first, and cancelling writes nothing at all |
 | **A later version** | It is **refused**. This build cannot know what was added after it |
 
-**This build writes and reads schema version 2.** Each version has one upgrade step that takes a file to the next, registered in `LedgerUpgrade.ts`, and a step runs on the parsed document before the reader validates it — so it reads the older shape loosely and leaves refusing to the validation of its result. After the last step the rule list is re-applied to every `automatic` row, and the result is validated before it is offered back: a step that left a dangling reference fails as an upgrade, not as the next open.
+**This build writes and reads schema version 2.** Each version has one upgrade step that takes a file to the next, registered in `LedgerUpgrade.ts`, and a step runs on the parsed document before the reader validates it — so it reads the older shape loosely and leaves refusing to the validation of its result. After the last step the result is validated, so that a step that left a dangling reference fails as an upgrade and not as the next open, and only then is the rule list re-applied to every `automatic` row.
 
 | Step | What changed | What becomes of the old data |
 | --- | --- | --- |
@@ -416,7 +416,7 @@ npm run write-sample-ledger -- /tmp/x.spiccioli
 
 `scripts/write-sample-ledger.js` is the worked example of [§9.6](#96-a-worked-example) at full size: every one of the twelve entities populated, all twenty-nine categories, a pension fund with its exit tax, a transaction no rule claims, a sale with the tax the broker withheld, a dividend with the tax withheld from it. **It imports nothing from `src`** — it was written by reading the tables above, which is the position whoever writes the migration script is in — so what it proves is that those tables are enough.
 
-`tests/logic/FileFormat.test.ts` keeps it proving it: it takes the script's file through the reader, the writer and the reader again, checks that the automatic rows honour the invariant of [§9.3](#93-the-entities), reads the worked example above, and holds the category list of [§9.3](#93-the-entities) to the ids the code seeds. **So a change to the shape changes this page, the script and `LedgerUpgrade.ts` together.**
+`tests/logic/FileFormat.test.ts` keeps it proving it ([§7.4](07-testing.md#74-conventions)): the script's file makes the round trip through the reader and the writer, the worked example above opens, and the category list of [§9.3](#93-the-entities) is the one the code seeds. **So a change to the shape changes this page, the script and `LedgerUpgrade.ts` together.**
 
 **Start a migration script by copying it.** What it does not do is decide anything: it writes made-up figures, and the shape is the whole of what is worth taking.
 

@@ -76,7 +76,7 @@ npm test -- tests/main/SomeFile.test.ts
 
 ### Framework and release
 
-- `src/framework` is reusable scaffolding meant to be lifted into another application as it is. It must NEVER import from `src/components`, `src/contexts`, `src/logic`, `src/main`, `src/types`, `src/utils`, or `src/config`; ESLint reports it. Configuration values and user-facing wording are passed in as parameters. It holds no module-level state, so everything is created by a factory; the process-wide `appLogger` and the pure `Intl` memoization caches are the only exceptions. Put new code there only when it would be just as useful to a different application.
+- `src/framework` is reusable scaffolding meant to be lifted into another application as it is. It must NEVER import from `src/components`, `src/contexts`, `src/logic`, `src/main`, `src/types`, `src/utils`, or `src/config`; ESLint reports it. Configuration values and user-facing wording are passed in as parameters. It holds no module-level state, so everything is created by a factory; the process-wide `appLogger` and the pure memoization caches are the only exceptions. Put new code there only when it would be just as useful to a different application.
 - Do NOT change `productName` in `package.json` or `packagerConfig.appBundleId` in `forge.config.js`: the preferences, the recent files and the macOS permissions are kept under them. The makers must keep naming the same executable.
 - A release is a `v<version>` tag, whose installers `.github/workflows/release.yml` builds into a draft published by hand. Raise `version` in `package.json` in the commit the tag is put on. No one machine can build all three platforms, so nothing may assume a local `npm run make` produces a whole release.
 

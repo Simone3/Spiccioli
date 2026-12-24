@@ -7,11 +7,13 @@ No account, no server, no synchronization service of its own. The file lives whe
 ## What it does
 
 - **Portfolio** — everything owned, in one figure and broken down.
+- **Returns** — how well the money has done, year by year and over the life of the file.
 - **Accounts** — the institutions and accounts the money sits in.
 - **Transactions** — the account exports, categorized by rules you control, with a bulk import for pasted rows.
 - **Categories** — the category list and the rules that assign one to a transaction.
 - **Investments** — holdings, trades, securities and prices, with prices updated on request.
 - **Salaries** — contracts, payslips and what they should have paid.
+- **Update** — bringing the file up to date, one account at a time, each step leading to the screen that does the work.
 - **Checks** — the consistency checks that tell you where two independent records disagree.
 - **Settings** — the handful of preferences, every one of them a closed set or a bounded number.
 
