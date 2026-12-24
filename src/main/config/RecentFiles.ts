@@ -65,8 +65,9 @@ export const createRecentFiles = ({
 	const missingPaths = new Set<string>();
 
 	// The files being looked for, which between two checks are the ones whose last check ran out of time and has still not come
-	// back. The operating system cannot be told to give up on one, and each of them holds a thread of the small pool every asynchronous file operation shares, the saves included. So
-	// none of them is asked about twice at once, and the number of them is bounded.
+	// back. The operating system cannot be told to give up on one, and each of them holds a thread of the small pool every
+	// asynchronous file operation shares, the saves included. So none of them is asked about twice at once, and the number of them
+	// is bounded.
 	const unansweredPaths = new Set<string>();
 
 	let runningRefresh: Promise<RecentLedgerFile[]> | undefined;

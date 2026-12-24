@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { HintNote, type HintNoteAlignment } from 'src/components/common/HintNote';
 import { useFormatter } from 'src/contexts/PreferencesContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
+import { fractionToPercentageTenths } from 'src/logic/format/NumberFormat';
 import type { TenThousandths } from 'src/types/LedgerTypes';
 
 /**
@@ -45,5 +46,8 @@ export const ReturnRate = ({ rate, measure, align = 'right' }: ReturnRateProps):
 		);
 	}
 
-	return <span className={rate < 0 ? 'returns-screen-negative' : undefined}>{formatter.percentage(rate)}</span>;
+	// Read off the figure as it is printed, so that a loss too small to show is not a red zero
+	const isNegative = fractionToPercentageTenths(rate) < 0;
+
+	return <span className={isNegative ? 'returns-screen-negative' : undefined}>{formatter.percentage(rate)}</span>;
 };
