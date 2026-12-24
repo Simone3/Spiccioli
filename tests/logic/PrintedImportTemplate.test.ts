@@ -94,7 +94,39 @@ describe('where a movement ends', () => {
 	test('hands over a movement whose figure never came without one, rather than losing it', () => {
 		expect(rowsOf([ line('2 marzo'), line('SPESA'), line('1 marzo'), line('CANONE', '-2,00', '€') ])).toEqual([
 			[ '02/03/2026', 'SPESA', '' ],
-			[ '01/03/2026', 'CANONE', '-2,00 €' ]
+			[ '1 marzo', 'CANONE', '-2,00 €' ]
+		]);
+	});
+
+	test('makes no day of one named inside a movement, and dates the headings below as if it were not there', () => {
+		expect(rowsOf([
+			line('2 marzo'),
+			line('ADDEBITO CANONE DEL'),
+			line('28 febbraio'),
+			line('RATA 3', '-10,00', '€'),
+			line('SPESA', '-5,00', '€'),
+			line('1 marzo'),
+			line('BAR', '-2,00', '€')
+		])).toEqual([
+			[ '02/03/2026', 'ADDEBITO CANONE DEL', '' ],
+			[ '28 febbraio', 'RATA 3', '-10,00 €' ],
+			[ '28 febbraio', 'SPESA', '-5,00 €' ],
+			[ '01/03/2026', 'BAR', '-2,00 €' ]
+		]);
+	});
+
+	test('does not take the year of a day named inside a movement either', () => {
+		expect(rowsOf([
+			line('2 marzo'),
+			line('SALDO FATTURA DEL'),
+			line('28 febbraio 2024'),
+			line('RATA 3', '-10,00', '€'),
+			line('1 marzo'),
+			line('BAR', '-2,00', '€')
+		])).toEqual([
+			[ '02/03/2026', 'SALDO FATTURA DEL', '' ],
+			[ '28 febbraio 2024', 'RATA 3', '-10,00 €' ],
+			[ '01/03/2026', 'BAR', '-2,00 €' ]
 		]);
 	});
 });

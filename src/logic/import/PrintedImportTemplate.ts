@@ -19,6 +19,10 @@ import type { IsoDate } from 'src/types/LedgerTypes';
  * **What is not a movement is told apart by where it is printed.** Everything a movement says starts at the margin its day's
  * heading starts at, so a page number or a total set against the other edge of the page is never taken for part of a
  * description — and what stands above the first heading, the account's own details, is never read at all.
+ *
+ * **A day named while a movement still has no figure can be read two ways**, as the next heading or as a line of the description
+ * that happens to say no more than a day, and nothing in the lines says which. It is not guessed at: the day goes into the box as
+ * it is printed, so every row under it is marked, and it says nothing about the year of the headings below it.
  */
 export interface PrintedImportTemplate {
 	id: ImportTemplateId;
@@ -53,7 +57,7 @@ const LINE_SEPARATOR = '\n';
 
 interface DayHeading {
 
-	// The heading as it is printed, which is what goes into the box where it names no real day
+	// The heading as it is printed, which is what goes into the box where it names no real day or may not be a heading at all
 	text: string;
 
 	day: string;
@@ -181,7 +185,8 @@ export const applyPrintedImportTemplate = (lines: readonly PrintedLine[], templa
 		const heading = readHeading(line, template.months);
 
 		if(heading) {
-			const day = resolveDay(heading, limit);
+			// Inside a movement this may be a line of its description, so no day is made of it and the limit stays where it was
+			const day = description.length > 0 ? undefined : resolveDay(heading, limit);
 
 			closeDay();
 			headingFound = true;
