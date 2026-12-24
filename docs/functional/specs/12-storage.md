@@ -35,7 +35,7 @@
 
 ## 12.1 The launch screen
 
-- Recent locations, *Open…*, and *New file…*.
+- Recent locations, the last ten at most, *Open…*, and *New file…*.
 - **A file handed over at launch goes through exactly what a recent location goes through**: the same upgrade confirmation, and the same refusal for a schema this version cannot read or a file carrying something unrecognised ([§12](#12--storage)). **Anything that stops it leaves the user here**, with the reason stated and the recent locations and both actions where they always are.
 - ***New file…* asks where to put it, and creates it there and then.** It opens the platform's own save dialog, and the file — with the categories of [§6.3](06-categories.md#63-category-list) seeded and nothing else in it — is **written at the moment the location is chosen**, before any screen is shown. **Where the extension was added after the name was typed and that ledger already exists**, the application asks before replacing it, the platform's dialog having checked another name. Cancelling either writes nothing and leaves the launch screen up.
 - A recent entry whose file is not there — moved, deleted, or on a drive or a network share that is not connected — is shown struck through with the reason, **cannot be opened**, and stays in the list until it is dismissed.
@@ -68,7 +68,7 @@
 What has been changed since the file was opened, and the way back through it. **It is reached from *History* at the foot of the sidebar**, just above the save state, and is not one of the ten screens the sidebar lists. No tabs, and no filter.
 
 - **Every change to the file is on it**, newest first, whichever screen made it: the time it was made and what it did. Preferences are not in the file ([§10](10-settings.md)), so changing one is not a change here, and neither is the upgrade that came before the file opened ([§12.1](#121-the-launch-screen)).
-- **One action is one change**, however many records it touched. An import, a bulk delete, a price update and an applied rule list are each a single entry, undone and redone whole. *Duplicate* writes its copy before its form opens ([§5.5](05-transactions.md#55-add-transaction)), so the copy and what the form then saves are two.
+- **One action is one change**, however many records it touched. An import, a bulk delete, a price update and an applied rule list are each a single entry, undone and redone whole. *Duplicate* writes its copy before its form opens ([§5.4](05-transactions.md#54-editing)), so the copy and what the form then saves are two.
 - **An entry says what happened to each kind of record**: added, edited or deleted. A single record is named — *Deleted transaction ESSELUNGA MILANO, − € 42,50* — and several are counted — *Added 214 transactions*. A change that touched more than one kind says so for each: *Deleted security SWDA · Deleted 31 prices*.
 - **A save that changed nothing is not an entry.** A form opened and saved as it was leaves the list as it stands.
 - **The last row is the file as it was opened**, with the time it was.

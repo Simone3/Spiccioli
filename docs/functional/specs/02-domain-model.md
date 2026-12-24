@@ -105,7 +105,7 @@ A security belongs to no institution — it is the same instrument everywhere. T
 | securityId | ref | |
 | accountId | ref | **Always a `Brokerage` account.** The cash moved separately, through a transaction on a cash account at the same institution. |
 | date | date | **Never in the future** ([§13](13-validation.md)). |
-| quantity | decimal(6) | Always positive; `kind` carries direction. **Six decimals, not four**: a broker that sells fractional shares states one to six, and a quantity truncated to four makes the trade total disagree with the transaction that settled it ([§11.6](11-calculations.md#116-derived-matching)). |
+| quantity | decimal(6) | Always positive; `kind` carries direction. |
 | unitPrice | decimal(4) | |
 | fees | amount | Actually charged, per trade. |
 | taxes | amount | On a sale, the capital-gains tax actually withheld. On a purchase, the tax charged on buying, which is zero on most of them. |

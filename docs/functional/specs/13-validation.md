@@ -63,7 +63,7 @@ What the forms refuse. Everything here is enforced at the point of entry, by the
 | description | Required, trimmed, non-empty. It is the only thing a rule matches on. |
 | amount | Amount field, required, either sign. **Zero is legal.** Empty blocks the save. |
 | categoryId | **Either a category or *Automatic* — never nothing.** The picker offers no clearing entry, so a `manual` row always carries a category and the only empty category in the file is one no rule matched ([§2](02-domain-model.md)). |
-| receiptState | One of the three values, never empty. Defaults to `na` and is **set by hand and by nothing else** — on the add-transaction form as the row is created ([§5.5](05-transactions.md#55-add-transaction)), or on the row afterwards. A row created any other way starts `na` ([§6.3](06-categories.md#63-category-list)). |
+| receiptState | One of the three values, never empty. Defaults to `na` and is **set by hand and by nothing else** — on the add-transaction form as the row is created ([§5.5](05-transactions.md#55-add-transaction)), or on the same form afterwards. A row created any other way starts `na` ([§6.3](06-categories.md#63-category-list)). |
 
 ### Trade
 
@@ -155,15 +155,7 @@ What the forms refuse. Everything here is enforced at the point of entry, by the
 
 | Field | Rule |
 | --- | --- |
-| priceStalenessDays, pensionRevaluationMonths, receiptPendingMonths | Integer ≥ 1. |
-| transferMatchWindowDays, tradeMatchWindowDays | Integer 0 – 31. **The window runs forwards from the leading record** — the sending leg, the trade — so zero means same day only ([§11.6](11-calculations.md#116-derived-matching)). |
-| pensionContributionMonths | One of **1, 2, 3, 4, 6, 12** — the divisors of 12, which are the period lengths that can be anchored to the start of a year without straddling its end ([§11.6](11-calculations.md#116-derived-matching)). A closed set, offered as a picker and never typed. |
-| pensionContributionDelayMonths | Integer 1 – 12. How many months after a contribution period ends its credit may still be dated ([§11.6](11-calculations.md#116-derived-matching)); one is the month after the period and no later. |
-| transferMatchBackwardDays | Integer 0 – 31. How many days **before** the sending leg the receiving one may be dated, which is the one backward reach in [§11.6](11-calculations.md#116-derived-matching); zero is the forward-only rule, and there is no trade equivalent. |
-| backupCount | Integer 1 – 100. |
-| defaultTaxRate | 0 – 100, at most 1 decimal, entered as a percentage and stored as a fraction, exactly as `Security.taxRate` above. |
-| dateFormat, decimalSeparator | Pickers over the closed sets of [§10](10-settings.md). There is nothing to reject: the only values offered are the legal ones. |
-| thousandsSeparator | The same, plus **none**, which is a value rather than an empty field. |
+| every preference | The values, bounds and decimals of the table in [§10](10-settings.md). A closed set is a picker offering only its legal values, and a number outside its bounds is refused. |
 | separators | Decimal and thousands separators must differ; choosing the decimal separator's character as the thousands one is refused in place, leaving the previous value in force. **None** never collides. |
 
 ### Bulk import

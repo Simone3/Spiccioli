@@ -105,7 +105,6 @@ Twenty-nine, seeded into every new file and not editable at runtime: adding, ren
 - **Interest** and **Dividends** are summed on one line of the *gains and costs* card and count as gains in the returns of [§11.9](11-calculations.md#119-returns-on-the-whole-portfolio). **`dividends` is the one a check reads**: every transaction carrying it pairs with a Dividend record under check 15 ([§11.6](11-calculations.md#116-derived-matching)). A distribution that is not a security's belongs under *Other income*.
 - **Bonuses & cashback carries no role**: it is money arriving, not something the money earned ([§11.9](11-calculations.md#what-counts-as-a-flow)). **The upgrade to schema 2 moved every transaction and rule of the old combined *Interest, dividends & bonuses* here**, the file having nothing that says which is which, so interest and dividends recorded before it count as money arriving until the user moves them.
 - **Receipt tracked** marks categories whose transactions are *expected* to carry a receipt state other than `na`: a document that ought to exist somewhere, such as the invoice, the contract or the payslip. **It changes nothing about what gets recorded: receipt state is entered by hand and by nothing else** ([§5.5](05-transactions.md#55-add-transaction)).
-- **Check 13 therefore fails the moment a receipt-tracked row is imported.** Check 14 reads only rows already moved to `pending` ([§9](09-checks.md)).
 - An amount whose sign contradicts its category type is **legal and not flagged**.
 
 ---

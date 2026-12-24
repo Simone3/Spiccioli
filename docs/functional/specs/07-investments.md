@@ -80,7 +80,7 @@ Five tabs: Holdings, Securities, Purchases, Sales, Dividends. Holdings is entire
 ### The first page — what to ask for
 
 - **Every security in the file is listed, held or fully sold**, ordered by ticker like every other list of securities ([§7.4](#74-securities)). Each row states **what the file already holds** — the security's most recent price and the day it is for, or that it has never been priced — and **what the pass would ask for it**: the first day of its span, and how many days that is.
-- **The securities holding an open position are ticked, and the fully sold ones are listed unticked.**
+- **The securities holding an open position are ticked, and the fully sold ones are listed unticked.** A security oversold in some account counts as held, here and under *Held* below.
 - **Five selectors set the ticks in one click** — *All*, *None*, *Held*, *Never priced* and *Stale* — where **stale means exactly what check 3 means** ([§9](09-checks.md)): a price older than `priceStalenessDays` ([§10](10-settings.md)).
 - **How far back is one question with three answers, and the answer covers every ticked security:**
   - **the latest quote the provider has**, whatever day it belongs to;
