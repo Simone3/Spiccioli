@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { app, BrowserWindow, dialog, ipcMain, Menu, type BrowserWindowConstructorOptions } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Menu, shell, type BrowserWindowConstructorOptions } from 'electron';
 import squirrelStartup from 'electron-squirrel-startup';
 import { LOGGING_CONFIG, SHUTDOWN_CONFIG, STORAGE_CONFIG, TITLE_BAR_CONFIG, WINDOW_CONFIG } from 'src/config/AppConfig';
 import { appLogger, initializeAppLogger } from 'src/framework/main/logging/AppLogger';
@@ -15,6 +15,7 @@ import { logStartupConfiguration } from 'src/main/config/StartupConfigurationLog
 import { registerAppInfoIpcHandlers } from 'src/main/ipc/AppInfoIpc';
 import { registerAppMenuIpcHandlers } from 'src/main/ipc/AppMenuIpc';
 import { registerDiagnosticsIpcHandlers } from 'src/main/ipc/DiagnosticsIpc';
+import { registerExternalLinkIpcHandlers } from 'src/main/ipc/ExternalLinkIpc';
 import { registerImportIpcHandlers } from 'src/main/ipc/ImportIpc';
 import { registerLedgerIpcHandlers } from 'src/main/ipc/LedgerIpc';
 import { registerPricesIpcHandlers } from 'src/main/ipc/PricesIpc';
@@ -573,6 +574,7 @@ const startApplication = (): void => {
 			}
 		});
 		registerDiagnosticsIpcHandlers({ ipcMain });
+		registerExternalLinkIpcHandlers({ ipcMain, shell });
 
 		// The only thing in the application that touches the network, and it is here rather than in the renderer because the
 		// renderer is where the ledger is. It is reached by one press of a button and never on load, on a timer or in the background.

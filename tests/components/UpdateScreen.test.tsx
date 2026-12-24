@@ -126,7 +126,7 @@ describe('the balance', () => {
 });
 
 describe('the notes of an account', () => {
-	test('are on its step as they were typed, cash and brokerage alike, and take no room where there are none', async() => {
+	test('are on its step as they were typed with their addresses as links, cash and brokerage alike, and take no room where there are none', async() => {
 		const [ current, dossier, wallet ] = ledger().accounts;
 
 		await startUpdate(ledger({
@@ -137,7 +137,13 @@ describe('the notes of an account', () => {
 			]
 		}));
 
-		expect(screen.getByText('Movements, then Export: https://bank.example/export')).toBeInTheDocument();
+		const open = vi.spyOn(window.spiccioliExternalLinks, 'open');
+
+		expect(screen.getByText(/^Movements, then Export:/)).toHaveTextContent('Movements, then Export: https://bank.example/export');
+
+		await userEvent.click(screen.getByRole('link', { name: 'https://bank.example/export' }));
+
+		expect(open).toHaveBeenCalledExactlyOnceWith('https://bank.example/export');
 
 		await userEvent.click(heading(/Dossier titoli/));
 

@@ -1,0 +1,6 @@
+.linked-text-link {
+	border-radius: 3px;
+	color: var(--colors-accent-primary);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}

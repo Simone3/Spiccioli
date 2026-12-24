@@ -123,6 +123,13 @@ The fourteen decisions the application was built to, and is still held to. Each 
 | --- | --- | --- | --- |
 | A render error | `renderer.error` | `error` | The message, the stack and the component stack, **each truncated at a length `AppConfig` fixes**. The renderer chooses neither the message nor the level, and nothing it sends can grow a line without limit |
 
+**An address that did not open**, in `src/main/ipc/ExternalLinkIpc.ts`. Neither entry carries the address, which is something the user wrote.
+
+| Entry | `type` | Level | Carries |
+| --- | --- | --- | --- |
+| Something that is not a web address | `external-link.refused` | `warn` | Nothing further |
+| An address the system would not open | `external-link.failed` | `error` | Nothing further |
+
 **The price pass.** The two entries about a listing are written where the adapter is called; **the exchange itself is written inside it**, because the request, the response and the milliseconds between them exist nowhere else. The split is deliberate: `PricePass.ts` says what a listing came to once [§7.6](../functional/specs/07-investments.md#76-prices)'s refusals have been applied to it, and `YahooPriceProvider.ts` says what actually went over the wire.
 
 | Entry | `type` | Level | Carries |

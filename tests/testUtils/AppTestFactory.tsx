@@ -16,6 +16,7 @@ import { TranslationProvider } from 'src/i18n/TranslationContext';
 import { DEFAULT_PREFERENCES } from 'src/logic/preferences/Preferences';
 import type { SpiccioliAppInfoApi } from 'src/types/AppInfoTypes';
 import type { SpiccioliAppMenuApi } from 'src/types/AppMenuTypes';
+import type { SpiccioliExternalLinksApi } from 'src/types/ExternalLinkTypes';
 import type { SpiccioliImportApi } from 'src/types/ImportIpcTypes';
 import type { SpiccioliDiagnosticsApi, SpiccioliLedgerApi } from 'src/types/LedgerIpcTypes';
 import type { SpiccioliPricesApi } from 'src/types/PriceIpcTypes';
@@ -84,6 +85,24 @@ export const stubImportBridge = (overrides: Partial<SpiccioliImportApi> = {}): S
 	};
 
 	Object.defineProperty(window, 'spiccioliImport', { configurable: true, value: bridge });
+
+	return bridge;
+};
+
+/**
+ * The bridge that opens a web address in the browser, stubbed. A test that says nothing about it opens nothing.
+ * @param overrides What this test needs the bridge to do.
+ * @returns The bridge that was put on the window.
+ */
+export const stubExternalLinksBridge = (overrides: Partial<SpiccioliExternalLinksApi> = {}): SpiccioliExternalLinksApi => {
+	const bridge: SpiccioliExternalLinksApi = {
+		open: () => {
+			return Promise.resolve();
+		},
+		...overrides
+	};
+
+	Object.defineProperty(window, 'spiccioliExternalLinks', { configurable: true, value: bridge });
 
 	return bridge;
 };
@@ -209,6 +228,7 @@ export const stubLedgerBridge = (overrides: Partial<SpiccioliLedgerApi> = {}): S
 	stubPricesBridge();
 	stubAppInfoBridge();
 	stubImportBridge();
+	stubExternalLinksBridge();
 	Object.defineProperty(window, 'spiccioliDiagnostics', {
 		configurable: true,
 		value: {

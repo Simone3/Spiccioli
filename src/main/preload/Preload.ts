@@ -2,11 +2,13 @@ import { contextBridge, ipcRenderer } from 'electron';
 import { subscribeToChannel } from 'src/framework/preload/IpcBridge';
 import { SPICCIOLI_APP_INFO_IPC_CHANNELS } from 'src/types/AppInfoIpcChannels';
 import { SPICCIOLI_APP_MENU_IPC_CHANNELS, SPICCIOLI_APP_MENU_IPC_EVENTS } from 'src/types/AppMenuIpcChannels';
+import { SPICCIOLI_EXTERNAL_LINK_IPC_CHANNELS } from 'src/types/ExternalLinkIpcChannels';
 import { SPICCIOLI_IMPORT_IPC_CHANNELS } from 'src/types/ImportIpcChannels';
 import { SPICCIOLI_DIAGNOSTICS_IPC_CHANNELS, SPICCIOLI_LEDGER_IPC_CHANNELS, SPICCIOLI_LEDGER_IPC_EVENTS } from 'src/types/LedgerIpcChannels';
 import { SPICCIOLI_PRICES_IPC_CHANNELS } from 'src/types/PriceIpcChannels';
 import type { SpiccioliAppInfoApi } from 'src/types/AppInfoTypes';
 import type { SpiccioliAppMenuApi } from 'src/types/AppMenuTypes';
+import type { SpiccioliExternalLinksApi } from 'src/types/ExternalLinkTypes';
 import type { SpiccioliImportApi } from 'src/types/ImportIpcTypes';
 import type { SpiccioliDiagnosticsApi, SpiccioliLedgerApi } from 'src/types/LedgerIpcTypes';
 import type { PricePassProgress, SpiccioliPricesApi } from 'src/types/PriceIpcTypes';
@@ -147,6 +149,13 @@ const spiccioliPrices: SpiccioliPricesApi = {
 	}
 };
 
+// A web address on its way to the user's own browser. The main process decides again that it is one before anything opens.
+const spiccioliExternalLinks: SpiccioliExternalLinksApi = {
+	open: (address) => {
+		return ipcRenderer.invoke(SPICCIOLI_EXTERNAL_LINK_IPC_CHANNELS.open, address);
+	}
+};
+
 const spiccioliDiagnostics: SpiccioliDiagnosticsApi = {
 	reportRenderError: (report) => {
 		return ipcRenderer.invoke(SPICCIOLI_DIAGNOSTICS_IPC_CHANNELS.reportRenderError, report);
@@ -158,4 +167,5 @@ contextBridge.exposeInMainWorld('spiccioliAppMenu', spiccioliAppMenu);
 contextBridge.exposeInMainWorld('spiccioliLedger', spiccioliLedger);
 contextBridge.exposeInMainWorld('spiccioliPrices', spiccioliPrices);
 contextBridge.exposeInMainWorld('spiccioliImport', spiccioliImport);
+contextBridge.exposeInMainWorld('spiccioliExternalLinks', spiccioliExternalLinks);
 contextBridge.exposeInMainWorld('spiccioliDiagnostics', spiccioliDiagnostics);

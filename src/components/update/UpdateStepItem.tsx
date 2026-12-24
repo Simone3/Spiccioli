@@ -1,5 +1,6 @@
 import { useId, type ReactElement, type Ref } from 'react';
 import { AppButton } from 'src/components/common/AppButton';
+import { LinkedText } from 'src/components/common/LinkedText';
 import { useUpdateDepartures } from 'src/components/shell/ScreenHandoff';
 import { CashAccountWork } from 'src/components/update/CashAccountWork';
 import { UpdateWorkRow } from 'src/components/update/UpdateWorkRow';
@@ -79,7 +80,7 @@ export const UpdateStepItem = ({ step, isOpen, headingRef, onAddTransaction }: U
 		return (
 			<div className='update-screen-notes'>
 				<h3 className='update-screen-group-label'>{t('update.notes')}</h3>
-				<p>{step.account.notes}</p>
+				<p><LinkedText text={step.account.notes}/></p>
 			</div>
 		);
 	};
