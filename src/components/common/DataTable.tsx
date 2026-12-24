@@ -1,5 +1,6 @@
 import 'src/components/common/DataTable.css';
 import type { ReactElement, ReactNode } from 'react';
+import { nextTableSort, type SortDirection, type TableSorting } from 'src/logic/sorting/TableSort';
 
 /**
  * The one table, the totals row a table that sums its columns ends on, and the footer under the rule.
@@ -13,7 +14,16 @@ import type { ReactElement, ReactNode } from 'react';
  * them, under the figures they are the sum of. The row is drawn as soon as any column carries one, and the columns that carry
  * none — a name, a type, the place a thing is held — are spanned by the label the table is given. **The footer is what is left
  * over**: prose about how the table is built, which is a sentence and not a figure.
+ *
+ * **A table that can be sorted is given its sorting and its headings become buttons**, one for each column the sorting names.
+ * The table draws which column is in force and says which was pressed, and **it never reorders a row**: the rows arrive in the
+ * order they are shown in, a paged table having to be ordered before it is cut into pages.
  */
+
+const SORT_GLYPHS: Readonly<Record<SortDirection, string>> = {
+	ascending: '↑',
+	descending: '↓'
+};
 
 export interface DataTableColumn<TRow> {
 	key: string;
@@ -46,6 +56,9 @@ export interface DataTableProps<TRow> {
 
 	// The line under the rule: what the screen's own specification says goes there
 	footer?: ReactNode;
+
+	// What the table is sorted by and what pressing a heading does. A table whose order is fixed leaves it out.
+	sorting?: TableSorting<TRow>;
 }
 
 const cellClassName = (column: DataTableColumn<unknown>): string | undefined => {
@@ -56,12 +69,13 @@ const cellClassName = (column: DataTableColumn<unknown>): string | undefined => 
  * The one table.
  * @param props The table's props.
  * @param props.columns The columns, in the order they are shown.
- * @param props.rows The rows, already in the order the screen's specification fixes.
+ * @param props.rows The rows, already in the order they are shown in.
  * @param props.getRowKey What tells two rows apart.
  * @param props.label What the table is called.
  * @param props.getRowClassName What a row is called, where the screen states one more quietly than the others.
  * @param props.totalLabel What the columns before the first total read, where the table has any.
  * @param props.footer What goes under the rule, where there is anything.
+ * @param props.sorting What the table is sorted by, where it can be.
  * @returns The table.
  */
 export const DataTable = <TRow,>({
@@ -71,24 +85,48 @@ export const DataTable = <TRow,>({
 	label,
 	getRowClassName,
 	totalLabel,
-	footer
+	footer,
+	sorting
 }: DataTableProps<TRow>): ReactElement => {
 	const firstTotal = columns.findIndex((column) => {
 		return column.total !== undefined;
 	});
+
+	const headerCell = (column: DataTableColumn<TRow>): ReactElement => {
+		const className = cellClassName(column as DataTableColumn<unknown>);
+
+		if(!sorting?.keys[column.key]) {
+			return <th key={column.key} scope='col' className={className}>{column.header}</th>;
+		}
+
+		const { sort, keys, onChange } = sorting;
+		const isInForce = sort.column === column.key;
+		const next = nextTableSort(sort, column.key, keys);
+
+		// A column that is not in force shows where a press would start it, and only while it is pointed at or focused
+		return (
+			<th key={column.key} scope='col' className={className} aria-sort={isInForce ? sort.direction : undefined}>
+				<button
+					type='button'
+					className={`data-table-sort${isInForce ? ' data-table-sort-in-force' : ''}`}
+					onClick={() => {
+						onChange(next);
+					}}>
+					{column.header}
+					<span className='data-table-sort-glyph' aria-hidden='true'>
+						{SORT_GLYPHS[isInForce ? sort.direction : next.direction]}
+					</span>
+				</button>
+			</th>
+		);
+	};
 
 	return (
 		<div className='data-table-scroll'>
 			<table className='data-table' aria-label={label}>
 				<thead>
 					<tr>
-						{columns.map((column) => {
-							return (
-								<th key={column.key} scope='col' className={cellClassName(column as DataTableColumn<unknown>)}>
-									{column.header}
-								</th>
-							);
-						})}
+						{columns.map(headerCell)}
 					</tr>
 				</thead>
 				<tbody>

@@ -19,6 +19,7 @@ import { indexInstitutions } from 'src/logic/accounts/Accounts';
 import { indexCategories } from 'src/logic/categories/Categories';
 import { describeMatchedTransactions } from 'src/logic/checks/Matching';
 import { categoriseTransaction } from 'src/logic/categories/Categorisation';
+import { sortTableRows, type TableSort } from 'src/logic/sorting/TableSort';
 import {
 	createTransaction,
 	duplicateTransaction,
@@ -33,22 +34,24 @@ import {
 	transactionPageCount,
 	type TransactionFilters
 } from 'src/logic/transactions/Transactions';
+import { TRANSACTION_OPENING_SORT, transactionSortKeys } from 'src/logic/transactions/TransactionSort';
 import type { Account, LedgerDocument, LedgerId, Transaction } from 'src/types/LedgerTypes';
 
 /**
- * Transactions: the whole history in one order, seven filters over it, and one form that both records a row and corrects one.
+ * Transactions: the whole history in one list, seven filters over it, and one form that both records a row and corrects one.
  *
- * **The order is fixed and the list is shown newest first**, so the screen opens on its first page with the most recent rows in
+ * **The list opens newest first and any column can be sorted by instead** ([§5.2]), over everything the filters match and before
+ * it is cut into pages. The screen opens on its first page with the most recent rows in
  * view and the pager is how the history is walked back. **Changing a filter lands on the first page of what it now matches** —
- * a page number carried over from another filter would point at a different part of a different list.
+ * a page number carried over from another filter would point at a different part of a different list — and so does a new sort.
  *
  * **The categorisation invariant is restored on every write from here**: a row created, duplicated, switched back to *Automatic*
  * or given a new description carries whatever the rule list produces, and a category set by hand is never touched by any of it.
  *
- * **A selection survives paging and nothing else.** Changing a filter, correcting a row, duplicating, deleting and the bulk
+ * **A selection survives paging and sorting, and nothing else.** Changing a filter, correcting a row, duplicating, deleting and the bulk
  * delete itself all clear it, and leaving the screen is one of the things that does.
  *
- * **The filters and the page are what the screen is found showing when it is come back to** ([§12.2]): they are remembered for
+ * **The filters, the sort and the page are what the screen is found showing when it is come back to** ([§12.2]): they are remembered for
  * as long as the file is open, and a hand-over forgets them before it arrives, which is what makes an arrival a fresh one.
  */
 
@@ -98,10 +101,6 @@ export const TransactionsScreen = (): ReactElement => {
 		return indexCategories(document?.categories ?? []);
 	}, [ document ]);
 
-	const matching = useMemo(() => {
-		return filterTransactions(ordered, filters, categories);
-	}, [ categories, filters, ordered ]);
-
 	// The first page of what the filters match, which is where a screen opened for the first time and an arrival both start
 	const [ requestedPage, setRequestedPage ] = useRemembered('transactions', 'page', FIRST_TRANSACTION_PAGE);
 
@@ -119,6 +118,22 @@ export const TransactionsScreen = (): ReactElement => {
 	const matchedNames = useMemo((): ReadonlyMap<LedgerId, string> => {
 		return document && pairings ? describeMatchedTransactions({ document, matching: pairings, translator }) : new Map();
 	}, [ document, pairings, translator ]);
+
+	const [ sort, setSort ] = useRemembered<TableSort>('transactions', 'sort', TRANSACTION_OPENING_SORT);
+
+	const sortKeys = useMemo(() => {
+		return transactionSortKeys({ accounts, institutions, categories, matchedNames, translator });
+	}, [ accounts, categories, institutions, matchedNames, translator ]);
+
+	// Everything the filters match, in the order it is shown in, which is what the pages and a shift-click's range are cut from
+	const matching = useMemo(() => {
+		return sortTableRows({
+			rows: filterTransactions(ordered, filters, categories),
+			sort,
+			openingSort: TRANSACTION_OPENING_SORT,
+			keys: sortKeys
+		});
+	}, [ categories, filters, ordered, sort, sortKeys ]);
 
 	const pageCount = transactionPageCount(matching.length);
 	const page = Math.min(requestedPage, pageCount);
@@ -138,6 +153,12 @@ export const TransactionsScreen = (): ReactElement => {
 		setFilters(next);
 		setRequestedPage(FIRST_TRANSACTION_PAGE);
 		clearSelection();
+	};
+
+	// A sort lands on the first page like a filter does, and keeps the selection: every ticked row is still one the filters match
+	const changeSort = (next: TableSort): void => {
+		setSort(next);
+		setRequestedPage(FIRST_TRANSACTION_PAGE);
 	};
 
 	const toggleRow = (id: LedgerId, extend: boolean): void => {
@@ -204,7 +225,12 @@ export const TransactionsScreen = (): ReactElement => {
 		});
 
 		if(created) {
-			const matchingWithCreated = filterTransactions(sortTransactionsNewestFirst([ ...transactions, created ]), filters, categories);
+			const matchingWithCreated = sortTableRows({
+				rows: filterTransactions(sortTransactionsNewestFirst([ ...transactions, created ]), filters, categories),
+				sort,
+				openingSort: TRANSACTION_OPENING_SORT,
+				keys: sortKeys
+			});
 
 			setRequestedPage(pageHoldingTransaction(matchingWithCreated, created.id));
 			clearSelection();
@@ -347,6 +373,7 @@ export const TransactionsScreen = (): ReactElement => {
 								isEverythingSelected={selected.length === matching.length}
 								isAnythingSelected={selected.length > 0}
 								footer={footer}
+								sorting={{ sort, keys: sortKeys, onChange: changeSort }}
 								onToggleRow={toggleRow}
 								onToggleEverything={toggleEverything}
 								onEdit={(transaction) => {

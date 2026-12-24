@@ -5,6 +5,7 @@ import { useFormatter } from 'src/contexts/PreferencesContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
 import { formatAccountName } from 'src/logic/accounts/Accounts';
 import { dividendNet } from 'src/logic/investments/Dividends';
+import type { TableSorting } from 'src/logic/sorting/TableSort';
 import type { Account, Dividend, Institution, IsoDate, LedgerId, Security } from 'src/types/LedgerTypes';
 
 /**
@@ -31,6 +32,9 @@ export interface DividendsTableProps {
 
 	footer: ReactNode;
 
+	// What the table is sorted by, which the rows above are already in the order of
+	sorting: TableSorting<Dividend>;
+
 	onEdit: (dividend: Dividend) => void;
 	onDelete: (dividend: Dividend) => void;
 }
@@ -44,6 +48,7 @@ export interface DividendsTableProps {
  * @param props.institutions The institutions, by id.
  * @param props.matchedDates The day the transaction each dividend paired with is dated.
  * @param props.footer What goes under the rule.
+ * @param props.sorting What the table is sorted by.
  * @param props.onEdit What correcting a row does.
  * @param props.onDelete What deleting a row does.
  * @returns The table.
@@ -55,6 +60,7 @@ export const DividendsTable = ({
 	institutions,
 	matchedDates,
 	footer,
+	sorting,
 	onEdit,
 	onDelete
 }: DividendsTableProps): ReactElement => {
@@ -169,6 +175,7 @@ export const DividendsTable = ({
 			rows={dividends}
 			label={t('dividends.table')}
 			footer={footer}
+			sorting={sorting}
 			getRowKey={(dividend) => {
 				return dividend.id;
 			}}/>

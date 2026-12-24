@@ -2,6 +2,10 @@
 .data-table-scroll {
 	overflow-x: auto;
 	min-width: 0;
+
+	/* Room for the focus ring of a heading, which this box would otherwise clip along its top edge */
+	margin-top: -6px;
+	padding-top: 6px;
 }
 
 .data-table {
@@ -21,6 +25,45 @@
 	text-transform: uppercase;
 	color: var(--colors-text-faint);
 	white-space: nowrap;
+}
+
+/* A heading that sorts reads like one that does not: the button takes everything about its text from the cell it is in */
+.data-table-sort {
+	padding: 0;
+	border: none;
+	border-radius: 2px;
+	background: none;
+	font: inherit;
+	letter-spacing: inherit;
+	text-transform: inherit;
+	color: inherit;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.data-table-sort:hover,
+.data-table-sort-in-force {
+	color: var(--colors-text-primary);
+}
+
+/* The arrow keeps its room while it is not drawn, so no column changes width when the sort moves to it */
+.data-table-sort-glyph {
+	margin-left: 4px;
+	letter-spacing: 0;
+	visibility: hidden;
+}
+
+.data-table-sort:hover .data-table-sort-glyph,
+.data-table-sort:focus-visible .data-table-sort-glyph {
+	color: var(--colors-text-faint);
+	visibility: visible;
+}
+
+.data-table-sort-in-force .data-table-sort-glyph,
+.data-table-sort-in-force:hover .data-table-sort-glyph,
+.data-table-sort-in-force:focus-visible .data-table-sort-glyph {
+	color: var(--colors-accent-primary);
+	visibility: visible;
 }
 
 .data-table tbody td {

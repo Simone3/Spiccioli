@@ -6,6 +6,7 @@ import { useTranslator } from 'src/i18n/TranslationContext';
 import { formatAccountName } from 'src/logic/accounts/Accounts';
 import { tradeTotal, type WorkingAmount } from 'src/logic/investments/Trades';
 import { MONEY_SCALES, narrowFromWorkingScale } from 'src/logic/money/Money';
+import type { TableSorting } from 'src/logic/sorting/TableSort';
 import type { Account, Institution, IsoDate, LedgerId, Security, Trade, TradeKind } from 'src/types/LedgerTypes';
 
 /**
@@ -39,6 +40,9 @@ export interface TradesTableProps {
 
 	footer: ReactNode;
 
+	// What the table is sorted by, which the rows above are already in the order of
+	sorting: TableSorting<Trade>;
+
 	onEdit: (trade: Trade) => void;
 	onDelete: (trade: Trade) => void;
 }
@@ -54,6 +58,7 @@ export interface TradesTableProps {
  * @param props.realisedGains The realised gain per sale.
  * @param props.matchedDates The day the transaction each trade paired with is dated.
  * @param props.footer What goes under the rule.
+ * @param props.sorting What the table is sorted by.
  * @param props.onEdit What correcting a row does.
  * @param props.onDelete What deleting a row does.
  * @returns The table.
@@ -67,6 +72,7 @@ export const TradesTable = ({
 	realisedGains,
 	matchedDates,
 	footer,
+	sorting,
 	onEdit,
 	onDelete
 }: TradesTableProps): ReactElement => {
@@ -234,6 +240,7 @@ export const TradesTable = ({
 			rows={trades}
 			label={isSale ? t('trades.tableSales') : t('trades.tablePurchases')}
 			footer={footer}
+			sorting={sorting}
 			getRowKey={(trade) => {
 				return trade.id;
 			}}/>

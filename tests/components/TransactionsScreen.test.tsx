@@ -257,3 +257,88 @@ describe('the pager', () => {
 		expect(pageBox()).toHaveValue('2');
 	});
 });
+
+describe('sorting the list', () => {
+	const descriptions = (): (string | null)[] => {
+		return within(table()).getAllByRole('row').slice(1, -1).map((row) => {
+			return within(row).getAllByRole('cell')[3].textContent;
+		});
+	};
+
+	const pressHeading = async(name: string): Promise<void> => {
+		await userEvent.click(within(within(table()).getByRole('columnheader', { name })).getByRole('button'));
+	};
+
+	const rent = makeTransaction({ id: 'rent', date: '2026-08-02', amount: -90000, description: 'AFFITTO', categoryId: null, insertionSeq: 3 });
+
+	test('opens by date, sorts by the heading pressed and reverses it when it is pressed again', async() => {
+		await openTransactions(withRecords({ transactions: [ groceries, salary, rent ] }));
+
+		expect(within(table()).getByRole('columnheader', { name: 'Date' })).toHaveAttribute('aria-sort', 'descending');
+
+		await pressHeading('Amount');
+
+		expect(within(table()).getByRole('columnheader', { name: 'Amount' })).toHaveAttribute('aria-sort', 'descending');
+		expect(within(table()).getByRole('columnheader', { name: 'Date' })).not.toHaveAttribute('aria-sort');
+		expect(descriptions()).toEqual([ 'STIPENDIO LUGLIO 2026', 'PAGAMENTO POS ESSELUNGA MILANO', 'AFFITTO' ]);
+
+		await pressHeading('Amount');
+
+		expect(descriptions()).toEqual([ 'AFFITTO', 'PAGAMENTO POS ESSELUNGA MILANO', 'STIPENDIO LUGLIO 2026' ]);
+
+		// The row with no category is last, whichever way the column runs
+		await pressHeading('Category');
+
+		expect(descriptions()[2]).toBe('AFFITTO');
+
+		await pressHeading('Category');
+
+		expect(descriptions()[2]).toBe('AFFITTO');
+	});
+
+	test('offers every column that states something, and neither the checkboxes nor the row menus', async() => {
+		await openTransactions(withRecords({ transactions: [ groceries ] }));
+
+		const sortable = within(table()).getAllByRole('columnheader').flatMap((header) => {
+			return within(header).queryAllByRole('button').map((button) => {
+				return button.textContent.replace(/[↑↓]/u, '');
+			});
+		});
+
+		expect(sortable).toEqual([ 'Date', 'Account', 'Description', 'Amount', 'Category', 'Matched', 'Receipt', 'Notes' ]);
+	});
+
+	test('sorts the whole list rather than the page in view, landing on the first page with the selection kept', async() => {
+		const many = Array.from({ length: 60 }, (_, index) => {
+			return makeTransaction({ id: `row-${index}`, date: '2026-08-01', amount: index, description: `ROW ${index}`, insertionSeq: index + 1 });
+		});
+
+		await openTransactions(withRecords({ transactions: many }));
+		await userEvent.click(screen.getByRole('checkbox', { name: 'Select ROW 59' }));
+		await userEvent.click(screen.getByRole('button', { name: 'Last page' }));
+		await pressHeading('Amount');
+		await pressHeading('Amount');
+
+		// The smallest amount was on the second page while the list was newest first
+		expect(screen.getByRole('textbox', { name: 'Go to page' })).toHaveValue('1');
+		expect(descriptions()[0]).toBe('ROW 0');
+		expect(screen.getByRole('button', { name: 'Delete 1 selected' })).toBeInTheDocument();
+	});
+
+	test('follows a row just written to where the sort puts it', async() => {
+		const many = Array.from({ length: 60 }, (_, index) => {
+			return makeTransaction({ id: `row-${index}`, date: '2026-08-01', amount: 100 + index, description: `ROW ${index}`, insertionSeq: index + 1 });
+		});
+
+		await openTransactions(withRecords({ transactions: many }));
+		await pressHeading('Amount');
+		await userEvent.click(screen.getByRole('button', { name: 'Add transaction' }));
+		await userEvent.selectOptions(within(screen.getByRole('dialog')).getByRole('combobox', { name: 'Account' }), 'account-1');
+		await userEvent.type(screen.getByRole('textbox', { name: 'Description' }), 'THE SMALLEST');
+		await userEvent.type(within(screen.getByRole('dialog')).getByRole('textbox', { name: 'Amount' }), '-1');
+		await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+		expect(screen.getByRole('textbox', { name: 'Go to page' })).toHaveValue('2');
+		expect(descriptions().at(-1)).toBe('THE SMALLEST');
+	});
+});

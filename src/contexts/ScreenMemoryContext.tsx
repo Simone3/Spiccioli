@@ -16,7 +16,7 @@ import {
  * What a screen is found showing when it is come back to, and what starts it over.
  *
  * **While one file stays open, a screen is found as it was left** ([§12.2]): the tab
- * it was on, the filters that were set on it and the row that was selected. **What comes back is what the screen was showing,
+ * it was on, the filters that were set on it, what its tables were sorted by and the row that was selected. **What comes back is what the screen was showing,
  * never what it was doing** — an open form, a confirmation, an unwritten rule draft and a bulk selection are the screen acting,
  * and they are gone the moment it is left — so the fields below are the whole of it, listed screen by screen where a reader can
  * see what is remembered without opening five screens to find out.
@@ -43,11 +43,22 @@ import {
 export interface RememberedFields {
 	accounts: 'tab';
 	categories: 'tab' | 'reportFilters' | 'ruleFilters';
-	investments: 'tab' | 'purchaseFilters' | 'saleFilters' | 'dividendFilters' | 'holding' | 'security';
+	investments:
+		'tab' |
+		'purchaseFilters' |
+		'saleFilters' |
+		'dividendFilters' |
+		'holdingSort' |
+		'securitySort' |
+		'purchaseSort' |
+		'saleSort' |
+		'dividendSort' |
+		'holding' |
+		'security';
 	portfolio: 'chartWindow';
 	returns: 'year';
 	salaries: 'tab' | 'contract' | 'year' | 'chartWindow';
-	transactions: 'filters' | 'page';
+	transactions: 'filters' | 'sort' | 'page';
 }
 
 export type RememberedScreen = keyof RememberedFields;

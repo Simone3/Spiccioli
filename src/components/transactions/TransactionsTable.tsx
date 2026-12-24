@@ -5,6 +5,7 @@ import { RowMenu } from 'src/components/common/RowMenu';
 import { useFormatter } from 'src/contexts/PreferencesContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
 import { formatAccountName } from 'src/logic/accounts/Accounts';
+import type { TableSorting } from 'src/logic/sorting/TableSort';
 import type { Account, Category, Institution, LedgerId, Transaction } from 'src/types/LedgerTypes';
 
 /**
@@ -39,6 +40,9 @@ export interface TransactionsTableProps {
 
 	footer: ReactNode;
 
+	// What the list is sorted by, the page above having been cut from it already in that order
+	sorting: TableSorting<Transaction>;
+
 	// Called with whether the click extended a range, which is what a shift-click does
 	onToggleRow: (id: LedgerId, extend: boolean) => void;
 
@@ -61,6 +65,7 @@ export interface TransactionsTableProps {
  * @param props.isEverythingSelected Whether everything the filters match is ticked.
  * @param props.isAnythingSelected Whether anything is ticked.
  * @param props.footer What goes under the rule.
+ * @param props.sorting What the list is sorted by.
  * @param props.onToggleRow What ticking a row does.
  * @param props.onToggleEverything What the header's checkbox does.
  * @param props.onEdit What correcting a row does.
@@ -78,6 +83,7 @@ export const TransactionsTable = ({
 	isEverythingSelected,
 	isAnythingSelected,
 	footer,
+	sorting,
 	onToggleRow,
 	onToggleEverything,
 	onEdit,
@@ -249,6 +255,7 @@ export const TransactionsTable = ({
 			rows={transactions}
 			label={t('transactions.table')}
 			footer={footer}
+			sorting={sorting}
 			getRowKey={(transaction) => {
 				return transaction.id;
 			}}

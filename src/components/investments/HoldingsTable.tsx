@@ -6,6 +6,7 @@ import { useTranslator } from 'src/i18n/TranslationContext';
 import { formatAccountName } from 'src/logic/accounts/Accounts';
 import { positionKey, type Holding, type HoldingsTotals } from 'src/logic/investments/Holdings';
 import { MONEY_SCALES, narrowFromWorkingScale } from 'src/logic/money/Money';
+import type { TableSorting } from 'src/logic/sorting/TableSort';
 import type { Account, Institution, LedgerId, Security, TenThousandths } from 'src/types/LedgerTypes';
 
 /**
@@ -30,7 +31,7 @@ import type { Account, Institution, LedgerId, Security, TenThousandths } from 's
 
 export interface HoldingsTableProps {
 
-	// The holdings, already ordered by ticker and then by account name
+	// The holdings, already ordered
 	holdings: readonly Holding[];
 
 	securities: ReadonlyMap<LedgerId, Security>;
@@ -49,6 +50,10 @@ export interface HoldingsTableProps {
 	selected: Holding | undefined;
 
 	footer: ReactNode;
+
+	// What the table is sorted by, which the rows above are already in the order of
+	sorting: TableSorting<Holding>;
+
 	onSelect: (holding: Holding) => void;
 }
 
@@ -64,6 +69,7 @@ export interface HoldingsTableProps {
  * @param props.portfolioReturn The portfolio-wide annualised return.
  * @param props.selected Which row's detail is open.
  * @param props.footer What goes under the rule.
+ * @param props.sorting What the table is sorted by.
  * @param props.onSelect What choosing a row does.
  * @returns The table.
  */
@@ -77,6 +83,7 @@ export const HoldingsTable = ({
 	portfolioReturn,
 	selected,
 	footer,
+	sorting,
 	onSelect
 }: HoldingsTableProps): ReactElement => {
 	const translator = useTranslator();
@@ -187,6 +194,7 @@ export const HoldingsTable = ({
 			label={t('holdings.table')}
 			totalLabel={t('holdings.total')}
 			footer={footer}
+			sorting={sorting}
 			getRowKey={(holding) => {
 				return positionKey(holding.securityId, holding.accountId);
 			}}

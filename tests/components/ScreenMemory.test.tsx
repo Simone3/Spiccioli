@@ -59,6 +59,16 @@ describe('a screen left and come back to', () => {
 		expect(screen.getByRole('table', { name: 'Transactions' })).not.toHaveTextContent('ESSELUNGA');
 	});
 
+	test('is found sorted by the column it was sorted by', async() => {
+		await renderOpenLedger(withTransactions());
+		await goTo('Transactions');
+		await userEvent.click(screen.getByRole('button', { name: 'Description' }));
+		await goTo('Portfolio');
+		await goTo('Transactions');
+
+		expect(screen.getByRole('columnheader', { name: 'Description' })).toHaveAttribute('aria-sort', 'ascending');
+	});
+
 	test('is found on the tab it was left on', async() => {
 		await renderOpenLedger(withRecords());
 		await goTo('Accounts');
@@ -96,6 +106,7 @@ describe('a screen arrived at', () => {
 		}));
 		await goTo('Transactions');
 		await userEvent.type(screen.getByRole('textbox', { name: 'Search' }), 'ESSELUNGA');
+		await userEvent.click(screen.getByRole('button', { name: 'Amount' }));
 		await goTo('Checks');
 		await userEvent.click(await screen.findByRole('button', { name: /ADDEBITO DIVERSI/ }));
 
@@ -104,6 +115,7 @@ describe('a screen arrived at', () => {
 		expect(screen.getByRole('textbox', { name: 'Search' })).toHaveValue('');
 		expect(screen.getByRole('combobox', { name: 'Account' })).toHaveValue('account-1');
 		expect(screen.getByRole('table', { name: 'Transactions' })).toHaveTextContent('ADDEBITO DIVERSI');
+		expect(screen.getByRole('columnheader', { name: 'Date' })).toHaveAttribute('aria-sort', 'descending');
 	});
 
 	test('remembers nothing on the bulk-import screen, which belongs to its paste', async() => {

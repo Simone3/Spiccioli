@@ -647,6 +647,120 @@ const BROKER_EXPORT: string[][] = [
 	[ '2026-05-02', 'DIVIDEND', 'iShares Core MSCI World', 'IE00B4L5Y983', '6.0000000000', '', '3.300000', '', '-0.860000', 'EUR' ]
 ];
 
+describe('sorting the Investments tables', () => {
+	const eimi = makeSecurity({ id: 'eimi', isin: 'IE00BKM4GZ66', ticker: 'EIMI', name: 'iShares Core MSCI EM IMI' });
+	const agld = makeSecurity({ id: 'agld', isin: 'FR0013416716', ticker: 'AGLD', name: 'Amundi Physical Gold' });
+
+	const document = withRecords({
+		securities: [ swda, eimi, agld ],
+		trades: [
+			purchase({ id: 'swda-1', date: '2026-01-10', quantity: 10 * QUANTITY_UNITS, unitPrice: 50 * UNITS, insertionSeq: 1 }),
+			purchase({ id: 'eimi-1', securityId: 'eimi', date: '2026-02-10', quantity: 30 * QUANTITY_UNITS, unitPrice: 30 * UNITS, insertionSeq: 2 }),
+			makeTrade({
+				id: 'swda-2',
+				kind: 'sale',
+				securityId: 'swda',
+				accountId: 'dossier',
+				date: '2026-03-10',
+				quantity: 2 * QUANTITY_UNITS,
+				unitPrice: 60 * UNITS,
+				fees: 0,
+				taxes: 0,
+				insertionSeq: 3
+			})
+		],
+		prices: [ makePrice({ securityId: 'eimi', date: '2026-02-11', value: 31 * UNITS }) ],
+		dividends: [
+			makeDividend({ id: 'small', securityId: 'swda', accountId: 'dossier', date: '2026-04-10', amount: 1000, taxes: 0, insertionSeq: 1 }),
+			makeDividend({ id: 'large', securityId: 'eimi', accountId: 'dossier', date: '2026-03-10', amount: 5000, taxes: 0, insertionSeq: 2 })
+		]
+	});
+
+	// The headings that can be pressed, as they are lettered
+	const sortableHeadings = (table: HTMLElement): string[] => {
+		return within(table).getAllByRole('columnheader').flatMap((header) => {
+			return within(header).queryAllByRole('button').map((button) => {
+				return button.textContent.replace(/[↑↓]/u, '');
+			});
+		});
+	};
+
+	// Which security each row is of, in the order the rows are shown in
+	const tickers = (table: HTMLElement): string[] => {
+		return within(table).getAllByRole('row').slice(1).flatMap((row) => {
+			return /SWDA|EIMI|AGLD/u.exec(row.textContent)?.[0] ?? [];
+		});
+	};
+
+	const openTab = async(name: string): Promise<HTMLElement> => {
+		// Every tab but Holdings states its count beside its name
+		await userEvent.click(screen.getByRole('tab', { name: new RegExp(`^${name}`, 'u') }));
+
+		return screen.getByRole('table', { name });
+	};
+
+	test('ranks the holdings by value, the totals row staying last', async() => {
+		await openInvestments(document);
+
+		const table = await openTab('Holdings');
+
+		expect(within(table).getByRole('columnheader', { name: 'Security' })).toHaveAttribute('aria-sort', 'ascending');
+		expect(tickers(table)).toEqual([ 'EIMI', 'SWDA' ]);
+		expect(sortableHeadings(table)).toHaveLength(6);
+
+		await userEvent.click(within(table).getByRole('button', { name: 'Value' }));
+		await userEvent.click(within(table).getByRole('button', { name: 'Value' }));
+
+		expect(tickers(table)).toEqual([ 'SWDA', 'EIMI' ]);
+		expect(within(table).getAllByRole('row')[3]).toHaveTextContent('Total');
+	});
+
+	test('sorts the securities by what is held, one with nothing held coming last both ways', async() => {
+		await openInvestments(document);
+
+		const table = await openTab('Securities');
+
+		expect(tickers(table)).toEqual([ 'AGLD', 'EIMI', 'SWDA' ]);
+		expect(sortableHeadings(table)).toHaveLength(9);
+
+		await userEvent.click(within(table).getByRole('button', { name: 'Held' }));
+
+		expect(tickers(table)).toEqual([ 'EIMI', 'SWDA', 'AGLD' ]);
+
+		await userEvent.click(within(table).getByRole('button', { name: 'Held' }));
+
+		expect(tickers(table)).toEqual([ 'SWDA', 'EIMI', 'AGLD' ]);
+	});
+
+	test('sorts purchases, sales and dividends each on its own', async() => {
+		await openInvestments(document);
+
+		const purchases = await openTab('Purchases');
+
+		expect(tickers(purchases)).toEqual([ 'EIMI', 'SWDA' ]);
+		expect(sortableHeadings(purchases)).toHaveLength(10);
+
+		await userEvent.click(within(purchases).getByRole('button', { name: 'Total cost' }));
+		await userEvent.click(within(purchases).getByRole('button', { name: 'Total cost' }));
+
+		expect(tickers(purchases)).toEqual([ 'SWDA', 'EIMI' ]);
+
+		const sales = await openTab('Sales');
+
+		expect(within(sales).getByRole('columnheader', { name: 'Date' })).toHaveAttribute('aria-sort', 'descending');
+		expect(sortableHeadings(sales)).toHaveLength(11);
+
+		const dividends = await openTab('Dividends');
+
+		expect(tickers(dividends)).toEqual([ 'SWDA', 'EIMI' ]);
+		expect(sortableHeadings(dividends)).toHaveLength(7);
+
+		await userEvent.click(within(dividends).getByRole('button', { name: 'Net' }));
+
+		expect(tickers(dividends)).toEqual([ 'EIMI', 'SWDA' ]);
+	});
+});
+
 describe('importing trades from a broker\'s export', () => {
 	test('reads purchases, sales and dividends together, creates the security a row needs, and lands on the tab it was opened from', async() => {
 		await openInvestments(withRecords({

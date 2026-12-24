@@ -6,10 +6,11 @@ import { useFormatter, usePreferences } from 'src/contexts/PreferencesContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
 import type { SecurityPosition } from 'src/logic/investments/Holdings';
 import { isPriceStale, type SecurityUsage } from 'src/logic/investments/Securities';
+import type { TableSorting } from 'src/logic/sorting/TableSort';
 import type { LedgerId, Price, Security } from 'src/types/LedgerTypes';
 
 /**
- * The securities, by ticker, with what is held of each one across every brokerage account.
+ * The securities, with what is held of each one across every brokerage account.
  *
  * **Securities no longer held are in the list like everything else**, marked by an em dash in *Held* and sorted nowhere special.
  * **A security oversold in any account reads an em dash too, tinted**: no holding is derived for that (security, account) at all,
@@ -27,7 +28,7 @@ import type { LedgerId, Price, Security } from 'src/types/LedgerTypes';
 
 export interface SecuritiesTableProps {
 
-	// The securities, already ordered by ticker
+	// The securities, already ordered
 	securities: readonly Security[];
 
 	usage: ReadonlyMap<LedgerId, SecurityUsage>;
@@ -42,6 +43,10 @@ export interface SecuritiesTableProps {
 	selectedId: LedgerId | undefined;
 
 	footer: ReactNode;
+
+	// What the table is sorted by, which the rows above are already in the order of
+	sorting: TableSorting<Security>;
+
 	onSelect: (security: Security) => void;
 	onEdit: (security: Security) => void;
 	onDelete: (security: Security) => void;
@@ -56,6 +61,7 @@ export interface SecuritiesTableProps {
  * @param props.latestPrices The newest price of each one.
  * @param props.selectedId Which one's history is open.
  * @param props.footer What goes under the rule.
+ * @param props.sorting What the table is sorted by.
  * @param props.onSelect What choosing a row does.
  * @param props.onEdit What correcting one does.
  * @param props.onDelete What deleting one does.
@@ -68,6 +74,7 @@ export const SecuritiesTable = ({
 	latestPrices,
 	selectedId,
 	footer,
+	sorting,
 	onSelect,
 	onEdit,
 	onDelete
@@ -229,6 +236,7 @@ export const SecuritiesTable = ({
 			rows={securities}
 			label={t('securities.table')}
 			footer={footer}
+			sorting={sorting}
 			getRowKey={(security) => {
 				return security.id;
 			}}

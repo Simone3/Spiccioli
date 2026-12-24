@@ -46,6 +46,15 @@ import {
 	walkPositions
 } from 'src/logic/investments/Holdings';
 import {
+	dividendSortKeys,
+	HOLDING_OPENING_SORT,
+	holdingSortKeys,
+	RECORD_OPENING_SORT,
+	SECURITY_OPENING_SORT,
+	securitySortKeys,
+	tradeSortKeys
+} from 'src/logic/investments/InvestmentSort';
+import {
 	clearPriceHistory,
 	countSecurityUsage,
 	indexLatestPrices,
@@ -72,6 +81,7 @@ import {
 import { importedTradePeriod, type TradeImportWrite } from 'src/logic/investments/TradeImport';
 import { createLedgerId, nextInsertionSeq } from 'src/logic/ledger/LedgerDocument';
 import { MONEY_SCALES, narrowFromWorkingScale } from 'src/logic/money/Money';
+import { sortTableRows, type TableSort } from 'src/logic/sorting/TableSort';
 import type { Account, Dividend, IsoDate, LedgerId, Price, Security, TenThousandths, Trade, TradeKind } from 'src/types/LedgerTypes';
 
 /**
@@ -132,11 +142,16 @@ export const InvestmentsScreen = (): ReactElement => {
 	// The six pairings, derived by the checks run, of which this screen reads the three that name a trade's or a dividend's transaction
 	const { matching: pairings } = useChecks();
 
-	// The tab, the three filter sets and the two selections are what the screen is found showing when it is come back to ([§12.2])
+	// The tab, the three filter sets, the five sorts and the two selections are what the screen is found showing when it is come back to ([§12.2])
 	const [ tab, setTab ] = useRemembered<InvestmentsTab>('investments', 'tab', 'holdings');
 	const [ purchaseFilters, setPurchaseFilters ] = useRemembered('investments', 'purchaseFilters', NO_TRADE_FILTERS);
 	const [ saleFilters, setSaleFilters ] = useRemembered('investments', 'saleFilters', NO_TRADE_FILTERS);
 	const [ dividendFilters, setDividendFilters ] = useRemembered('investments', 'dividendFilters', NO_TRADE_FILTERS);
+	const [ holdingSort, setHoldingSort ] = useRemembered<TableSort>('investments', 'holdingSort', HOLDING_OPENING_SORT);
+	const [ securitySort, setSecuritySort ] = useRemembered<TableSort>('investments', 'securitySort', SECURITY_OPENING_SORT);
+	const [ purchaseSort, setPurchaseSort ] = useRemembered<TableSort>('investments', 'purchaseSort', RECORD_OPENING_SORT);
+	const [ saleSort, setSaleSort ] = useRemembered<TableSort>('investments', 'saleSort', RECORD_OPENING_SORT);
+	const [ dividendSort, setDividendSort ] = useRemembered<TableSort>('investments', 'dividendSort', RECORD_OPENING_SORT);
 	const [ selectedHoldingKey, setSelectedHoldingKey ] = useRemembered<string | undefined>('investments', 'holding', undefined);
 	const [ selectedSecurityId, setSelectedSecurityId ] = useRemembered<LedgerId | undefined>('investments', 'security', undefined);
 	const [ securityDraft, setSecurityDraft ] = useState<SecurityDraft | undefined>(undefined);
@@ -276,7 +291,7 @@ export const InvestmentsScreen = (): ReactElement => {
 		return indexInstitutions(document?.institutions ?? []);
 	}, [ document ]);
 
-	// Newest first, the way the Transactions list is shown; everything that walks the trades reads them ascending instead
+	// Newest first, the way the Transactions list opens; everything that walks the trades reads them ascending instead
 	const orderedTrades = useMemo(() => {
 		return sortTradesNewestFirst(trades);
 	}, [ trades ]);
@@ -666,7 +681,10 @@ export const InvestmentsScreen = (): ReactElement => {
 		const all = kind === 'purchase' ? purchases : sales;
 		const filters = kind === 'purchase' ? purchaseFilters : saleFilters;
 		const setFilters = kind === 'purchase' ? setPurchaseFilters : setSaleFilters;
+		const sort = kind === 'purchase' ? purchaseSort : saleSort;
+		const setSort = kind === 'purchase' ? setPurchaseSort : setSaleSort;
 		const matching = filterTrades(all, filters);
+		const keys = tradeSortKeys({ securities, accounts, institutions, translator, realisedGains: walk.realisedGains, matchedDates });
 		const addButton = (
 			<AppButton
 				variant='primary'
@@ -706,13 +724,14 @@ export const InvestmentsScreen = (): ReactElement => {
 					</EmptyState> :
 					<TradesTable
 						kind={kind}
-						trades={matching}
+						trades={sortTableRows({ rows: matching, sort, openingSort: RECORD_OPENING_SORT, keys })}
 						securities={securities}
 						accounts={accounts}
 						institutions={institutions}
 						realisedGains={walk.realisedGains}
 						matchedDates={matchedDates}
 						footer={tradesFooter(kind, matching)}
+						sorting={{ sort, keys, onChange: setSort }}
 						onEdit={(trade) => {
 							setTradeDraft({ kind, trade });
 						}}
@@ -753,6 +772,7 @@ export const InvestmentsScreen = (): ReactElement => {
 
 	const renderDividendsTab = (): ReactElement => {
 		const matching = filterDividends(orderedDividends, dividendFilters);
+		const keys = dividendSortKeys({ securities, accounts, institutions, translator, matchedDates: matchedDividends });
 
 		if(orderedDividends.length === 0) {
 			return (
@@ -782,12 +802,13 @@ export const InvestmentsScreen = (): ReactElement => {
 						</AppButton>
 					</EmptyState> :
 					<DividendsTable
-						dividends={matching}
+						dividends={sortTableRows({ rows: matching, sort: dividendSort, openingSort: RECORD_OPENING_SORT, keys })}
 						securities={securities}
 						accounts={accounts}
 						institutions={institutions}
 						matchedDates={matchedDividends}
 						footer={dividendsFooter(matching)}
+						sorting={{ sort: dividendSort, keys, onChange: setDividendSort }}
 						onEdit={(dividend) => {
 							setDividendDraft({ dividend });
 						}}
@@ -812,10 +833,12 @@ export const InvestmentsScreen = (): ReactElement => {
 			);
 		}
 
+		const keys = holdingSortKeys({ securities, accounts, institutions, translator, returns: holdingReturns });
+
 		return (
 			<div className='investments-screen-columns'>
 				<HoldingsTable
-					holdings={holdings}
+					holdings={sortTableRows({ rows: holdings, sort: holdingSort, openingSort: HOLDING_OPENING_SORT, keys })}
 					securities={securities}
 					accounts={accounts}
 					institutions={institutions}
@@ -824,6 +847,7 @@ export const InvestmentsScreen = (): ReactElement => {
 					portfolioReturn={portfolioReturn.rate}
 					selected={selectedHolding}
 					footer={holdingsFooter(portfolioReturn.omitted)}
+					sorting={{ sort: holdingSort, keys, onChange: setHoldingSort }}
 					onSelect={(holding) => {
 						setSelectedHoldingKey(positionKey(holding.securityId, holding.accountId));
 					}}/>
@@ -865,10 +889,12 @@ export const InvestmentsScreen = (): ReactElement => {
 			return !position || position.oversold || position.quantity <= 0;
 		}).length;
 
+		const keys = securitySortKeys({ usage: securityUsage, positions: securityPositions, latestPrices, translator });
+
 		return (
 			<div className='investments-screen-columns'>
 				<SecuritiesTable
-					securities={orderedSecurities}
+					securities={sortTableRows({ rows: orderedSecurities, sort: securitySort, openingSort: SECURITY_OPENING_SORT, keys })}
 					usage={securityUsage}
 					positions={securityPositions}
 					latestPrices={latestPrices}
@@ -877,6 +903,7 @@ export const InvestmentsScreen = (): ReactElement => {
 						securities: t('securities.count', { count: orderedSecurities.length }),
 						sold: formatter.integer(noLongerHeld)
 					})}
+					sorting={{ sort: securitySort, keys, onChange: setSecuritySort }}
 					onSelect={(security) => {
 						setSelectedSecurityId(security.id);
 					}}
