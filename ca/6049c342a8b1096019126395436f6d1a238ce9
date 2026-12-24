@@ -1,0 +1,80 @@
+docs/functional/specs/12-storage.md
+  s_d8ca1db7efa433::t_ed4c970682d5f5 70
+docs/technical/01-architecture.md
+  s_d8ca1db7efa433::t_a5046422ec8465 82
+docs/functional/why/03-portfolio.md
+  s_d8ca1db7efa433::t_ed4c970682d5f5 24
+src/components/investments/HoldingsTable.tsx
+  s_d8ca1db7efa433::t_30e7ee644b4fda 9,34,53-56,72,86,197
+src/components/transactions/TransactionsTable.tsx
+  s_d8ca1db7efa433::t_30e7ee644b4fda 8,43-45,68,86,258
+docs/functional/specs/03-portfolio.md
+  s_d8ca1db7efa433::t_ed4c970682d5f5 42
+src/components/common/DataTable.css
+  s_d8ca1db7efa433::t_30e7ee644b4fda 5-8,30-67
+  s_d8ca1db7efa433::t_46094d6c4dd851 68
+src/components/investments/SecuritiesTable.tsx
+  s_d8ca1db7efa433::t_30e7ee644b4fda 9,13,31,46-49,64,77,239
+src/components/investments/InvestmentsScreen.tsx
+  s_d8ca1db7efa433::t_c22f53d066d76c 49-56,84,145,150-154,294,684-685,687,727,734,775,805,811,836-837,841,850,892-893,897,906
+  s_d8ca1db7efa433::t_a88a41a36d0144 48
+docs/functional/why/07-investments.md
+  s_d8ca1db7efa433::t_ed4c970682d5f5 7
+src/components/investments/TradesTable.tsx
+  s_d8ca1db7efa433::t_30e7ee644b4fda 9,43-45,61,75,243
+docs/technical/02-repository-map.md
+  s_d8ca1db7efa433::t_a5046422ec8465 71,125,133,137
+src/components/investments/DividendsTable.tsx
+  s_d8ca1db7efa433::t_30e7ee644b4fda 8,35-37,51,63,178
+src/components/common/DataTable.tsx
+  s_d8ca1db7efa433::t_30e7ee644b4fda 3,17-20,23-27,59-61,72,78,88-89,95-123,129
+docs/functional/specs/05-transactions.md
+  s_d8ca1db7efa433::t_ed4c970682d5f5 20,22-27,31-32,64,80,83
+docs/functional/specs/07-investments.md
+  s_d8ca1db7efa433::t_ed4c970682d5f5 12,38,57,66,215
+docs/functional/specs/15-out-of-scope.md
+  s_d8ca1db7efa433::t_ed4c970682d5f5 60
+docs/functional/why/05-transactions.md
+  s_d8ca1db7efa433::t_ed4c970682d5f5 11-13
+src/components/transactions/TransactionsScreen.tsx
+  s_d8ca1db7efa433::t_c22f53d066d76c 22,37,41,43-44,46,51,54,122-137,158-163,228-233,376
+src/logic/transactions/TransactionSort.ts
+  s_d8ca1db7efa433::t_30e7ee644b4fda 1,19
+  s_d8ca1db7efa433::t_b7d42e1ea30602 2-18,20-94
+tests/logic/TableSort.test.ts
+  s_d8ca1db7efa433::t_a5046422ec8465 1-84
+tests/components/ScreenMemory.test.tsx
+  s_d8ca1db7efa433::t_a5046422ec8465 62-71,109,118
+src/logic/sorting/TableSort.ts
+  s_d8ca1db7efa433::t_b7d42e1ea30602 1-138
+tests/components/TransactionsScreen.test.tsx
+  s_d8ca1db7efa433::t_a5046422ec8465 260-344
+src/logic/investments/InvestmentSort.ts
+  s_d8ca1db7efa433::t_30e7ee644b4fda 1-318
+tests/components/InvestmentsScreen.test.tsx
+  s_d8ca1db7efa433::t_def5d3da2cfdb0 695-697,705,721,738,748,753
+  s_d8ca1db7efa433::t_a5046422ec8465 650-694,698-704,706-720,722-737,739-747,749-752,754-763
+src/contexts/ScreenMemoryContext.tsx
+  s_d8ca1db7efa433::t_30e7ee644b4fda 19,46-57,61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "ca6049c342a8b1096019126395436f6d1a238ce9",
+  "prompts": {},
+  "humans": {
+    "h_08e8a5184a38af": {
+      "author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_d8ca1db7efa433": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3b0202f6-69f6-4702-869f-941532870a07",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  }
+}
