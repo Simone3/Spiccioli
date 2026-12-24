@@ -6,7 +6,7 @@ The format of a `.spiccioli` file, documented well enough for a script to write 
 
 **Read [§8.1](08-decisions.md#81-the-fourteen-decisions) first if you want to know *why* the format is this.** This page says what it is.
 
-**It is checked rather than trusted.** `scripts/write-sample-ledger.js` writes a `.spiccioli` file from these tables alone, importing nothing from `src`, and `tests/logic/FileFormat.test.ts` hands its bytes and the worked example of [§9.6](#96-a-worked-example) to the application's own reader — so a field this page leaves out, or a scale it states wrongly, fails the suite rather than the person who trusted it. See [§9.8](#98-writing-one-from-a-script).
+**It is checked rather than trusted**: a test holds these tables and the worked example to the application's own reader ([§9.8](#98-writing-one-from-a-script)).
 
 ---
 
@@ -253,8 +253,7 @@ Anything on this list is refused with a statement of what was not understood, an
 | A key the document or a record does not have | An unrecognised key is a shape this version has never heard of |
 | A key a record is missing | A value that is not there is written as `null`, so an absent key is the same unknown shape |
 | A value of the wrong kind | A number written as a string is not a number |
-| A value outside a closed set | Every enum above is closed |
-| A `role` outside the nine | |
+| A value outside a closed set | Every enum above is closed, a category's `role` included |
 | A category id this version does not seed | |
 | A figure that is not an integer | A fraction of a cent is not something the application wrote |
 | A date that is not a real day written `YYYY-MM-DD` | |
@@ -401,7 +400,7 @@ Reading the figures back: the current account opened with **€ 2.500,00**, the 
 | | |
 | --- | --- |
 | The types | `src/types/LedgerTypes.ts` — the twelve entities and every closed set above |
-| The reader | `src/logic/ledger/LedgerReader.ts`, over the field helpers of `LedgerFields.ts`. [§9.5](#95-what-makes-a-file-not-understood) is its refusal list, in `LedgerRefusal.ts` |
+| The reader | `src/logic/ledger/LedgerReader.ts`, over the field helpers of `LedgerFields.ts`. [§9.5](#95-what-makes-a-file-not-understood) is its refusal list, in `LedgerRefusal.ts`, worded for the user by `LedgerRefusalMessage.ts` |
 | The writer | `src/logic/ledger/LedgerWriter.ts` — the key order above is its key order |
 | The seed | `src/logic/ledger/SeededCategories.ts` — the twenty-nine ids, with the names taken from the translation bundle |
 | The version and the upgrade | `src/logic/ledger/LedgerDocument.ts` and `LedgerUpgrade.ts`, with one module per step — `UpgradeToSchemaVersion2.ts` |
@@ -417,7 +416,7 @@ npm run write-sample-ledger -- /tmp/x.spiccioli
 
 `scripts/write-sample-ledger.js` is the worked example of [§9.6](#96-a-worked-example) at full size: every one of the twelve entities populated, all twenty-nine categories, a pension fund with its exit tax, a transaction no rule claims, a sale with the tax the broker withheld, a dividend with the tax withheld from it. **It imports nothing from `src`** — it was written by reading the tables above, which is the position whoever writes the migration script is in — so what it proves is that those tables are enough.
 
-`tests/logic/FileFormat.test.ts` is what keeps it proving it: it runs the script, reads the file it wrote through `readLedgerDocument`, writes the result back out through `writeLedgerDocument` and reads it again, and checks that the automatic rows honour the invariant of [§9.3](#93-the-entities). It puts the worked example above through the same reader, and it holds the category list of [§9.3](#93-the-entities) to the ids the code actually seeds.
+`tests/logic/FileFormat.test.ts` keeps it proving it: it takes the script's file through the reader, the writer and the reader again, checks that the automatic rows honour the invariant of [§9.3](#93-the-entities), reads the worked example above, and holds the category list of [§9.3](#93-the-entities) to the ids the code seeds. **So a change to the shape changes this page, the script and `LedgerUpgrade.ts` together.**
 
 **Start a migration script by copying it.** What it does not do is decide anything: it writes made-up figures, and the shape is the whole of what is worth taking.
 

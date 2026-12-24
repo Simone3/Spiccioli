@@ -36,7 +36,7 @@ npm run write-sample-payslips # write dist/sample-payslips/, the documents the s
 npm run make           # build the installers for the current platform
 ```
 
-`npm run lint && npm run typecheck && npm test` is what has to pass before a change is done.
+`npm run lint && npm run typecheck && npm test` is what has to pass before a change is done. **Every ESLint rule is a warning, so `npm run lint` exits 0 whatever it finds**: it passes when it reports no problem, and neither the `&&` above nor the release workflow stops on it.
 
 ## 3.3 Two bundles, two bundlers
 
@@ -52,7 +52,7 @@ The renderer and the Electron sources are different targets, so they are built b
 
 `electron` and `electron-log` are external to the esbuild bundle: they are resolved at runtime rather than bundled in.
 
-**One file is copied rather than bundled.** `pdfjs-dist` is bundled into `main.js` like every other library, but it reads a document in a worker it loads by importing `pdf.worker.mjs` beside whatever pulled it in — an import esbuild cannot see. `scripts/electron-bundle.js` therefore copies that one file into `dist/electron/`, and both the one-shot build and the development loop do it ([§8.3](08-decisions.md#83-the-dependencies-the-application-adds)).
+**One file is copied rather than bundled.** `pdfjs-dist` is bundled into `main.js`, but it loads its worker by importing `pdf.worker.mjs` beside it, an import esbuild cannot see. So `scripts/electron-bundle.js` copies that file into `dist/electron/`, for the one-shot build and the development loop alike. Without it, the first PDF imported fails.
 
 Both configs resolve the `src/...` import prefix — Vite through an alias, esbuild through `tsconfig.json`. That is why an in-repository import is always absolute and never relative.
 
@@ -67,7 +67,7 @@ Both configs resolve the `src/...` import prefix — Vite through an alias, esbu
 
 Editing a React source hot-reloads it in place. Editing `src/main` or `src/config` rebuilds and relaunches the window.
 
-**A development run has three menu entries an installed one does not**: *Reload*, *Force Reload* and *Toggle Developer Tools*, at the end of the View menu. Reloading throws away whatever has not been written and the tools are an invitation to break things, so a packaged Spiccioli offers none of them. The same flag keeps the native menu bar on Windows, where an installed run hides it and draws its own — a development run is therefore not where the drawn bar is exercised; `npm run start-packaged` is.
+**A development run has three menu entries an installed one does not**: *Reload*, *Force Reload* and *Toggle Developer Tools*, at the end of the View menu. It also keeps the native menu bar on Windows, so the bar Spiccioli draws there is exercised with `npm run start-packaged`.
 
 **The port is not fixed**, because the server picks it, which is why it is passed through the environment rather than written down anywhere.
 
@@ -88,7 +88,7 @@ The plugin throws if it finds no policy to rewrite. The two policies live in dif
 - **`asar: true`**, and the fuses plugin turns off `RunAsNode`, the `NODE_OPTIONS` variable and the CLI inspect arguments, turns on cookie encryption and ASAR integrity validation, and requires the app to load from the ASAR archive.
 - **The identity** is `productName: "Spiccioli"` in `package.json` and `appBundleId: "io.github.simone3.spiccioli"` here. The bundle identifier cannot be changed lightly once the application is installed anywhere: macOS keeps permissions, window state and launch services entries under it, and a new one reads as a different application. The category is `public.app-category.finance`.
 - **`assets/`, `.vscode/`, `coverage/`, `out/` and `tests/` are excluded** from the package. The icons are read from the repository at package time and do not need to be copied inside.
-- **`node_modules` is excluded except for `electron-log`.** Everything else is already inside the two bundles: Vite bundles the renderer's dependencies into `build/` — fonts and all, as emitted assets — and esbuild bundles the main process's into `dist/electron/main.js`, the one file bundling cannot reach being the PDF library's worker, which is copied beside it ([§3.3](#33-two-bundles-two-bundlers)). **`electron-log` is the exception because it is external to the esbuild bundle** and is therefore the only thing a packaged run resolves out of `node_modules` at all; `electron` resolves to the runtime's own module and never to a folder here. The archive is **8.7 MB rather than 113 MB**, and what was being carried was a second copy of code already inside the bundles.
+- **`node_modules` is excluded except for `electron-log`**, the one module external to the esbuild bundle that a packaged run resolves from there. Everything else is already inside the two bundles, so shipping it would be a second copy; `electron` resolves to the runtime's own module.
 - **A dependency the bundlers cannot reach has to be named beside `electron-log`**, in `forge.config.js`, or a packaged run fails on a module a development run resolves. **What says whether one is reachable is the bundle itself**: a bare `require` in `dist/electron/main.js` or `dist/electron/preload.js` that is neither a Node built-in nor `electron` is a module the package has to carry.
 - **Four makers**: Squirrel for Windows, ZIP for macOS, and deb and rpm for Linux. The Linux package names are lowercase by convention while the binary inside keeps the `productName` spelling.
 

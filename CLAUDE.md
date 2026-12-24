@@ -15,7 +15,7 @@ Spiccioli is an Electron + React desktop ledger for macOS, Windows and Linux: on
 There are two documentation sets and they answer different questions.
 
 - **`docs/functional/`** is the specification: what Spiccioli does, screen by screen, with the reasoning behind every decision in its `why/` files.
-- **`docs/technical/`** is the implementation reference: architecture, repository map, how to build and run, the framework layer, the conventions that only make sense next to the code, the ledger file format of [§9](docs/technical/09-file-format.md), and the fourteen decisions of [§8](docs/technical/08-decisions.md) — what the application is built to and may not quietly reopen, with the grounds behind each split into [`08-decisions-why.md`](docs/technical/08-decisions-why.md), which is read only when one is questioned.
+- **`docs/technical/`** is the implementation reference: architecture, repository map, how to build and run, the framework layer, the conventions that only make sense next to the code, the ledger file format of [§9](docs/technical/09-file-format.md), and the fourteen decisions of [§8](docs/technical/08-decisions.md) — what the application is built to and may not quietly reopen, with the grounds behind each split into [`08-decisions-why.md`](docs/technical/08-decisions-why.md). A `-why.md` page is read only when what its section states is questioned.
 
 This file holds only the rules and the commands; the reasoning behind them lives in those two places.
 
@@ -97,6 +97,8 @@ All three checks must pass before a feature or fix is considered done:
 ```sh
 npm run lint && npm run typecheck && npm test
 ```
+
+Every ESLint rule is a warning, so `npm run lint` exits 0 whatever it finds: it passes when it reports no problem.
 
 ## Workflow
 

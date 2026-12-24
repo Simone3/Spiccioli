@@ -22,9 +22,9 @@ Vite collects those imports into one stylesheet at build time. Class names are n
 
 Every color is written as a variable and used through `var(--…)`. A color written inline in a component is a bug: it is what makes a later change to the palette a search-and-replace across the tree.
 
-**`body` also declares `color-scheme: dark`, and that is what the palette cannot reach.** A checkbox's box, the list a picker drops, a scrollbar and a spinner are drawn by the browser rather than by CSS, and they read that property and nothing above it: without it an unticked checkbox is a white square on an ink page whatever `accent-color` says about the ticked one. One theme means one declaration, with no second value to keep in step.
+**`body` also declares `color-scheme: dark`**, for what the browser draws itself and no variable reaches: a checkbox's box, a picker's dropped list, a scrollbar.
 
-**Two colors of the palette are also written in `src/config/AppConfig.ts`, and they are the one exception to that.** Where the window draws its own title bar ([§1.4](01-architecture.md#14-what-the-main-process-does-at-startup)) the minimize, maximize and close buttons on it are still the operating system's, so Electron is told what to paint them in rather than CSS: `TITLE_BAR_CONFIG` carries the values of `--colors-background-primary` and `--colors-text-primary`, and has to be changed with them.
+**Two colors are repeated in `src/config/AppConfig.ts`**, the one exception. Where the window draws its own title bar ([§1.4](01-architecture.md#14-what-the-main-process-does-at-startup)) Electron paints the window buttons, so `TITLE_BAR_CONFIG` carries the values of `--colors-background-primary` and `--colors-text-primary` and has to be changed with them.
 
 The groups are:
 
@@ -37,23 +37,19 @@ The groups are:
 | Fonts | The three families, described below |
 | Focus | The one ring, described below |
 
-**The family is warm rather than neutral**: the surfaces are an ink that keeps a trace of brown, the hairlines are solid warm lines rather than a translucent white — a white at 8% is the one thing that reads grey on every surface — and the accent is a brass rather than a signal amber, which is what stops a screen of figures from reading as a console. The accent is also the first chart series: the first line of a chart is its headline figure.
+- **The family is warm**: an ink that keeps a trace of brown, solid warm hairlines rather than a translucent white, and a brass accent.
+- **The four surfaces are a scale, darkest to lightest**: field, page, section, raised. The page is what a screen is drawn on; a section — a card, a dialog, the sidebar — sits on it; a raised surface is a control on a section; a field is sunk below the page. A component picks the one its depth calls for.
+- **The three strengths of text are roles, not sizes**: what is being read, what qualifies it, and the small uppercase labels.
+- **On an accent background the text is `--colors-text-on-accent`**, never the page's background color.
+- **The first five slice colors are the series colors**, by reference. There are eleven because the breakdown by type has at most eleven types ([§3.1](../functional/specs/03-portfolio.md#31-behaviour)).
 
-**There are four surfaces and they are a scale, darkest to lightest.** The page is what a screen is drawn on, a section — a card, a dialog, the sidebar — sits on the page, and a raised surface is what a control wears on a section. Below all three is the field: what the user types into is a hole in the page and not a thing on it. A component picks the one its own depth calls for rather than a shade it likes.
-
-**Text has three strengths and they are roles, not sizes**: what is being read, what qualifies it, and the small uppercase labels that name a thing without competing with it. The faint one is the dimmest of the three and is still a legible one: a screen of figures cannot afford the step further down that a page of prose could.
-
-Where the accent is a background rather than a color — the primary button, the selected day of the calendar — what is written on it is `--colors-text-on-accent`, never the page's own background color.
-
-**There are eleven slice colors because the breakdown by type has a ceiling of eleven** — the seven cash types and the four security types ([§3.1](../functional/specs/03-portfolio.md#31-behaviour)). **The first five are the series colors themselves**, by reference rather than by repeated value, so one chart never contradicts another; the six after them extend the same family rather than starting a second one.
-
-**The charts are SVG, which is what keeps them inside this rule** (D8). A `stroke` is written as `var(--colors-chart-series-1)` in the markup, exactly like every other color in the application, where a canvas library would have each one read out with `getComputedStyle` and passed in as a string. **Three files import the library and no others do** — `src/components/common/LineChart.tsx`, `src/components/common/PieChart.tsx` and `src/components/common/BarChart.tsx` — and they are also the only three that turn a series number or a slice rank into a variable name.
+**The charts are SVG** (D8), so a `stroke` is `var(--colors-chart-series-1)` in the markup like any other color. The three files that import the library — `LineChart.tsx`, `PieChart.tsx` and `BarChart.tsx` in `src/components/common/` — are also the only ones that turn a series number or a slice rank into a variable name.
 
 **There are three families and each has one job.**
 
-- **`--font-family` is what the application is read in**: Inter, imported in `src/index.tsx` at weights 300 and 700 and bundled with the application through `@fontsource/inter`. Nothing is fetched from a font CDN at runtime, which the Content-Security-Policy would refuse anyway. It is bundled rather than taken from the system so that the three platforms draw the same page.
-- **`--font-family-display` is for what names a thing**: a screen's title, a dialog's, the application's own name, and the few figures a screen exists to state — the headline on Portfolio, the count inside the ring. It is a system stack of old-style serifs, so it falls back rather than shipping a second font: Iowan Old Style on macOS, Palatino Linotype or Georgia on Windows, and whatever the desktop's `serif` resolves to elsewhere. **It is never used for a paragraph**, and a screen has at most a title and one figure in it.
-- **`--font-family-mono` is for anything that has to line up under itself**: the small uppercase labels above a card, a table's headings and its figures, a file path, a date field, a schema version. A column of amounts set in it is a column, the digits being one width.
+- **`--font-family` is what the application is read in**: Inter, at weights 300 and 700, bundled through `@fontsource/inter` and imported in `src/index.tsx`, so the three platforms draw the same page and nothing is fetched at runtime.
+- **`--font-family-display` is for what names a thing**: a screen's title, a dialog's, the application's name, and the few figures a screen exists to state. It is a system stack of old-style serifs. Never a paragraph, and at most a title and one figure on a screen.
+- **`--font-family-mono` is for what has to line up under itself**: the small uppercase labels, a table's headings and figures, a path, a date field, a schema version.
 
 `body` sets the size and the leading rather than leaving them to the browser's sixteen, so that a control saying `font: inherit` is the size of the text around it.
 
@@ -68,25 +64,21 @@ One rule, in `src/index.css`, on `:focus-visible`:
 }
 ```
 
-Three decisions are packed into it.
-
-- **A shadow, not an outline**, so the ring follows the shape the control already has, whether or not it has a border.
-- **`:focus-visible`, not `:focus`**, so a control lights up when the keyboard reaches it and stays quiet when the pointer clicks it. A field the user is about to type into matches `:focus-visible` on a click too, which is exactly where a ring is expected.
-- **Two shadows, not one.** The ring is separated from what it surrounds by a dark hairline, so it stays visible even on a control filled with the accent color itself.
+It is a shadow so that it follows the control's own shape, `:focus-visible` so that a pointer click stays quiet, and starts with a dark hairline so that it shows on an accent-filled control too.
 
 **Every focusable control shows this ring and none of them draws its own.** A control that genuinely has to override it must say why in a comment next to the override. Where something would clip the ring, give it room rather than dropping it.
 
 This is also why anything clickable is a real `<button>` or `<a>` and never a clickable `<div>`: the keyboard has to reach it and activate it, and the ring has to have something to draw around.
 
-Three overrides exist today and each says why where it is written. `DecimalField` draws the ring on the box around its input with `:focus-within`, because the box with its currency symbol and its unit is what the user sees as the field, and the bare input inside it drops the ring so there is only ever one. `DateField` puts the ring back on the calendar's days, which the library it is built on draws an outline of its own on. `PieChart` takes the browser's own box off a focused sector — the charting library makes each one click-focusable — because the ring belongs to controls and nothing in the ring is one: it is a picture, reached by no keyboard and pressed for nothing.
+Three overrides exist, each with its reason beside it: `DecimalField` draws the ring on the box around its input, `DateField` puts it back on the calendar's days where the library draws an outline, and `PieChart` takes the browser's outline off a clicked sector, which is not a control.
 
 ## 6.4 A library's stylesheet
 
-`react-datepicker` is the only dependency that ships CSS, and it ships a light calendar. `src/components/common/DateField.css` imports the library's stylesheet first and then overrides it — the surfaces, the borders, the text, the selected day and the focus outline — so that the calendar is the same dark theme as everything around it. **That override lives in the one file that imports the library**, which is what keeps replacing the date picker a change in one folder.
+`react-datepicker` is the only dependency that ships CSS, and it ships a light calendar. `DateField.tsx` imports it and `DateField.css` overrides it to the theme: the surfaces, the borders, the text, the selected day and the focus outline.
 
-**It also puts an element of its own beside the input while the calendar is open** — the focus trap the popper sits inside — so `.date-field` spaces its refusal with a margin instead of a `gap`. A gap would give that empty element room, and the field would grow the moment the calendar opened: on a filter bar whose controls are aligned along one edge, that moves every control beside it.
+**It also puts an element of its own beside the input while the calendar is open**, so `.date-field` spaces its refusal with a margin and not a `gap`: a gap would make the field grow as the calendar opens and move every control beside it.
 
-The drag library of [§8.1](08-decisions.md#81-the-fourteen-decisions) D10 ships none: `RulesTable` styles its own handle and its own dragged row, and writes the row's transform by hand rather than importing the transitive `@dnd-kit/utilities` helper that would format it. What the library does contribute to the page is **a visually hidden live region of its own**, which is where the translated drag announcements are read out from.
+The drag library (D10) ships none: `RulesTable` styles its own handle and dragged row, and writes the row's transform by hand rather than importing the transitive `@dnd-kit/utilities`. It does add a visually hidden live region, which the translated drag announcements are read out from.
 
 ---
 

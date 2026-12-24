@@ -30,7 +30,7 @@ The main process resolves it **first**, before anything else in startup, so that
 
 ## 5.4 Placeholders, plurals and numbers
 
-- Values are interpolated through `{name}` placeholders — `t('placeholder.environment', { version, platform })` — never by string concatenation, so a translation can put them in a different order.
+- Values are interpolated through `{name}` placeholders — `t('window.titleWithFile', { name, app })` — never by string concatenation, so a translation can put them in a different order.
 - A placeholder with nothing to fill it is left as it is, so a bundle asking for a value the caller did not pass shows up instead of quietly becoming a gap in the sentence.
 - A leaf may be one string or one string per plural category. **Use a plural entry rather than comparing a count against 1**: the category is picked by `Intl.PluralRules` from the `count` parameter, because a count of 1 is not "one" in every language.
 - **A number interpolated into a sentence is written the way every other figure on screen is written.** The renderer mounts `TranslationProvider` inside `PreferencesProvider` and hands the translator `useFormatter`'s own way of writing a whole number ([§1.3](01-architecture.md#13-layers-inside-the-renderer)), so `{count}` carries the separators of [§10](../functional/specs/10-settings.md) — `1.200 transactions`, never `1,200 transactions` — and changing a separator redraws every sentence. Nothing has to be pre-formatted for that, and nothing may reach for a locale to do it instead. **The main process is the one exception**: it has no preferences to read, so its translator falls back to the language's own formatting, which is why the figures in its wording are seconds and small counts.
