@@ -234,7 +234,7 @@ In every one of these:
 
 ## 11.9 Returns on the whole portfolio
 
-**How well all of the money has done, and not only the part of it in securities.** This section divides the portfolio into **four kinds of money**, measures what each kind earned **year by year** and **over the life of the file**, and states every figure both as an amount and as a rate. It is read by the Returns screen ([§16](16-returns.md)) and by nothing else.
+**How well all of the money has done, and not only the part of it in securities.** This section divides the portfolio into **four kinds of money**, measures what each kind earned **year by year**, **over the life of the file** and **over its last three or five years**, and states every figure both as an amount and as a rate. It is read by the Returns screen ([§16](16-returns.md)) and by nothing else.
 
 **The whole of it rests on one distinction: a flow against a gain.** Money that arrives from outside a kind of money or leaves it — pay landing on a current account, a card payment, a transfer to the broker — is a **flow**: it changes what the kind holds without saying anything about how well the kind did. Everything else that changes the kind's value is its **gain**: interest, dividends, a revaluation, a price that moved, and the fees and taxes charged for holding it. `gain = value at the end − value at the start − Σ flows`, over any period and for any kind, and **the rest of this section is what counts as a flow and what a kind is worth**.
 
@@ -310,7 +310,7 @@ Every account belongs to exactly one kind, **by its type and by nothing else**:
 - `rate = gain ÷ averageCapital`, displayed as a percentage with one decimal ([§11](#11--calculations)). **It is *undefined* where `averageCapital` is zero or negative** — a kind that held no money that year, or less than none — **and where it is less than a tenth of the larger of `startValue` and `endValue`**: a kind emptied in the first weeks of the period or filled in its last ones, whose money was there for too little of it to divide by. **Only the rate is withheld**: the gain, the share and the contribution are still stated, so the contributions still add to the total rate. The rule applies to the total as to each kind, and not where both values are zero.
 - **A year's figures add up across the kinds.** The total of a year is the four kinds summed — `Σ gain` and `Σ averageCapital` — and its rate is the one divided by the other. Every kind then has a **share** of the year, `averageCapital(k) ÷ averageCapital(total)`, and a **contribution** in percentage points, `gain(k) ÷ averageCapital(total)`, and **the contributions add up to the total rate exactly**.
 - **A partial year is not annualised.** The first year and the current one state what they earned over the months they cover and are labelled with those months ([§16](16-returns.md)).
-- **A year whose start or end value carried a holding without a recent price is marked**: at cost, having no price dated on or before that day, exactly as the chart of [§11.5](#115-net-worth-over-time) dashes a month; **or at a price dated more than `priceStalenessDays` before that day** ([§10](10-settings.md)), the age at which check 3 calls a price stale ([§9](09-checks.md)). Either way part of that year's Securities figure stands on a value older than the day it is stated for, and **the year in which the next price falls takes the whole of the movement in between**. The mark says which year to distrust, and names the securities behind it and the end of the year each is behind ([§16.1](16-returns.md#161-behaviour)); the lifetime figure, which reads only today's value, is unaffected.
+- **A year whose start or end value carried a holding without a recent price is marked**: at cost, having no price dated on or before that day, exactly as the chart of [§11.5](#115-net-worth-over-time) dashes a month; **or at a price dated more than `priceStalenessDays` before that day** ([§10](10-settings.md)), the age at which check 3 calls a price stale ([§9](09-checks.md)). Either way part of that year's Securities figure stands on a value older than the day it is stated for, and **the year in which the next price falls takes the whole of the movement in between**. The mark says which year to distrust, and names the securities behind it and the end of the year each is behind ([§16.1](16-returns.md#161-behaviour)); the lifetime figure, which reads only today's value, is unaffected, and a window of the last three or five years is marked by the same rule for the day it starts from ([Over the last three or five years](#over-the-last-three-or-five-years)).
 
 ### Over the life of the file
 
@@ -322,6 +322,18 @@ Every account belongs to exactly one kind, **by its type and by nothing else**:
 - **The lifetime gain is `value today − Σ every flow`**, the sum of every year's gain.
 - **The lifetime rate is not the average of the yearly ones, and it does not add up across the kinds.**
 - **The lifetime Securities rate is not the Holdings totals row** of [§7.1](07-investments.md#71-holdings), which is the positions alone and before every tax; this one includes the cash waiting at the broker and is after every tax.
+
+### Over the last three or five years
+
+**The same measurement as over the life of the file, started later**: what was held on the day the window starts is counted as money paid in that day.
+
+- **The window of `N` years starts at the end of day `s`, the day `N` years before today**, the last day of the month where that month is too short to have it.
+- **Its flows are one flow of `value(k, s)` into the kind on day `s`, where that is not zero, and every flow of the kind dated after `s`.** The rate is [the lifetime's](#over-the-life-of-the-file) over those flows and the value today, with every rule of that section: found on its earliest flow, a kind whose money first arrived less than 365 days ago is not annualised, and the *undefined* cases are the same.
+- **The gain is `value today − value(k, s) − Σ flows after s`.** It is not a sum of calendar years, `s` being a day inside one.
+- **The total's flows are the four kinds' together**, its value at `s` being the sum of theirs.
+- **Where the file's first day is `s` or later, the window is the life of the file** and every figure is the lifetime's.
+- **It stands on a value in the past, as a year does and the lifetime does not.** A holding with no price dated on or before `s` is carried there at cost, and one whose price is older than `priceStalenessDays` at that price; either marks the window, naming the securities ([§16](16-returns.md)).
+- **A kind whose value is zero at both ends and that has no flow in between has no rate and no gain to state**, and is an em dash rather than *undefined*. The rule is the lifetime's too.
 
 ### What it is measured before and after
 

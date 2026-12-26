@@ -10,7 +10,8 @@ import {
 	Tooltip,
 	XAxis,
 	YAxis,
-	type RectangleProps
+	type RectangleProps,
+	type XAxisTickContentProps
 } from 'recharts';
 import type { ChartSeriesTone } from 'src/components/common/LineChart';
 
@@ -38,11 +39,14 @@ export interface BarChartSeries {
 
 export interface BarChartPoint {
 
-	// What the horizontal axis reads under this bar: a year
+	// What this bar is called, which its tooltip is headed by and the horizontal axis reads under it: a year
 	label: string;
 
-	// One figure per series, in the minor units the caller's own formatter writes, positive or negative
-	values: Readonly<Record<string, number>>;
+	// The same name over two lines, for one too long to stand beside its neighbours: the axis reads these in place of the label
+	axisLabel?: { name: string; detail: string };
+
+	// One figure per series, in the minor units the caller's own formatter writes, positive or negative. A null draws no bar.
+	values: Readonly<Record<string, number | null>>;
 }
 
 export interface BarChartProps {
@@ -57,6 +61,9 @@ export interface BarChartProps {
 
 	// What the sum of a bar's figures is called in its tooltip, where the sum is worth naming: a year's gain
 	totalLabel?: string;
+
+	// What the tooltip reads for a figure that is null, which is an absence and not a zero
+	absentLabel?: string;
 
 	// Which bar is selected, by its position among the points
 	selectedIndex?: number;
@@ -79,6 +86,7 @@ interface ChartTooltipProps {
 	series: readonly BarChartSeries[];
 	formatValue: (value: number) => string;
 	totalLabel?: string;
+	absentLabel?: string;
 }
 
 // The same room for the value axis and the same margins as the line chart, so the two read alike on a screen that has both
@@ -86,7 +94,15 @@ const VALUE_AXIS_WIDTH = 68;
 
 const CHART_MARGIN = { top: 12, right: 8, bottom: 0, left: 0 };
 
+// A second line is wider than the bar it is centred under, and the last bar's would run off the right edge
+const CHART_MARGIN_WITH_DETAIL = { ...CHART_MARGIN, right: 28 };
+
 const LABEL_AXIS_TICK_MARGIN = 8;
+
+// The room the horizontal axis takes, for names on one line and for names with a second one under them
+const LABEL_AXIS_HEIGHT = 30;
+
+const LABEL_AXIS_HEIGHT_WITH_DETAIL = 44;
 
 // A bar that is not the selected one is drawn quieter, which is the whole of how the selection shows on the chart
 const UNSELECTED_OPACITY = 0.45;
@@ -105,7 +121,8 @@ const pointIndexOf = (state: { activeTooltipIndex?: number | string | null } | n
 };
 
 /**
- * What one bar reads: every series that is not zero there, and their sum where the caller names it.
+ * What one bar reads: every series that is not zero there, and their sum where the caller names it. **A chart of one series always
+ * reads its figure**, a zero there being the whole of what the bar says.
  * @param props The tooltip's props.
  * @param props.active Whether a bar is being pointed at.
  * @param props.label Which bar it is.
@@ -113,9 +130,10 @@ const pointIndexOf = (state: { activeTooltipIndex?: number | string | null } | n
  * @param props.series The series, which is what names a figure and orders the rows.
  * @param props.formatValue How a figure is written.
  * @param props.totalLabel What the sum is called, where there is one.
+ * @param props.absentLabel What a figure that is not there reads.
  * @returns The tooltip, or nothing while no bar is being pointed at.
  */
-const ChartTooltip = ({ active, label, payload, series, formatValue, totalLabel }: ChartTooltipProps): ReactElement | null => {
+const ChartTooltip = ({ active, label, payload, series, formatValue, totalLabel, absentLabel }: ChartTooltipProps): ReactElement | null => {
 	if(!active || !payload || payload.length === 0) {
 		return null;
 	}
@@ -125,11 +143,11 @@ const ChartTooltip = ({ active, label, payload, series, formatValue, totalLabel 
 			return candidate.dataKey === bar.key;
 		});
 
-		return { bar, value: typeof entry?.value === 'number' ? entry.value : 0 };
+		return { bar, value: typeof entry?.value === 'number' ? entry.value : null };
 	});
 
 	const total = rows.reduce((running, row) => {
-		return running + row.value;
+		return running + (row.value ?? 0);
 	}, 0);
 
 	return (
@@ -137,7 +155,7 @@ const ChartTooltip = ({ active, label, payload, series, formatValue, totalLabel 
 			<p className='bar-chart-tooltip-label'>{label}</p>
 			<dl className='bar-chart-tooltip-figures'>
 				{rows.filter((row) => {
-					return row.value !== 0;
+					return series.length === 1 || (row.value ?? 0) !== 0;
 				}).map((row) => {
 					return (
 						<div key={row.bar.key} className='bar-chart-tooltip-figure'>
@@ -145,7 +163,7 @@ const ChartTooltip = ({ active, label, payload, series, formatValue, totalLabel 
 								<span className={`bar-chart-mark bar-chart-mark-${row.bar.tone}`}/>
 								{row.bar.label}
 							</dt>
-							<dd>{formatValue(row.value)}</dd>
+							<dd>{row.value === null ? absentLabel : formatValue(row.value)}</dd>
 						</div>
 					);
 				})}
@@ -169,6 +187,7 @@ const ChartTooltip = ({ active, label, payload, series, formatValue, totalLabel 
  * @param props.formatValue How a figure is written.
  * @param props.formatAxisValue How the value axis writes one, the figure in full by default.
  * @param props.totalLabel What the sum of a bar is called in its tooltip, where it is stated.
+ * @param props.absentLabel What the tooltip reads for a figure that is not there.
  * @param props.selectedIndex Which bar is selected, where one is.
  * @param props.onSelect What a click on a bar does.
  * @param props.onPoint What pointing at a bar, and leaving the chart, does.
@@ -181,6 +200,7 @@ export const BarChart = ({
 	formatValue,
 	formatAxisValue = formatValue,
 	totalLabel,
+	absentLabel,
 	selectedIndex,
 	onSelect,
 	onPoint
@@ -189,13 +209,22 @@ export const BarChart = ({
 		return { label: point.label, ...point.values };
 	});
 
+	const hasDetails = points.some((point) => {
+		return point.axisLabel !== undefined;
+	});
+
+	// The library leaves out the names that would run into each other, and measures the first line alone to decide it
+	const axisName = (index: number): string => {
+		return points[index]?.axisLabel?.name ?? points[index]?.label ?? '';
+	};
+
 	return (
 		<div className={onSelect ? 'bar-chart bar-chart-selectable' : 'bar-chart'}>
 			<div className='bar-chart-plot' role='img' aria-label={label}>
 				<ResponsiveContainer width='100%' height='100%'>
 					<RechartsBarChart
 						data={rows}
-						margin={CHART_MARGIN}
+						margin={hasDetails ? CHART_MARGIN_WITH_DETAIL : CHART_MARGIN}
 						stackOffset='sign'
 						onClick={(state) => {
 							const index = pointIndexOf(state);
@@ -216,7 +245,19 @@ export const BarChart = ({
 							stroke='var(--colors-chart-axis)'
 							tickLine={false}
 							tickMargin={LABEL_AXIS_TICK_MARGIN}
-							fontSize={11}/>
+							height={hasDetails ? LABEL_AXIS_HEIGHT_WITH_DETAIL : LABEL_AXIS_HEIGHT}
+							fontSize={11}
+							tickFormatter={(_label: string, index: number) => {
+								return axisName(index);
+							}}
+							tick={({ x, y, index }: XAxisTickContentProps) => {
+								return (
+									<text x={x} y={y} fontSize={11} fill='var(--colors-chart-axis)' textAnchor='middle'>
+										<tspan x={x} dy='0.71em'>{axisName(index)}</tspan>
+										<tspan x={x} dy='1.35em'>{points[index]?.axisLabel?.detail}</tspan>
+									</text>
+								);
+							}}/>
 						<YAxis
 							stroke='var(--colors-chart-axis)'
 							tickLine={false}
@@ -228,7 +269,7 @@ export const BarChart = ({
 						<ReferenceLine y={0} stroke='var(--colors-chart-axis)'/>
 						<Tooltip
 							cursor={{ fill: 'var(--colors-interactive-hover-background)' }}
-							content={<ChartTooltip series={series} formatValue={formatValue} totalLabel={totalLabel}/>}/>
+							content={<ChartTooltip series={series} formatValue={formatValue} totalLabel={totalLabel} absentLabel={absentLabel}/>}/>
 						{series.map((bar) => {
 							return (
 								<Bar

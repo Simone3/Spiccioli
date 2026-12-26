@@ -1,6 +1,6 @@
 import { indexInstitutions } from 'src/logic/accounts/Accounts';
 import { categoryIdsWithRole } from 'src/logic/categories/Categories';
-import { daysBetweenIsoDates } from 'src/logic/checks/CheckDates';
+import { addMonthsToIsoDate, daysBetweenIsoDates } from 'src/logic/checks/CheckDates';
 import { annualisedReturn, type CashFlow } from 'src/logic/investments/AnnualisedReturn';
 import { positionKey, valueHolding, walkPositions, type PositionWalk } from 'src/logic/investments/Holdings';
 import { indexLatestPrices, indexPriceHistories, indexSecurities, priceOnOrBefore, sortSecurities } from 'src/logic/investments/Securities';
@@ -19,7 +19,8 @@ import { startOfFile } from 'src/logic/portfolio/NetWorthSeries';
 import type { Account, AccountType, CategoryRole, IsoDate, LedgerDocument, LedgerId, Security, TenThousandths } from 'src/types/LedgerTypes';
 
 /**
- * How well all of the money has done: four kinds of money, measured year by year and over the life of the file ([§11.9]).
+ * How well all of the money has done: four kinds of money, measured year by year, over the life of the file and over its last
+ * three or five years ([§11.9]).
  *
  * **Everything here rests on one distinction, a flow against a gain.** Money arriving from outside a kind or leaving it — pay on a
  * current account, a card payment, a transfer to the broker — is a flow, and changes what the kind holds without saying anything
@@ -35,7 +36,8 @@ import type { Account, AccountType, CategoryRole, IsoDate, LedgerDocument, Ledge
  * **A year is Modified Dietz, the lifetime is money-weighted.** A year's gain over its average capital adds up across the kinds —
  * each kind's contribution in points sums to the total rate — which is the reason for the method; over a decade only the
  * money-weighted rate of [§11.8] is exact, and it is reused here unchanged. **Under a year of history the lifetime is a period
- * of its own, measured the way a year is and not annualised**, an annual rate on a few months being an extrapolation.
+ * of its own, measured the way a year is and not annualised**, an annual rate on a few months being an extrapolation. **A window
+ * of the last years is the lifetime's own method started later**, what was held on its first day being money paid in that day.
  *
  * **Every money figure is at the working scale** and is narrowed to the cent at display, like every other figure on Portfolio.
  */
@@ -82,9 +84,20 @@ const SECURITIES_ROLES: readonly CategoryRole[] = [ 'securities-purchase', 'secu
 
 const SECURITIES: ReturnKind = 'securities';
 
+// The three stretches the headline and the kinds may be measured over ([§16.1])
+export const RETURN_WINDOWS = [ '3-years', '5-years', 'all' ] as const;
+
+export type ReturnWindow = typeof RETURN_WINDOWS[number];
+
+// How many months back from today a window starts, where it does not start with the file
+const WINDOW_MONTHS: Readonly<Record<Exclude<ReturnWindow, 'all'>, number>> = {
+	'3-years': 36,
+	'5-years': 60
+};
+
 const MILLISECONDS_PER_DAY = 86400000;
 
-// Under this many days from a figure's first flow to today, its lifetime rate is a period's and not an annual one
+// Under this many days from a figure's first flow to today, its rate over a window is a period's and not an annual one
 const DAYS_BEFORE_ANNUALISED = 365;
 
 // A rate is withheld where the average capital is under this fraction of the larger end value: money there for too little of the period
@@ -145,20 +158,39 @@ export interface ReturnYear {
 	total: ReturnFigures;
 }
 
-/** One kind of money, or all four, over the whole file. */
-export interface LifetimeReturn {
+/** One kind of money, or all four, over one window. */
+export interface WindowReturn {
+
+	// What it is worth today, whatever the window
 	value: WorkingAmount;
+
 	gain: WorkingAmount;
 	rate: TenThousandths | undefined;
 
 	// False where fewer than a year's days separate the first flow from today, the rate being then what those months earned
 	annualised: boolean;
+
+	// Nothing held at either end and no money moved, which is an em dash and not a rate
+	empty: boolean;
+}
+
+/** The whole portfolio over one window: the life of the file, or the last years of it. */
+export interface WindowReturns {
+
+	// The day it is measured from: the file's first, or the one the window starts at the end of
+	since: IsoDate;
+
+	// Whether that is the whole life of the file, which a window longer than the file is
+	wholeFile: boolean;
+
+	// What the window's first day was valued at without a recent price. Undefined for the whole file, which starts from nothing.
+	startGaps: PriceGaps | undefined;
+
+	kinds: Readonly<Record<ReturnKind, WindowReturn>>;
+	total: WindowReturn;
 }
 
 export interface PortfolioReturns {
-
-	// The file's first day, which the lifetime figures are measured from
-	start: IsoDate;
 
 	// The kinds the file holds an account of, in the fixed order
 	kinds: readonly ReturnKind[];
@@ -166,8 +198,7 @@ export interface PortfolioReturns {
 	// Ascending, from the year the file starts in to the current one, every year between included
 	years: readonly ReturnYear[];
 
-	lifetime: Readonly<Record<ReturnKind, LifetimeReturn>>;
-	lifetimeTotal: LifetimeReturn;
+	windows: Readonly<Record<ReturnWindow, WindowReturns>>;
 
 	// (security, account) pairs left out with their cash — never priced, or oversold
 	omittedPositions: number;
@@ -620,18 +651,18 @@ const sumFigures = (kinds: readonly ReturnFigures[]): ReturnFigures => {
 };
 
 /**
- * Over the whole file: every flow going in negative and coming out positive, and the value today as one final positive flow.
+ * Over one window: every flow going in negative and coming out positive, and the value today as one final positive flow.
  *
  * **A year of history or more is the money-weighted rate**, flows on the same day netted first, which changes nothing about the
  * rate and a great deal about how long the search takes. **Less than a year is one period measured the way a year is**, from the
  * day of the first flow to today and starting from nothing, and is not annualised: raised to a year, two months that made 8%
  * would read 59%.
- * @param flows The flows.
+ * @param flows The flows, what was held when the window started among them.
  * @param value The value today.
  * @param today Today.
  * @returns The value, the gain, the rate and whether the rate is annual.
  */
-const lifetimeOf = (flows: readonly Flow[], value: WorkingAmount, today: IsoDate): LifetimeReturn => {
+const windowReturnOf = (flows: readonly Flow[], value: WorkingAmount, today: IsoDate): WindowReturn => {
 	const byDay = new Map<IsoDate, WorkingAmount>();
 	let flowTotal = 0;
 	let earliest: IsoDate | undefined;
@@ -643,6 +674,7 @@ const lifetimeOf = (flows: readonly Flow[], value: WorkingAmount, today: IsoDate
 	}
 
 	const gain = value - flowTotal;
+	const empty = value === 0 && flows.length === 0;
 
 	if(earliest !== undefined && dayNumber(today) - dayNumber(earliest) < DAYS_BEFORE_ANNUALISED) {
 		const firstDay = dayNumber(earliest);
@@ -652,7 +684,7 @@ const lifetimeOf = (flows: readonly Flow[], value: WorkingAmount, today: IsoDate
 			return running + flow.amount * (dayCount - (dayNumber(flow.date) - firstDay + 1)) / dayCount;
 		}, 0);
 
-		return { value, gain, rate: periodRate(gain, roundHalfAwayFromZero(weighted), 0, value), annualised: false };
+		return { value, gain, rate: periodRate(gain, roundHalfAwayFromZero(weighted), 0, value), annualised: false, empty };
 	}
 
 	const cashFlows: CashFlow[] = [ ...byDay.entries() ].filter(([ , amount ]) => {
@@ -665,11 +697,63 @@ const lifetimeOf = (flows: readonly Flow[], value: WorkingAmount, today: IsoDate
 		cashFlows.push({ date: today, amount: value });
 	}
 
-	return { value, gain, rate: annualisedReturn(cashFlows), annualised: true };
+	return { value, gain, rate: annualisedReturn(cashFlows), annualised: true, empty };
 };
 
 /**
- * Measures the whole portfolio: every year of the file for each kind of money and for all four, and the same over the whole of it.
+ * Measures every kind and the total over one window.
+ *
+ * **What was held when the window started is a flow into it on that day**, which is the whole of what tells a window from the life
+ * of the file: the rest is the same flows, fewer of them, and the same value today.
+ * @param options What the window is measured from.
+ * @param options.flows Every flow of the file.
+ * @param options.valuesToday What each kind is worth today.
+ * @param options.today Today.
+ * @param options.fileStart The file's first day.
+ * @param options.start The day the window starts at the end of and what was held then, or undefined for the life of the file.
+ * @returns The window's figures.
+ */
+const windowReturnsOf = ({ flows, valuesToday, today, fileStart, start }: {
+	flows: readonly Flow[];
+	valuesToday: Readonly<Record<ReturnKind, WorkingAmount>>;
+	today: IsoDate;
+	fileStart: IsoDate;
+	start: DayValues | undefined;
+}): WindowReturns => {
+	const measured = start === undefined ?
+		flows :
+		[
+			...RETURN_KINDS.filter((kind) => {
+				return start.values[kind] !== 0;
+			}).map((kind): Flow => {
+				return { date: start.gaps.day, kind, amount: start.values[kind] };
+			}),
+			...flows.filter((flow) => {
+				return flow.date > start.gaps.day;
+			})
+		];
+
+	const kinds = Object.fromEntries(RETURN_KINDS.map((kind) => {
+		return [ kind, windowReturnOf(measured.filter((flow) => {
+			return flow.kind === kind;
+		}), valuesToday[kind], today) ];
+	})) as Record<ReturnKind, WindowReturn>;
+
+	const totalToday = RETURN_KINDS.reduce((running, kind) => {
+		return running + valuesToday[kind];
+	}, 0);
+
+	return {
+		since: start?.gaps.day ?? fileStart,
+		wholeFile: start === undefined,
+		startGaps: start?.gaps,
+		kinds,
+		total: windowReturnOf(measured, totalToday, today)
+	};
+};
+
+/**
+ * Measures the whole portfolio: every year of the file for each kind of money and for all four, and the same over each window.
  * @param options What the returns are measured from.
  * @param options.document The ledger.
  * @param options.walk The walk over the whole file.
@@ -711,9 +795,30 @@ export const derivePortfolioReturns = ({ document, walk, today, priceStalenessDa
 		return { year, firstDay, lastDay };
 	});
 
-	const ends = valuesAt(document, periods.map((period) => {
-		return period.lastDay;
-	}), isOmitted, priceStalenessDays);
+	// The day each window starts at the end of, or undefined for one that reaches back to the file's first day or beyond
+	const windowStartOf = (window: ReturnWindow): IsoDate | undefined => {
+		const day = window === 'all' ? undefined : addMonthsToIsoDate(today, -WINDOW_MONTHS[window]);
+
+		return day !== undefined && day > start ? day : undefined;
+	};
+
+	// One forward sweep values every day anything is measured from or to
+	const valuedDays = [ ...new Set([
+		...periods.map((period) => {
+			return period.lastDay;
+		}),
+		...RETURN_WINDOWS.flatMap((window) => {
+			return windowStartOf(window) ?? [];
+		})
+	]) ].sort();
+
+	const valuesByDay = new Map(valuesAt(document, valuedDays, isOmitted, priceStalenessDays).map((values) => {
+		return [ values.gaps.day, values ];
+	}));
+
+	const ends = periods.flatMap((period) => {
+		return valuesByDay.get(period.lastDay) ?? [];
+	});
 
 	const flowsByYear = new Map<number, Flow[]>();
 	const sourcesByYear = new Map<number, SourceEntry[]>();
@@ -797,26 +902,26 @@ export const derivePortfolioReturns = ({ document, walk, today, priceStalenessDa
 
 	const valuesToday = ends[ends.length - 1].values;
 
-	const lifetime = Object.fromEntries(RETURN_KINDS.map((kind) => {
-		return [ kind, lifetimeOf(flows.filter((flow) => {
-			return flow.kind === kind;
-		}), valuesToday[kind], today) ];
-	})) as Record<ReturnKind, LifetimeReturn>;
+	const windows = Object.fromEntries(RETURN_WINDOWS.map((window) => {
+		const windowStart = windowStartOf(window);
 
-	const totalToday = RETURN_KINDS.reduce((running, kind) => {
-		return running + valuesToday[kind];
-	}, 0);
+		return [ window, windowReturnsOf({
+			flows,
+			valuesToday,
+			today,
+			fileStart: start,
+			start: windowStart === undefined ? undefined : valuesByDay.get(windowStart)
+		}) ];
+	})) as Record<ReturnWindow, WindowReturns>;
 
 	const present = new Set(document.accounts.map(returnKindOf));
 
 	return {
-		start,
 		kinds: RETURN_KINDS.filter((kind) => {
 			return present.has(kind);
 		}),
 		years,
-		lifetime,
-		lifetimeTotal: lifetimeOf(flows, totalToday, today),
+		windows,
 		omittedPositions
 	};
 };

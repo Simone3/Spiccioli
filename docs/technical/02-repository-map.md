@@ -89,7 +89,7 @@ One `.tsx` per control, with its `.css`. Look here before writing a control.
 | `launch/` | The launch screen and the upgrade dialog ([§12.1](../functional/specs/12-storage.md#121-the-launch-screen)) |
 | `session/` | What belongs to no screen: the write-failure panel, the unsaved-draft prompt, the unwritten-changes prompt |
 | `portfolio/` | Portfolio ([§3](../functional/specs/03-portfolio.md)) |
-| `returns/` | Returns ([§16](../functional/specs/16-returns.md)). `ReturnRate` states a rate or the *n/m* in its place |
+| `returns/` | Returns ([§16](../functional/specs/16-returns.md)). `ReturnRate` states a rate or the *n/m* in its place, and `ReturnWindowSwitch` is the one switch that changes figures and not only what is drawn |
 | `accounts/` | Accounts ([§4](../functional/specs/04-accounts.md)), and **`AccountPicker`, the one account picker** |
 | `transactions/` | Transactions ([§5](../functional/specs/05-transactions.md)) |
 | `import/` | Bulk import ([§5.7](../functional/specs/05-transactions.md#57-bulk-import)), and what every import shares: **`TemplateChooserDialog`**, and **`ImportRecap`**, the panel the payslip and trade recaps are built on |

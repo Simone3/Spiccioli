@@ -246,14 +246,24 @@ export const EN_TRANSLATIONS = {
 	// The Returns screen: how well the money was kept, by kind and by year. Every note is one plain string, for the same reason
 	// as Portfolio's. The four kinds, the seven sources and the five the chart stacks are fixed by the specification.
 	returns: {
-		// The headline, the gain beside it and the month the file starts in under both — and the same while the file is under a year old,
-		// when the rate is what those months earned and not a yearly one
+		// The three windows the headline and the kinds are measured over
+		window: {
+			label: 'Period measured',
+			'3-years': '3 years',
+			'5-years': '5 years',
+			all: 'All'
+		},
+
+		// The headline, the gain beside it and what both are measured since — the month the file starts in, or the day a shorter window
+		// does — and the same while the file is under a year old, when the rate is what those months earned and not a yearly one
 		headline: 'Annualised return',
 		headlineShort: 'Return',
 		headlineGain: 'Gain',
-		since: 'since {month} {year}',
-		sinceShort: 'since {month} {year} · not annualised',
+		since: 'since {start}',
+		sinceShort: 'since {start} · not annualised',
+		sinceMonth: '{month} {year}',
 		headlineNote: 'The yearly rate all of your money has earned since your records begin, counting when each euro came in and when it left. Pay, spending and moves between your own accounts are not gains; interest, dividends, price movement and revaluations are, less the fees and the taxes — those already paid and those selling would still carry.',
+		headlineNoteWindow: 'The yearly rate all of your money has earned over this period, counting what you already held when it started as money that came in that day, and after that when each euro came in and when it left. Pay, spending and moves between your own accounts are not gains; interest, dividends, price movement and revaluations are, less the fees and the taxes — those already paid and those selling would still carry.',
 		headlineNoteShort: 'What all of your money has earned since your records begin, over those months — not a yearly rate, there being less than a year to measure. Pay, spending and moves between your own accounts are not gains; interest, dividends, price movement and revaluations are, less the fees and the taxes — those already paid and those selling would still carry.',
 
 		// The one statement of what every figure on the screen is measured on
@@ -268,7 +278,7 @@ export const EN_TRANSLATIONS = {
 		// Why a rate reads n/m: a period whose money was hardly there, or movements no yearly rate reconciles
 		notMeaningful: {
 			period: 'Not meaningful: too little money was here for a rate to say anything — none, less than none, or under a tenth of what it held at the start or the end, as when an account is emptied early or filled late. The gain is still counted.',
-			lifetime: 'Not meaningful: these movements cannot be turned into a yearly rate — they all fell on one day, money only went in or only came out, or the rate would be a loss of nearly everything or a gain of more than ten times over in a year.'
+			annualised: 'Not meaningful: these movements cannot be turned into a yearly rate — they all fell on one day, money only went in or only came out, or the rate would be a loss of nearly everything or a gain of more than ten times over in a year.'
 		},
 
 		// The four kinds of money, in the order the specification fixes, and what each is made of
@@ -313,8 +323,16 @@ export const EN_TRANSLATIONS = {
 			}
 		},
 
+		// The total rate of each year, which is not annualised
+		ratesChart: {
+			title: 'Return, year by year',
+			label: 'Total return in each year',
+			rate: 'Return'
+		},
+
 		// A year is labelled with the months it covers wherever the file does not cover all of it
-		partialYear: '{year} · {from} – {to}',
+		partialYear: '{year} · {months}',
+		partialYearMonths: '{from} – {to}',
 		monthDay: '{month} {day}',
 		monthsShort: {
 			jan: 'Jan',
@@ -353,23 +371,24 @@ export const EN_TRANSLATIONS = {
 				total: 'Total',
 				gain: 'Gain'
 			},
-			select: 'Show {year} in detail',
+			select: 'Show {year} in detail'
+		},
 
-			// The note on a year valued without a recent price: what it means, then one line for each problem that year has
-			priceGaps: {
-				meaning: 'Part of this year’s movement may belong to the years around it, some holdings having had no recent price to be valued at.',
-				startAtCost: 'At the start ({date}), valued at cost, having no price yet: {securities}.',
-				endAtCost: 'At the end ({date}), valued at cost, having no price yet: {securities}.',
-				startStale: {
-					one: 'At the start ({date}), valued at a price more than 1 day old: {securities}.',
-					other: 'At the start ({date}), valued at a price more than {count} days old: {securities}.'
-				},
-				endStale: {
-					one: 'At the end ({date}), valued at a price more than 1 day old: {securities}.',
-					other: 'At the end ({date}), valued at a price more than {count} days old: {securities}.'
-				},
-				staleSecurity: '{ticker} (from {date})'
-			}
+		// The note on a year, or a window, valued without a recent price: what it means, then one line for each problem it has
+		priceGaps: {
+			yearMeaning: 'Part of this year’s movement may belong to the years around it, some holdings having had no recent price to be valued at.',
+			windowMeaning: 'Part of this period’s movement may belong to the time before it, some holdings having had no recent price to be valued at.',
+			startAtCost: 'At the start ({date}), valued at cost, having no price yet: {securities}.',
+			endAtCost: 'At the end ({date}), valued at cost, having no price yet: {securities}.',
+			startStale: {
+				one: 'At the start ({date}), valued at a price more than 1 day old: {securities}.',
+				other: 'At the start ({date}), valued at a price more than {count} days old: {securities}.'
+			},
+			endStale: {
+				one: 'At the end ({date}), valued at a price more than 1 day old: {securities}.',
+				other: 'At the end ({date}), valued at a price more than {count} days old: {securities}.'
+			},
+			staleSecurity: '{ticker} (from {date})'
 		},
 
 		// The selected year, read down in three blocks

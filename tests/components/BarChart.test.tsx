@@ -63,6 +63,20 @@ describe('the bar chart', () => {
 		expect(topOf(costs)).toBeGreaterThan(topOf(interest));
 	});
 
+	test('draws no bar for a figure that is not there', async() => {
+		stubLedgerBridge();
+		renderWithProviders(
+			<BarChart
+				points={[ { label: '2024', values: { interest: null } }, { label: '2025', values: { interest: 30000 } } ]}
+				series={[ SERIES[0] ]}
+				label='Rates'
+				formatValue={String}/>
+		);
+		await screen.findByRole('img', { name: 'Rates' });
+
+		expect(rectanglesOf(1)).toHaveLength(1);
+	});
+
 	test('draws the selected bar in full and the others quieter', async() => {
 		await renderChart(1);
 

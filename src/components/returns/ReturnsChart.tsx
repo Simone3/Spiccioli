@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import { BarChart, type BarChartPoint, type BarChartSeries } from 'src/components/common/BarChart';
 import { useAmountAxisFormatter } from 'src/components/common/ChartAxisFormat';
-import { yearLabel } from 'src/components/returns/ReturnsFormat';
+import { yearBarLabel } from 'src/components/returns/ReturnsFormat';
 import { useFormatter } from 'src/contexts/PreferencesContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
 import { MONEY_SCALES, narrowPartsFromWorkingScale } from 'src/logic/money/Money';
@@ -11,7 +11,7 @@ import type { ReturnSource, ReturnYear } from 'src/logic/portfolio/Returns';
  * The gain by source, one bar per year, oldest on the left.
  *
  * **What was gained stacks above the axis and what was taken below it**, so the bar is everything that happened to the money that
- * year and its gain is the difference between the two ends. **The chart answers where and the table under it answers how well**:
+ * year and its gain is the difference between the two ends. **The chart answers where and the one beside it answers how well**:
  * it draws amounts and never a rate. The three costs are one series here and three lines in the year's detail.
  *
  * **There is no window**: every year the file has is a bar, a partial one included, labelled with the months it covers.
@@ -67,7 +67,7 @@ export const ReturnsChart = ({ years, selectedYear, onSelect, onPoint }: Returns
 		}), MONEY_SCALES.amount);
 
 		return {
-			label: yearLabel(translator, year),
+			...yearBarLabel(translator, year),
 			values: Object.fromEntries(STACKS.map((stack, index) => {
 				return [ stack.key, amounts[index] ];
 			}))

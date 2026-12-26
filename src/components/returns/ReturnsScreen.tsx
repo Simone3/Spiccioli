@@ -3,6 +3,7 @@ import { useMemo, useState, type ReactElement } from 'react';
 import { AppLinkButton } from 'src/components/common/AppButton';
 import { EmptyState } from 'src/components/common/EmptyState';
 import { ReturnKindsTable } from 'src/components/returns/ReturnKindsTable';
+import { ReturnRatesChart } from 'src/components/returns/ReturnRatesChart';
 import { ReturnsChart } from 'src/components/returns/ReturnsChart';
 import { ReturnsHeadline } from 'src/components/returns/ReturnsHeadline';
 import { ReturnYearDetail } from 'src/components/returns/ReturnYearDetail';
@@ -15,25 +16,17 @@ import { useRemembered } from 'src/contexts/ScreenMemoryContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
 import { DateUtils } from 'src/framework/utils/DateUtils';
 import { walkPositions } from 'src/logic/investments/Holdings';
-import { derivePortfolioReturns, type ReturnYear } from 'src/logic/portfolio/Returns';
-
-// The year the screen opens on: the most recent complete one, or the current one while there is none
-const defaultYear = (years: readonly ReturnYear[]): number => {
-	const complete = years.filter((year) => {
-		return !year.partial;
-	});
-
-	return (complete.length > 0 ? complete[complete.length - 1] : years[years.length - 1]).year;
-};
+import { derivePortfolioReturns, type ReturnWindow } from 'src/logic/portfolio/Returns';
 
 /**
  * How well the money was kept ([§16]).
  *
  * **Portfolio says what the money is and this screen says how well it did**: every figure on it is [§11.9]'s, measured on four
- * kinds of money, year by year and over the life of the file. **It reads and never writes** — no tab, no form, no link out of a
- * figure. Its one choice is which year is shown in detail, which is what the screen is found showing and so is remembered.
+ * kinds of money, year by year and over the life of the file or its last years. **It reads and never writes** — no tab, no form,
+ * no link out of a figure. Its two choices are the window the headline and the kinds are measured over and the year shown in
+ * detail, which are what the screen is found showing and so are remembered.
  *
- * **The year can be chosen from the chart or from the table**, and the two follow each other: pointing at a bar lights its row,
+ * **The year can be chosen from either chart or from the table**, and the three follow each other: pointing at a bar lights its row,
  * and clicking either selects the year. The table's control is a real button, which is what the keyboard reaches.
  * @returns The screen.
  */
@@ -46,7 +39,9 @@ export const ReturnsScreen = (): ReactElement => {
 
 	const today = DateUtils.toStandardYearMonthDay(DateUtils.startOfToday());
 
-	// Undefined until a year is chosen, so that the screen keeps opening on the default as years go by
+	const [ window, setWindow ] = useRemembered<ReturnWindow>('returns', 'window', 'all');
+
+	// Undefined until a year is chosen, so that the screen keeps opening on the current one as years go by
 	const [ rememberedYear, setRememberedYear ] = useRemembered<number | undefined>('returns', 'year', undefined);
 	const [ pointedYear, setPointedYear ] = useState<number | undefined>(undefined);
 
@@ -66,34 +61,43 @@ export const ReturnsScreen = (): ReactElement => {
 
 	const selected = returns.years.find((year) => {
 		return year.year === rememberedYear;
-	}) ?? returns.years.find((year) => {
-		return year.year === defaultYear(returns.years);
-	});
+	}) ?? returns.years[returns.years.length - 1];
 
 	const newestFirst = [ ...returns.years ].reverse();
 
 	return (
 		<ScreenLayout title={t('screens.returns')}>
-			<ReturnsHeadline returns={returns}/>
-			<ReturnKindsTable returns={returns}/>
-
-			{selected && (
-				<>
-					<ReturnsChart
-						years={returns.years}
-						selectedYear={selected.year}
-						onSelect={setRememberedYear}
-						onPoint={setPointedYear}/>
-					<ReturnYearsTable
-						years={newestFirst}
-						kinds={returns.kinds}
-						selectedYear={selected.year}
-						pointedYear={pointedYear}
-						priceStalenessDays={priceStalenessDays}
-						onSelect={setRememberedYear}/>
-					<ReturnYearDetail year={selected} kinds={returns.kinds}/>
-				</>
-			)}
+			<ReturnsHeadline
+				returns={returns.windows[window]}
+				omittedPositions={returns.omittedPositions}
+				priceStalenessDays={priceStalenessDays}
+				window={window}
+				onWindowChange={setWindow}/>
+			<ReturnKindsTable
+				returns={returns.windows[window]}
+				kinds={returns.kinds}
+				window={window}
+				onWindowChange={setWindow}/>
+			<div className='returns-screen-charts'>
+				<ReturnsChart
+					years={returns.years}
+					selectedYear={selected.year}
+					onSelect={setRememberedYear}
+					onPoint={setPointedYear}/>
+				<ReturnRatesChart
+					years={returns.years}
+					selectedYear={selected.year}
+					onSelect={setRememberedYear}
+					onPoint={setPointedYear}/>
+			</div>
+			<ReturnYearsTable
+				years={newestFirst}
+				kinds={returns.kinds}
+				selectedYear={selected.year}
+				pointedYear={pointedYear}
+				priceStalenessDays={priceStalenessDays}
+				onSelect={setRememberedYear}/>
+			<ReturnYearDetail year={selected} kinds={returns.kinds}/>
 		</ScreenLayout>
 	);
 };

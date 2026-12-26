@@ -5,11 +5,12 @@ import { makeAccount, makeInstitution, makePrice, makeSecurity, makeSeededDocume
 import type { LedgerDocument } from 'src/types/LedgerTypes';
 
 /**
- * The Returns screen: reached second from the sidebar, headed by the lifetime rate, and opening on the most recent complete year.
+ * The Returns screen: reached second from the sidebar, headed by the lifetime rate, and opening on the current year.
  *
  * The arithmetic is asserted in `Returns.test.ts` and the bars in `BarChart.test.tsx`; what is asserted here is that **the
  * screen states the figures it was handed in the places the specification puts them**, and that **choosing a year in the table
- * is what the detail follows**. The day is fixed because which year is complete depends on it.
+ * is what the detail follows**, as **choosing a window is what the headline and the kinds follow**. The day is fixed because which
+ * year is the current one, and where a window starts, depend on it.
  */
 
 const TODAY = new Date('2026-08-20T09:00:00');
@@ -81,7 +82,7 @@ describe('the Returns screen', () => {
 		expect(screen.getByText('since March 2026 · not annualised')).toBeInTheDocument();
 	});
 
-	test('lists every year newest first and opens on the most recent complete one', async() => {
+	test('lists every year newest first and opens on the current one', async() => {
 		await openReturns(returnsDocument());
 
 		const years = screen.getByRole('table', { name: 'Returns in each year' });
@@ -90,7 +91,64 @@ describe('the Returns screen', () => {
 		expect(rows[1]).toHaveTextContent(/^2026 · Jan – Aug 20/);
 		expect(rows[2]).toHaveTextContent(/^2025/);
 		expect(rows[4]).toHaveTextContent(/^2023 · Dec 31 – Dec/);
-		expect(screen.getByRole('heading', { name: 'In detail: 2025' })).toBeInTheDocument();
+		expect(screen.getByRole('heading', { name: 'In detail: 2026 · Jan – Aug 20' })).toBeInTheDocument();
+	});
+
+	test('draws the gain and the rate of every year on a chart each', async() => {
+		await openReturns(returnsDocument());
+
+		expect(screen.getByRole('img', { name: 'Gain by source in each year' })).toBeInTheDocument();
+		expect(screen.getByRole('img', { name: 'Total return in each year' })).toBeInTheDocument();
+	});
+
+	test('measures the headline and the kinds over the window chosen on either card, and finds it again on the way back', async() => {
+		await openReturns(returnsDocument({
+			accounts: [ makeAccount({ id: 'deposit', name: 'Deposito', institutionId: 'bank', type: 'deposit-account', openingBalance: 1000000, openingDate: '2020-12-31' }) ],
+			transactions: [
+				makeTransaction({ id: 'early', accountId: 'deposit', categoryId: 'interest', date: '2021-12-31', amount: 50000 }),
+				makeTransaction({ id: 'late', accountId: 'deposit', categoryId: 'interest', date: '2025-12-31', amount: 20000 })
+			]
+		}));
+
+		const depositsRow = (): HTMLElement => {
+			return within(screen.getByRole('table', { name: 'Returns by kind of money' })).getByRole('row', { name: /^Deposits/ });
+		};
+
+		expect(screen.getByText('since December 2020')).toBeInTheDocument();
+		expect(depositsRow()).toHaveTextContent('+ € 700,00');
+
+		const switches = screen.getAllByRole('group', { name: 'Period measured' });
+
+		expect(switches).toHaveLength(2);
+
+		await userEvent.click(within(switches[1]).getByRole('button', { name: '3 years' }));
+
+		expect(screen.getByText('since 20/08/2023')).toBeInTheDocument();
+		expect(depositsRow()).toHaveTextContent('+ € 200,00');
+		expect(within(switches[0]).getByRole('button', { name: '3 years' })).toHaveAttribute('aria-pressed', 'true');
+
+		await userEvent.click(screen.getByRole('link', { name: 'Portfolio' }));
+		await userEvent.click(screen.getByRole('link', { name: 'Returns' }));
+
+		expect(screen.getByText('since 20/08/2023')).toBeInTheDocument();
+	});
+
+	test('marks a window that starts from a value without a recent price, and names what is behind it', async() => {
+		await openReturns(returnsDocument({
+			accounts: [ makeAccount({ id: 'dossier', name: 'Dossier', institutionId: 'bank', type: 'brokerage', openingBalance: 0, openingDate: '2020-12-31' }) ],
+			securities: [ makeSecurity({ id: 'swda', ticker: 'SWDA' }) ],
+			prices: [ makePrice({ securityId: 'swda', date: '2026-08-14', value: 1000000 }) ],
+			transactions: [],
+			trades: [ makeTrade({ id: 'buy', kind: 'purchase', securityId: 'swda', accountId: 'dossier', date: '2021-02-01', quantity: 1000000, unitPrice: 1000000 }) ]
+		}));
+
+		const mark = { name: /^Part of this period’s movement may belong to the time before it.*At the start \(20\/08\/2023\), valued at cost, having no price yet: SWDA\.$/s };
+
+		expect(screen.queryByRole('button', mark)).not.toBeInTheDocument();
+
+		await userEvent.click(screen.getAllByRole('button', { name: '3 years' })[0]);
+
+		expect(screen.getByRole('button', mark)).toBeInTheDocument();
 	});
 
 	test('shows the year chosen in the table in detail', async() => {

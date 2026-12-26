@@ -38,8 +38,8 @@ import {
 
 // The seven screens with something to remember, and exactly what each of them remembers. Checks and Settings carry nothing the
 // user sets, and the bulk-import screen belongs to its paste from beginning to end ([§5.7]), so none of the three is here.
-// Two of the fields are not filters: the window Portfolio's line is read over and the one the two salary charts share change
-// what is drawn and nothing that is computed ([§3.1], [§8.1]).
+// Three of the fields are windows and not filters: the one Portfolio's line is read over and the one the two salary charts share
+// change what is drawn and nothing that is computed ([§3.1], [§8.1]), and the one of Returns is a measurement of its own ([§16.1]).
 export interface RememberedFields {
 	accounts: 'tab';
 	categories: 'tab' | 'reportFilters' | 'ruleFilters';
@@ -56,7 +56,7 @@ export interface RememberedFields {
 		'holding' |
 		'security';
 	portfolio: 'chartWindow';
-	returns: 'year';
+	returns: 'window' | 'year';
 	salaries: 'tab' | 'contract' | 'year' | 'chartWindow';
 	transactions: 'filters' | 'sort' | 'page';
 }

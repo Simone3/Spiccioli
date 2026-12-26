@@ -10,12 +10,12 @@ import type { TenThousandths } from 'src/types/LedgerTypes';
  *
  * **A rate that cannot be stated says why**, because on this screen it is withheld for reasons a reader cannot guess from the
  * table: a period whose money was hardly there, or movements no yearly rate reconciles. The two have different notes, and which
- * one applies is the caller's to say — a year, or a lifetime under a year, is a period; a lifetime of a year or more is a rate
- * over the movements.
+ * one applies is the caller's to say — a year, or a window with under a year of history in it, is a period; any other window is a
+ * rate over the movements.
  */
 
-// Why a rate was withheld: a period measured the way a year is, or the money-weighted search over the whole history
-export type ReturnRateMeasure = 'period' | 'lifetime';
+// Why a rate was withheld: a period measured the way a year is, or the money-weighted search over a window's movements
+export type ReturnRateMeasure = 'period' | 'annualised';
 
 export interface ReturnRateProps {
 	rate: TenThousandths | undefined;
@@ -29,7 +29,7 @@ export interface ReturnRateProps {
  * A rate, or *n/m* with the reason beside it.
  * @param props The rate's props.
  * @param props.rate The rate as a fraction in ten-thousandths, or undefined where it is not meaningful.
- * @param props.measure Whether it was measured as a period or over the whole history.
+ * @param props.measure Whether it was measured as a period or is a yearly rate over a window.
  * @param props.align Which edge of the mark the note is hung from.
  * @returns The rate.
  */

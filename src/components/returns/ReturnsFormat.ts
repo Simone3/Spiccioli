@@ -1,6 +1,7 @@
+import type { BarChartPoint } from 'src/components/common/BarChart';
 import type { SpiccioliTranslator } from 'src/i18n/Translations';
 import type { Formatter } from 'src/logic/format/Formatter';
-import type { PriceGaps, ReturnYear } from 'src/logic/portfolio/Returns';
+import type { PriceGaps, ReturnYear, WindowReturns } from 'src/logic/portfolio/Returns';
 import type { IsoDate } from 'src/types/LedgerTypes';
 
 /**
@@ -33,31 +34,26 @@ const isLastDayOfMonth = (date: IsoDate): boolean => {
 };
 
 /**
- * The month and year the file starts in, which is what the headline is measured since, and whether its rate is a yearly one.
+ * What the headline is measured since, and whether its rate is a yearly one: the month and year the file starts in, or the day a
+ * window shorter than the file starts on.
  * @param translator The translator.
- * @param date The file's first day.
- * @param annualised Whether the headline is annualised, which it is once the file has a year behind it.
- * @returns *since March 2016*, or *since March 2026 · not annualised*.
+ * @param formatter The formatter, which writes the day.
+ * @param returns The window's returns.
+ * @returns *since March 2016*, *since 26/12/2021*, or *since March 2026 · not annualised*.
  */
-export const sinceLabel = (translator: SpiccioliTranslator, date: IsoDate, annualised: boolean): string => {
+export const sinceLabel = (translator: SpiccioliTranslator, formatter: Formatter, returns: WindowReturns): string => {
 	const { t } = translator;
-	const values = { month: t(`returns.monthsLong.${monthKeyOf(date)}`), year: date.slice(0, 4) };
+	const { since, wholeFile, total } = returns;
+	const start = wholeFile ?
+		t('returns.sinceMonth', { month: t(`returns.monthsLong.${monthKeyOf(since)}`), year: since.slice(0, 4) }) :
+		formatter.storedDate(since);
 
-	return annualised ? t('returns.since', values) : t('returns.sinceShort', values);
+	return total.annualised ? t('returns.since', { start }) : t('returns.sinceShort', { start });
 };
 
-/**
- * What a year is called on the chart and in the table.
- * @param translator The translator.
- * @param year The year.
- * @returns Its number, or its number and the months it covers.
- */
-export const yearLabel = (translator: SpiccioliTranslator, year: ReturnYear): string => {
+// The months a partial year covers, which is *Jan – Dec 21*
+const monthsCovered = (translator: SpiccioliTranslator, year: ReturnYear): string => {
 	const { t } = translator;
-
-	if(!year.partial) {
-		return String(year.year);
-	}
 
 	const boundary = (date: IsoDate, isEdge: boolean): string => {
 		const month = t(`returns.monthsShort.${monthKeyOf(date)}`);
@@ -65,11 +61,73 @@ export const yearLabel = (translator: SpiccioliTranslator, year: ReturnYear): st
 		return isEdge ? month : t('returns.monthDay', { month, day: String(dayOf(date)) });
 	};
 
-	return t('returns.partialYear', {
-		year: String(year.year),
+	return t('returns.partialYearMonths', {
 		from: boundary(year.firstDay, dayOf(year.firstDay) === 1),
 		to: boundary(year.lastDay, isLastDayOfMonth(year.lastDay))
 	});
+};
+
+/**
+ * What a year is called on the charts and in the table.
+ * @param translator The translator.
+ * @param year The year.
+ * @returns Its number, or its number and the months it covers.
+ */
+export const yearLabel = (translator: SpiccioliTranslator, year: ReturnYear): string => {
+	return year.partial ?
+		translator.t('returns.partialYear', { year: String(year.year), months: monthsCovered(translator, year) }) :
+		String(year.year);
+};
+
+/**
+ * What a year is called under its bar, where a partial one takes a second line for its months rather than its neighbours' room.
+ * @param translator The translator.
+ * @param year The year.
+ * @returns The year's name, and the two lines of it where it has two.
+ */
+export const yearBarLabel = (translator: SpiccioliTranslator, year: ReturnYear): Pick<BarChartPoint, 'label' | 'axisLabel'> => {
+	const label = yearLabel(translator, year);
+
+	return year.partial ? { label, axisLabel: { name: String(year.year), detail: monthsCovered(translator, year) } } : { label };
+};
+
+// One line for each problem one end of a period has: what was carried at cost there, and what at an old price
+const priceGapLines = (
+	translator: SpiccioliTranslator,
+	formatter: Formatter,
+	gaps: PriceGaps | undefined,
+	end: 'start' | 'end',
+	priceStalenessDays: number
+): string[] => {
+	const { t, formatList } = translator;
+
+	if(!gaps) {
+		return [];
+	}
+
+	const date = formatter.storedDate(gaps.day);
+	const lines: string[] = [];
+
+	if(gaps.atCost.length > 0) {
+		lines.push(t(`returns.priceGaps.${end}AtCost`, {
+			date,
+			securities: formatList(gaps.atCost.map((security) => {
+				return security.ticker;
+			}))
+		}));
+	}
+
+	if(gaps.stale.length > 0) {
+		lines.push(t(`returns.priceGaps.${end}Stale`, {
+			date,
+			count: priceStalenessDays,
+			securities: formatList(gaps.stale.map(({ security, pricedOn }) => {
+				return t('returns.priceGaps.staleSecurity', { ticker: security.ticker, date: formatter.storedDate(pricedOn) });
+			}))
+		}));
+	}
+
+	return lines;
 };
 
 /**
@@ -89,39 +147,29 @@ export const priceGapsNote = (
 	year: ReturnYear,
 	priceStalenessDays: number
 ): string | undefined => {
-	const { t, formatList } = translator;
+	const lines = [
+		...priceGapLines(translator, formatter, year.startGaps, 'start', priceStalenessDays),
+		...priceGapLines(translator, formatter, year.endGaps, 'end', priceStalenessDays)
+	];
 
-	const linesOf = (gaps: PriceGaps | undefined, end: 'start' | 'end'): string[] => {
-		if(!gaps) {
-			return [];
-		}
+	return lines.length === 0 ? undefined : [ translator.t('returns.priceGaps.yearMeaning'), ...lines ].join('\n\n');
+};
 
-		const date = formatter.storedDate(gaps.day);
-		const lines: string[] = [];
+/**
+ * What is wrong with a window whose first day was valued without a recent price, in the words a year's note has.
+ * @param translator The translator.
+ * @param formatter The formatter, which writes the days.
+ * @param returns The window's returns.
+ * @param priceStalenessDays How old a price may be before the value it gives is marked.
+ * @returns The note, or undefined where the window started on recent prices or on nothing at all.
+ */
+export const windowGapsNote = (
+	translator: SpiccioliTranslator,
+	formatter: Formatter,
+	returns: WindowReturns,
+	priceStalenessDays: number
+): string | undefined => {
+	const lines = priceGapLines(translator, formatter, returns.startGaps, 'start', priceStalenessDays);
 
-		if(gaps.atCost.length > 0) {
-			lines.push(t(`returns.years.priceGaps.${end}AtCost`, {
-				date,
-				securities: formatList(gaps.atCost.map((security) => {
-					return security.ticker;
-				}))
-			}));
-		}
-
-		if(gaps.stale.length > 0) {
-			lines.push(t(`returns.years.priceGaps.${end}Stale`, {
-				date,
-				count: priceStalenessDays,
-				securities: formatList(gaps.stale.map(({ security, pricedOn }) => {
-					return t('returns.years.priceGaps.staleSecurity', { ticker: security.ticker, date: formatter.storedDate(pricedOn) });
-				}))
-			}));
-		}
-
-		return lines;
-	};
-
-	const lines = [ ...linesOf(year.startGaps, 'start'), ...linesOf(year.endGaps, 'end') ];
-
-	return lines.length === 0 ? undefined : [ t('returns.years.priceGaps.meaning'), ...lines ].join('\n\n');
+	return lines.length === 0 ? undefined : [ translator.t('returns.priceGaps.windowMeaning'), ...lines ].join('\n\n');
 };

@@ -413,11 +413,11 @@ describe('the lifetime', () => {
 			]
 		}));
 
-		expect(cents(returns.lifetime.deposits.value)).toBe(1040400);
-		expect(cents(returns.lifetime.deposits.gain)).toBe(40400);
-		expect(returns.lifetime.deposits.rate).toBe(200);
-		expect(returns.lifetime.deposits.annualised).toBe(true);
-		expect(returns.lifetimeTotal.rate).toBe(200);
+		expect(cents(returns.windows.all.kinds.deposits.value)).toBe(1040400);
+		expect(cents(returns.windows.all.kinds.deposits.gain)).toBe(40400);
+		expect(returns.windows.all.kinds.deposits.rate).toBe(200);
+		expect(returns.windows.all.kinds.deposits.annualised).toBe(true);
+		expect(returns.windows.all.total.rate).toBe(200);
 	});
 
 	test('is what the months earned and not a yearly rate while there is less than a year of history', () => {
@@ -427,9 +427,9 @@ describe('the lifetime', () => {
 		}));
 
 		// One per cent over two months, stated as one per cent rather than raised to a year
-		expect(returns.lifetimeTotal.annualised).toBe(false);
-		expect(returns.lifetimeTotal.rate).toBe(102);
-		expect(cents(returns.lifetimeTotal.gain)).toBe(10000);
+		expect(returns.windows.all.total.annualised).toBe(false);
+		expect(returns.windows.all.total.rate).toBe(102);
+		expect(cents(returns.windows.all.total.gain)).toBe(10000);
 	});
 
 	test('reads undefined for money that only arrived and was never valued, and the gain is the years summed', () => {
@@ -437,8 +437,100 @@ describe('the lifetime', () => {
 			accounts: [ makeAccount({ id: 'deposit', name: 'Deposito', institutionId: 'fineco', type: 'deposit-account', openingBalance: 0, openingDate: '2024-12-31' }) ]
 		}));
 
-		expect(returns.lifetimeTotal.rate).toBeUndefined();
-		expect(returns.lifetimeTotal.gain).toBe(0);
+		expect(returns.windows.all.total.rate).toBeUndefined();
+		expect(returns.windows.all.total.gain).toBe(0);
+	});
+});
+
+describe('a window of the last years', () => {
+	const deposit = makeAccount({ id: 'deposit', name: 'Deposito', institutionId: 'fineco', type: 'deposit-account', openingBalance: 1000000, openingDate: '2019-12-31' });
+
+	const interest = (date: string, amount: number): LedgerDocument['transactions'][number] => {
+		return makeTransaction({ id: date, accountId: 'deposit', categoryId: 'interest', date, amount });
+	};
+
+	test('starts from what was held on its first day, counted as money paid in that day', () => {
+		// Two per cent a year for three years and four per cent for the three after
+		const { windows } = returnsOf(returnsDocument({
+			accounts: [ deposit ],
+			transactions: [
+				interest('2020-12-31', 20000),
+				interest('2021-12-31', 20400),
+				interest('2022-12-31', 20808),
+				interest('2023-12-31', 42448),
+				interest('2024-12-31', 44146),
+				interest('2025-12-31', 45912)
+			]
+		}));
+
+		expect(windows['3-years'].since).toBe('2022-12-31');
+		expect(windows['3-years'].wholeFile).toBe(false);
+		expect(windows['3-years'].total.rate).toBe(400);
+		expect(cents(windows['3-years'].total.gain)).toBe(132506);
+		expect(windows['3-years'].kinds.deposits).toStrictEqual(windows['3-years'].total);
+
+		expect(windows['5-years'].since).toBe('2020-12-31');
+		expect(cents(windows['5-years'].total.gain)).toBe(173714);
+
+		expect(windows.all.since).toBe('2019-12-31');
+		expect(windows.all.wholeFile).toBe(true);
+		expect(cents(windows.all.total.gain)).toBe(193714);
+
+		// Six years hold two leap days, and a year here is always 365
+		expect(windows.all.total.rate).toBe(299);
+	});
+
+	test('counts money moved inside it as a flow and not as a gain', () => {
+		const { windows } = returnsOf(returnsDocument({
+			accounts: [ deposit ],
+			transactions: [
+				makeTransaction({ id: 'before', accountId: 'deposit', categoryId: 'salary', date: '2022-12-31', amount: 500000 }),
+				makeTransaction({ id: 'inside', accountId: 'deposit', categoryId: 'salary', date: '2023-01-01', amount: 700000 }),
+				interest('2025-12-31', 10000)
+			]
+		}));
+
+		expect(cents(windows['3-years'].total.gain)).toBe(10000);
+		expect(cents(windows['3-years'].total.value)).toBe(2210000);
+	});
+
+	test('is the life of the file where it reaches back to the first day or beyond', () => {
+		const young = returnsOf(returnsDocument({ accounts: [ { ...deposit, openingDate: '2022-12-31' } ], transactions: [ interest('2025-12-31', 20000) ] }));
+
+		expect(young.windows['3-years']).toStrictEqual(young.windows.all);
+		expect(young.windows['5-years']).toStrictEqual(young.windows.all);
+	});
+
+	test('does not annualise a kind that arrived under a year ago, and has nothing to state for one emptied before it', () => {
+		const { windows } = returnsOf(returnsDocument({
+			accounts: [ deposit, { ...current, openingBalance: 0, openingDate: '2019-12-31' } ],
+			transactions: [
+				makeTransaction({ id: 'out', accountId: 'deposit', categoryId: 'internal-transfer', date: '2021-06-30', amount: -1000000 }),
+				makeTransaction({ id: 'pay', accountId: 'current', categoryId: 'salary', date: '2025-09-30', amount: 100000 })
+			]
+		}));
+
+		expect(windows['3-years'].kinds['idle-cash'].annualised).toBe(false);
+		expect(windows['3-years'].kinds.deposits.empty).toBe(true);
+		expect(windows.all.kinds.deposits.empty).toBe(false);
+	});
+
+	test('names what its first day was valued at without a recent price, which the life of the file never needs', () => {
+		const { windows } = returnsOf(returnsDocument({
+			accounts: [ { ...current, openingDate: '2019-12-31' }, { ...dossier, openingDate: '2019-12-31' } ],
+			prices: [
+				makePrice({ securityId: 'swda', date: '2021-06-30', value: 100 * UNITS }),
+				makePrice({ securityId: 'swda', date: '2025-12-31', value: 110 * UNITS })
+			],
+			transactions: [ makeTransaction({ id: 'settle', accountId: 'current', categoryId: 'securities-purchase', date: '2020-01-03', amount: -400000 }) ],
+			trades: [ { ...purchase, date: '2020-01-03' } ]
+		}));
+
+		expect(windows['5-years'].startGaps?.atCost.map((security) => {
+			return security.ticker;
+		})).toEqual([ 'SWDA' ]);
+		expect(windows['3-years'].startGaps?.stale).toMatchObject([ { pricedOn: '2021-06-30' } ]);
+		expect(windows.all.startGaps).toBeUndefined();
 	});
 });
 

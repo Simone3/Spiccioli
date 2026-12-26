@@ -2,7 +2,7 @@
 
 *[Index](../README.md) · [why it is this way](../why/16-returns.md)*
 
-How well the money has done. No tabs, and nothing on it can be edited. **Portfolio says what the money is, where it sits and how it has grown ([§3](03-portfolio.md)); this screen says how well it was kept**: what each kind of money earned, year by year and over the life of the file. It sits **second in the sidebar, right after Portfolio**.
+How well the money has done. No tabs, and nothing on it can be edited. **Portfolio says what the money is, where it sits and how it has grown ([§3](03-portfolio.md)); this screen says how well it was kept**: what each kind of money earned, year by year, and over the life of the file or its last few years. It sits **second in the sidebar, right after Portfolio**.
 
 Every figure on it is [§11.9](11-calculations.md#119-returns-on-the-whole-portfolio)'s, and the kinds, the flows and the sources it names are defined there.
 
@@ -10,13 +10,22 @@ Every figure on it is [§11.9](11-calculations.md#119-returns-on-the-whole-portf
 
 ## 16.1 Behaviour
 
-- **It reads, top to bottom**: the headline and the line saying what it is measured on, the four kinds of money, the gain by source year by year as a chart, the same years as a table, and the selected year in detail.
+- **It reads, top to bottom**: the headline and the line saying what it is measured on, the four kinds of money, two charts of the years side by side — the gain by source and the return — the same years as a table, and the selected year in detail.
 - **No failing-check banner**: Portfolio carries it, and the sidebar badge counts the failing checks on every screen.
+
+### The period
+
+- **Three windows: *3 years*, *5 years* and *All***, over the headline and the four kinds of money together. **The window is the pair's**: each of the two cards carries the switch, and moving either moves both. It opens on *All* and is remembered while the file is open ([§12.2](12-storage.md#122-the-menu-bar-and-which-file-is-open)).
+- **A window is a measurement of its own and not a cut of the view**: the rate and the gain are both worked out again over it, from what was held on the day it starts to today ([§11.9](11-calculations.md#over-the-last-three-or-five-years)).
+- **Nothing below the two cards follows it.** The charts, the years table and the year in detail always hold every year the file has.
+- **The three are always offered.** A window reaching back to the file's first day or beyond is the life of the file, and reads in every respect as *All* does, the line under the headline still naming the month the file starts in.
+- There is no custom range.
 
 ### The headline
 
-- **The headline is the lifetime annualised return of the whole portfolio** ([§11.9](11-calculations.md#over-the-life-of-the-file)), **with the lifetime gain in euros beside it** and the month and year the file starts in under both — *since March 2016*.
-- **It carries a note on hover saying what the figure is**: *The yearly rate all of your money has earned since your records begin, counting when each euro came in and when it left. Pay, spending and moves between your own accounts are not gains; interest, dividends, price movement and revaluations are, less the fees and the taxes — those already paid and those selling would still carry.*
+- **The headline is the annualised return of the whole portfolio over the window** — the lifetime one on *All* ([§11.9](11-calculations.md#over-the-life-of-the-file)) — **with the gain in euros over the same window beside it** and what both are measured since under them: the month and year the file starts in — *since March 2016* — or the day a shorter window starts on — *since 26/12/2021*.
+- **It carries a note on hover saying what the figure is**: *The yearly rate all of your money has earned since your records begin, counting when each euro came in and when it left. Pay, spending and moves between your own accounts are not gains; interest, dividends, price movement and revaluations are, less the fees and the taxes — those already paid and those selling would still carry.* **On a window shorter than the file its first sentence becomes** *The yearly rate all of your money has earned over this period, counting what you already held when it started as money that came in that day, and after that when each euro came in and when it left.*
+- **A window whose first day valued a holding without a recent price is marked beside the line saying since when**, on the rule and in the words a year is marked by ([Year by year](#year-by-year)): *Part of this period’s movement may belong to the time before it, some holdings having had no recent price to be valued at*, then one line for each problem that day has. *All* is never marked, starting from nothing.
 - **A file younger than a year states its headline unannualised** ([§11.9](11-calculations.md#over-the-life-of-the-file)): the rate is what the money has earned since the records begin, it is labelled *Return* rather than *Annualised return*, the line under it reads *since March 2026 · not annualised*, and the note's first sentence becomes *What all of your money has earned since your records begin, over those months — not a yearly rate, there being less than a year to measure.* The rest of the note is unchanged.
 - **Directly under it, one line says what everything on the screen is measured on: *After every tax, including those still to come.*** It carries a note of its own: *Counted: the tax withheld on interest, dividends and sales, the tax charged on purchases, the wealth tax, bank fees and commissions, and the tax and sell fee that selling your holdings would carry, estimated at today's rates. The pension funds' exit tax is taken off what you pay in, being a tax on contributions rather than on what they earn. Every value here is the one net worth on Portfolio uses.*
 - **The screen states the basis once rather than on every figure.** It is Portfolio's basis, and not that of Investments, which states the positions before every tax ([§11.9](11-calculations.md#what-it-is-measured-before-and-after)).
@@ -25,8 +34,8 @@ Every figure on it is [§11.9](11-calculations.md#119-returns-on-the-whole-portf
 ### The four kinds of money
 
 - **One row per kind of money the file holds an account of**, in a fixed order: *Idle cash*, *Deposits*, *Securities*, *Pension* ([§11.9](11-calculations.md#the-four-kinds-of-money)). A kind with no account in the file has no row. The order is never by amount, and is the same on every table.
-- **Three columns: *Value today*, *Gain* and *Annualised return*, the last two over the life of the file.**
-- **A lifetime rate that could not be computed reads *n/m* with a note of its own**: *Not meaningful: these movements cannot be turned into a yearly rate — they all fell on one day, money only went in or only came out, or the rate would be a loss of nearly everything or a gain of more than ten times over in a year.* A rate over less than a year that could not be computed carries the year's note instead, being measured as a year is. The headline's rate carries the same notes.
+- **Three columns: *Value today*, *Gain* and *Annualised return*, the last two over the window.**
+- **A rate that could not be computed reads *n/m* with a note of its own**: *Not meaningful: these movements cannot be turned into a yearly rate — they all fell on one day, money only went in or only came out, or the rate would be a loss of nearly everything or a gain of more than ten times over in a year.* A rate over less than a year that could not be computed carries the year's note instead, being measured as a year is. The headline's rate carries the same notes. **A kind that held nothing at either end of the window and saw no money move in it shows an em dash**, as it does in a year.
 - **A rate measured over less than a year is marked**, in its own cell, kind or total, and pointing at the mark says so: *Less than a year of history: what this money earned over those months, not a yearly rate.* The column header does not change.
 - **The table ends on a total row**, whose gain and rate are the headline's. **Its value is Portfolio's net worth headline** ([§3.1](03-portfolio.md#31-behaviour)) less any position left out, and the value column's note says so: *Each kind after the tax and sell fee that selling would carry and after the pension exit tax — the balance on Portfolio, account by account.*
 - **Each kind's name carries a note on hover saying what is in it and what its gain is made of.**
@@ -38,10 +47,17 @@ Every figure on it is [§11.9](11-calculations.md#119-returns-on-the-whole-portf
 ### Gain by source, year by year
 
 - **One bar per calendar year of the file, oldest on the left**, stacked from the five sources of the whole portfolio's gain: **interest**, **dividends**, **revaluations**, **price movement**, and **costs and taxes** — the last being bank fees, wealth tax and tax on gains together ([§11.9](11-calculations.md#where-a-gain-comes-from)). **What was gained stacks above the axis and what was taken stacks below it**, so a year's bar is as tall as everything that happened to the money that year and its gain is the difference between its two ends. **Tax on gains is taken in a year prices rose and given back in one they fell**, the tax the holdings would carry shrinking with them, so in a bad year costs and taxes can stack above the axis.
-- **The chart answers where, and the table below answers how well.** It draws amounts and no rate.
+- **The chart answers where, and the one beside it answers how well.** It draws amounts and no rate.
 - **Pointing at a bar names its year, each source's amount and the year's gain**, and the year's row in the table lights up. **Clicking a bar selects that year**, exactly as clicking its row does.
 - **It draws every year the file has; there is no window and no switch.**
 - **A partial year is a bar like any other**, labelled with the months it covers like its row below.
+
+### Return, year by year
+
+- **Beside the gain by source, one bar per calendar year for the total rate of that year**, the *Total* column of the table below ([§11.9](11-calculations.md#a-year-average-capital-and-the-rate)), above the axis where the money gained and below it where it lost. The two charts have the same years in the same order, and drop under each other where there is no room for two.
+- **It is the year's own rate and not an annualised one**, and a partial year is a bar like any other, labelled with the months it covers.
+- **A year whose rate could not be computed has no bar**, and pointing at its place reads *n/m*.
+- **Pointing at a bar names its year and its rate.** Pointing and clicking do here what they do on the chart beside it, and the year selected is marked on both.
 
 ### Year by year
 
@@ -52,7 +68,7 @@ Every figure on it is [§11.9](11-calculations.md#119-returns-on-the-whole-portf
   - **At cost** — *At the start (31/12/2024), valued at cost, having no price yet: SWDA, VWCE.*
   - **At an old price** — *At the end (31/12/2025), valued at a price more than 30 days old: EIMI (from 15/03/2025).* The number is the threshold in force, and the day beside each security is the one its price is for.
   - **Each line names the end of the year it is about and the day that end is valued on**: the start is the day before the year's first, the end is its last day, and today for the current year. A missing price at the turn of a year is therefore named by both of the years it touches. **Every security is named, by ticker and in ticker order, once however many accounts hold it.**
-- **Clicking a row, or a bar of the chart, selects the year shown in detail below.** **The screen opens on the most recent complete year**, or on the current one when the file has no complete year yet, and **the selected year is found as it was left for as long as the file is open** ([§12.2](12-storage.md#122-the-menu-bar-and-which-file-is-open)).
+- **Clicking a row, or a bar of the chart, selects the year shown in detail below.** **The screen opens on the current year**, the row on top, and **the selected year is found as it was left for as long as the file is open** ([§12.2](12-storage.md#122-the-menu-bar-and-which-file-is-open)).
 
 ### The year in detail
 

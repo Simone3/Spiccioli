@@ -1,4 +1,4 @@
-/* One card, with what it is called above it. Five of them stack down the screen. */
+/* One card, with what it is called above it. They stack down the screen, the two charts sharing a row. */
 .returns-screen-card {
 	display: flex;
 	flex-direction: column;
@@ -19,12 +19,38 @@
 	color: var(--colors-text-faint);
 }
 
-/* The rate and the gain it was earned on, side by side, the rate first and larger */
+/* The two charts of the years, side by side, dropping under each other where there is no room */
+.returns-screen-charts {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+
+@media (width <= 1100px) {
+	.returns-screen-charts {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* What a card is called at one end and the window it is measured over at the other */
+.returns-screen-card-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+/* The rate and the gain it was earned on, side by side, the rate first and larger, and the window both are over at the far end */
 .returns-screen-headline {
 	display: flex;
 	gap: 48px;
 	align-items: flex-end;
 	flex-wrap: wrap;
+}
+
+.returns-screen-headline-window {
+	align-self: flex-start;
+	margin-left: auto;
 }
 
 .returns-screen-hero {
@@ -62,6 +88,9 @@
 }
 
 .returns-screen-since {
+	display: flex;
+	gap: 6px;
+	align-items: baseline;
 	margin: 0;
 	font-size: 12.5px;
 	color: var(--colors-text-secondary);
