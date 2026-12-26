@@ -124,8 +124,8 @@ No React, no Electron, no filesystem. `menu/DrawnMenu.ts` is the exception, read
 | `categories/Categorisation.ts` | The rule engine |
 | `categories/RuleDraft.ts` `RuleFilters.ts` | The rule list as a draft, and its two filters |
 | `categories/CategoryReport.ts` | The categories × years matrix |
-| `checks/Matching.ts` | The six pairings of [§11.6](../functional/specs/11-calculations.md#116-derived-matching) and the one walk they are made of |
-| `checks/Checks.ts` `CheckDates.ts` | The sixteen checks with their wording and links; their day arithmetic |
+| `checks/Matching.ts` | The seven pairings of [§11.6](../functional/specs/11-calculations.md#116-derived-matching) and the one walk they are made of |
+| `checks/Checks.ts` `CheckDates.ts` | The seventeen checks with their wording and links; their day arithmetic |
 | `portfolio/NetWorth.ts` `NetWorthSeries.ts` | Balances and the four lines of net worth ([§11.4](../functional/specs/11-calculations.md#114-balances-and-net-worth)); the same at every month end ([§11.5](../functional/specs/11-calculations.md#115-net-worth-over-time)) |
 | `portfolio/GainsAndCosts.ts` `TypeBreakdown.ts` | The two other cards of Portfolio |
 | `portfolio/Returns.ts` | Returns on the whole portfolio ([§11.9](../functional/specs/11-calculations.md#119-returns-on-the-whole-portfolio)) |

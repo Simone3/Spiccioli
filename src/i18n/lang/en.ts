@@ -181,11 +181,12 @@ export const EN_TRANSLATIONS = {
 		gains: {
 			title: 'Gains and costs, all time',
 			lines: {
-				'bank-fees': 'Bank fees',
+				'bank-fees': 'Bank fees, excluding trade commissions',
 				'wealth-tax': 'Wealth tax',
 				'interest-and-dividends': 'Interest & dividends',
 				'value-adjustment': 'Value adjustments'
 			},
+			bankFeesNote: 'Transfer fees, account charges and every other bank fee. The commissions on your trades are not here: they are already inside the gain, realised or unrealised, of what was traded.',
 			realisedGain: 'Realised gain on sales',
 			total: 'Total',
 			omitted: {
@@ -2522,7 +2523,7 @@ export const EN_TRANSLATIONS = {
 		}
 	},
 
-	// The Checks screen: sixteen checks in the order of the specification's table, each stating what it examined and, where it
+	// The Checks screen: seventeen checks in the order of the specification's table, each stating what it examined and, where it
 	// failed, naming at most five of the records it found. Nothing here is a warning: a check passes or it fails.
 	checks: {
 		summary: '{total} checks · {passing} passing · {failing} failing',
@@ -2541,7 +2542,7 @@ export const EN_TRANSLATIONS = {
 			other: '{count} failing records'
 		},
 
-		// What each of the sixteen is called, and the sentence under it saying what it looks for. A sentence that states a
+		// What each of the seventeen is called, and the sentence under it saying what it looks for. A sentence that states a
 		// threshold leaves it to a {placeholder}: the figure is the preference's own, read at the run rather than written here.
 		items: {
 			transfersBalance: {
@@ -2607,6 +2608,10 @@ export const EN_TRANSLATIONS = {
 			accountBalancesMatch: {
 				name: 'Actual balances match transactions',
 				description: 'On every account but the brokerage ones, the opening balance plus every transaction comes to exactly the actual balance typed on the account. A pension fund is compared before its exit tax.'
+			},
+			commissionsMatch: {
+				name: 'Trade commissions match bank fees',
+				description: 'Every purchase and sale with a commission pairs one-to-one with a transaction in a bank-fees category for exactly that amount — negative, the money leaving — in an account of the same institution, dated {window}. A bank fee that no trade claims is not reported: it may be a transfer fee or any other charge.'
 			}
 		},
 
@@ -2638,7 +2643,7 @@ export const EN_TRANSLATIONS = {
 				}
 			},
 
-			// How long after a trade the institution may have settled it, which checks 6 and 7 share, and check 15 borrows for a dividend
+			// How long after a trade the institution may have settled it, which checks 6, 7 and 17 share, and check 15 borrows for a dividend
 			tradeWindow: {
 				sameDay: 'on the trade’s own day',
 				after: 'on the trade’s day or {days} it',
@@ -2724,6 +2729,10 @@ export const EN_TRANSLATIONS = {
 				one: '{count} balance',
 				other: '{count} balances'
 			},
+			commissions: {
+				one: '{count} commission',
+				other: '{count} commissions'
+			},
 
 			// What checks 4 and 5 set aside because the file could not hold a counterpart for it yet, stated beside the reach so
 			// that a check which went quiet says why. The count is part of the reach and never of the failure.
@@ -2758,6 +2767,9 @@ export const EN_TRANSLATIONS = {
 			// Checks 6 and 7 name the figure the institution moved, which is the trade without its commission, and say so
 			tradeSettlement: '{date} · {ticker} · {account} · {amount} without commission',
 			dividend: '{date} · {ticker} · {account} · {amount} gross',
+
+			// Check 17 names the figure its missing row carries, which is the commission alone
+			tradeCommission: '{date} · {ticker} · {account} · {amount} commission',
 
 			// Check 15 names the figure the institution credited, which is the dividend after the tax withheld, and says so
 			dividendNet: '{date} · {ticker} · {account} · {amount} after tax',

@@ -14,6 +14,7 @@ import {
 	deriveMatching,
 	describeMatchedTransactions,
 	groupPayslipsIntoPeriods,
+	matchCommissionsToTransactions,
 	matchDividendsToTransactions,
 	matchedDividendDates,
 	matchedTradeDates,
@@ -32,7 +33,7 @@ import { DEFAULT_PREFERENCES } from 'src/logic/preferences/Preferences';
 import type { LedgerDocument, Payslip, Trade, Transaction } from 'src/types/LedgerTypes';
 
 /**
- * The six pairings. What is being pinned down here is the determinism the specification is explicit about: the order the
+ * The seven pairings. What is being pinned down here is the determinism the specification is explicit about: the order the
  * claiming side is walked in, the nearest-dated counterpart each record takes, the displacement that keeps a first fit from
  * stranding a pair, and the fact that nothing is left to iteration order.
  */
@@ -421,6 +422,62 @@ describe('trades against transactions', () => {
 
 		expect(matching.transactionByTrade.get('earlier')).toBe('first');
 		expect(matching.transactionByTrade.get('later')).toBe('second');
+	});
+});
+
+describe('commissions against transactions', () => {
+	const institutions = [ makeInstitution(), makeInstitution({ id: 'institution-2', name: 'ING' }) ];
+	const accounts = [
+		makeAccount(),
+		makeAccount({ id: 'account-2', name: 'Titoli', type: 'brokerage', openingBalance: 0 }),
+		makeAccount({ id: 'account-3', name: 'Conto Arancio', institutionId: 'institution-2' })
+	];
+
+	// Each charged € 2,95
+	const purchase = makeTrade({ id: 'bought', date: '2026-08-06' });
+	const sale = makeTrade({ id: 'sold', kind: 'sale', date: '2026-08-06', insertionSeq: 2 });
+
+	const commission = (overrides: Partial<Transaction> = {}): Transaction => {
+		return makeTransaction({ id: 'commission', accountId: 'account-1', date: '2026-08-07', amount: -295, categoryId: 'bank-fees', ...overrides });
+	};
+
+	const matchWith = (trades: Trade[], transactions: Transaction[]) => {
+		return matchCommissionsToTransactions(withRecords({ institutions, accounts, securities: [ makeSecurity() ], trades, transactions }), 5);
+	};
+
+	it('pairs a trade of either kind with the bank fee that is the negation of its fees', () => {
+		expect(matchWith([ purchase ], [ commission() ]).tradeByTransaction.get('commission')).toBe('bought');
+		expect(matchWith([ sale ], [ commission() ]).tradeByTransaction.get('commission')).toBe('sold');
+	});
+
+	it('gives one row to one trade, a purchase and a sale charged alike looking among the same rows', () => {
+		const alone = matchWith([ purchase, sale ], [ commission() ]);
+
+		expect(alone.tradeByTransaction.size).toBe(1);
+		expect(alone.unmatchedTrades).toStrictEqual([ sale ]);
+		expect(matchWith([ purchase, sale ], [ commission(), commission({ id: 'other', insertionSeq: 2 }) ]).unmatchedTrades).toHaveLength(0);
+	});
+
+	it('expects nothing of a trade that was charged nothing, and leaves it out of the count', () => {
+		const matching = matchWith([ purchase, { ...sale, fees: 0 } ], [ commission() ]);
+
+		expect(matching.unmatchedTrades).toHaveLength(0);
+		expect(matching.tradeCount).toBe(1);
+	});
+
+	it('refuses the same sign, another amount, another category, another institution and a day outside the window', () => {
+		const refused = [
+			commission({ amount: 295 }),
+			commission({ amount: -300 }),
+			commission({ categoryId: 'other-expense' }),
+			commission({ accountId: 'account-3' }),
+			commission({ date: '2026-08-05' }),
+			commission({ date: '2026-08-12' })
+		];
+
+		for(const transaction of refused) {
+			expect(matchWith([ purchase ], [ transaction ]).unmatchedTrades).toHaveLength(1);
+		}
 	});
 });
 
@@ -849,6 +906,14 @@ describe('what the Matched column names', () => {
 					amount: 210000,
 					categoryId: 'salary',
 					insertionSeq: 4
+				}),
+				makeTransaction({
+					id: 'commission',
+					accountId: 'account-1',
+					date: '2026-08-09',
+					amount: -trade.fees,
+					categoryId: 'bank-fees',
+					insertionSeq: 5
 				})
 			]
 		});
@@ -859,7 +924,10 @@ describe('what the Matched column names', () => {
 		expect(names.get('out')).toBe('Fineco · Conto Arancio');
 		expect(names.get('in')).toBe('Fineco · Conto Corrente');
 		expect(names.get('settlement')).toBe('SWDA');
+		expect(names.get('commission')).toBe('SWDA');
 		expect(names.get('pay')).toBe('07/2026 · 13th');
+
+		// The trade names the transaction that settled it, never the one its commission is
 		expect(matchedTradeDates(document, matching).get('trade-1')).toBe('2026-08-07');
 	});
 

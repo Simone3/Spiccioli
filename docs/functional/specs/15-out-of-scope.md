@@ -34,7 +34,7 @@ Each of these was raised and deliberately declined. They are listed so they are 
 | Voucher expiry | Not tracked. |
 | Automatic transaction generation from trades, or paired transfer entry | Both sides are recorded independently ([§1](01-premise-and-constraints.md)). |
 | A warning tier on checks | Pass or fail only ([§9](09-checks.md)). |
-| **Turning a check off** | All sixteen run on every file, always. The preferences a check reads are its thresholds and its windows. A check with nothing to examine passes and states its reach. |
+| **Turning a check off** | All seventeen run on every file, always. The preferences a check reads are its thresholds and its windows. A check with nothing to examine passes and states its reach. |
 | **Narrowing a check to part of the file** | No **scope** (one institution, account or contract), no **suppression** of a single accepted failure, no **cut-off date**. The most likely of these rows to be built: each would be a stored field and a `schemaVersion`, not a preference, and the check would still run and state the reach it was left with. |
 | Mobile or web deployment | Desktop on macOS, Windows and Linux, single machine. |
 | **Telling the operating system what a `.spiccioli` file is** | Double-clicking a ledger does not open it. *Open with…* and a path on the command line do ([§12.2](12-storage.md#122-the-menu-bar-and-which-file-is-open)); what is missing is packaging work on each of the three platforms. |

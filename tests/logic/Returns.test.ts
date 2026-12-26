@@ -1,6 +1,9 @@
 import { makeAccount, makeDividend, makeInstitution, makePrice, makeSeededDocument, makeSecurity, makeTrade, makeTransaction } from '../testUtils';
-import { walkPositions } from 'src/logic/investments/Holdings';
+import { createSpiccioliTranslator } from 'src/i18n/Translations';
+import { deriveHoldings, walkPositions } from 'src/logic/investments/Holdings';
 import { MONEY_SCALES, narrowFromWorkingScale } from 'src/logic/money/Money';
+import { deriveGainsAndCosts } from 'src/logic/portfolio/GainsAndCosts';
+import { derivePortfolioBalances } from 'src/logic/portfolio/NetWorth';
 import { derivePortfolioReturns, RETURN_KINDS, type PortfolioReturns, type PriceGaps, type ReturnYear } from 'src/logic/portfolio/Returns';
 import type { LedgerDocument, Trade } from 'src/types/LedgerTypes';
 
@@ -537,5 +540,46 @@ describe('a window of the last years', () => {
 describe('a file with nothing to measure', () => {
 	test('has no returns at all', () => {
 		expect(derivePortfolioReturns({ document: returnsDocument(), walk: walkPositions([]), today: TODAY, priceStalenessDays: STALENESS_DAYS })).toBeUndefined();
+	});
+});
+
+describe('the gain over the life of the file', () => {
+	test('is the gains and costs card and the unrealised gain of Portfolio together, every commission counted once', () => {
+		const document = returnsDocument({
+			accounts: [
+				current,
+				brokerageCash,
+				dossier,
+				makeAccount({ id: 'fund', name: 'Fondo', institutionId: 'fineco', type: 'pension-fund', exitTaxRate: 1500, openingBalance: 100000, openingDate: '2024-12-31' })
+			],
+			prices: [ makePrice({ securityId: 'swda', date: '2025-12-30', value: 130 * UNITS }) ],
+			trades: [
+				purchase,
+				makeTrade({ id: 'sell', kind: 'sale', securityId: 'swda', accountId: 'dossier', date: '2025-06-03', quantity: 10 * QUANTITY_UNITS, unitPrice: 120 * UNITS, fees: 700, taxes: 5000, insertionSeq: 2 })
+			],
+			dividends: [ makeDividend({ securityId: 'swda', accountId: 'dossier', date: '2025-05-02', amount: 2200, taxes: 800 }) ],
+			transactions: [
+				makeTransaction({ id: 'out', accountId: 'current', categoryId: 'internal-transfer', date: '2025-01-02', amount: -500000 }),
+				makeTransaction({ id: 'in', accountId: 'bcash', categoryId: 'internal-transfer', date: '2025-01-02', amount: 500000 }),
+				makeTransaction({ id: 'bought', accountId: 'bcash', categoryId: 'securities-purchase', date: '2025-01-03', amount: -400000 }),
+				makeTransaction({ id: 'buying', accountId: 'bcash', categoryId: 'bank-fees', date: '2025-01-03', amount: -500 }),
+				makeTransaction({ id: 'sold', accountId: 'bcash', categoryId: 'securities-sale', date: '2025-06-03', amount: 115000 }),
+				makeTransaction({ id: 'selling', accountId: 'bcash', categoryId: 'bank-fees', date: '2025-06-03', amount: -700 }),
+				makeTransaction({ id: 'dividend', accountId: 'bcash', categoryId: 'dividends', date: '2025-05-02', amount: 1400 }),
+				makeTransaction({ id: 'transfer-fee', accountId: 'current', categoryId: 'bank-fees', date: '2025-02-01', amount: -100 }),
+				makeTransaction({ id: 'stamp', accountId: 'bcash', categoryId: 'wealth-tax', date: '2025-07-01', amount: -900 }),
+				makeTransaction({ id: 'interest', accountId: 'current', categoryId: 'interest', date: '2025-07-01', amount: 1500 }),
+				makeTransaction({ id: 'revaluation', accountId: 'fund', categoryId: 'value-adjustment', date: '2025-07-01', amount: 4000 }),
+				makeTransaction({ id: 'pay', accountId: 'current', categoryId: 'salary', date: '2025-01-27', amount: 300000 })
+			]
+		});
+
+		const walk = walkPositions(document.trades);
+		const holdings = deriveHoldings({ document, walk, translator: createSpiccioliTranslator('en') });
+		const { unrealisedNetGain } = derivePortfolioBalances({ document, holdings }).figures;
+		const gains = deriveGainsAndCosts({ document, walk });
+
+		expect(gains.lineTotals['bank-fees']).toBe(-100);
+		expect(cents(returnsOf(document).windows.all.total.gain)).toBe(cents(unrealisedNetGain + gains.total));
 	});
 });

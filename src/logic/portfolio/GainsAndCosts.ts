@@ -14,6 +14,11 @@ import type { CategoryRole, Cents, LedgerDocument, LedgerId } from 'src/types/Le
  * Every line is a recorded fact, which is the whole of what this card has and the one above it has not: **the exit tax and the
  * unrealised gain are deliberately absent**, both being [§11.3] estimates.
  *
+ * **The bank fees line leaves the trades' commissions out**, a commission being a `bank fees` transaction and part of its trade's
+ * cost or proceeds at once: it is counted in the gain of what was traded, and counting it here as well would take it twice. What
+ * comes out is the `fees` the trades state and not the transactions the matching paired, so that the figure never depends on a
+ * window; check 17 is what holds the two to the same amounts.
+ *
  * **The two roles on one line are kept apart for check 15 and the report, not for this card**, which asks one question of both:
  * what the money was paid for being kept. **Bonuses and cashback are not on it**, a cashback being a discount on spending and a
  * sign-up bonus a payment for opening an account — neither is something the money earned by being kept. **It sums transactions and never dividend records** — the cash the institutions
@@ -43,7 +48,8 @@ const LINE_ROLES: Readonly<Record<GainsAndCostsLine, readonly CategoryRole[]>> =
 
 export interface GainsAndCosts {
 
-	// One per line, at the sign the transactions carry: the two costs come out negative because the rows do
+	// One per line, at the sign the transactions carry: the two costs come out negative because the rows do. The bank fees are
+	// without the trades' commissions.
 	lineTotals: Readonly<Record<GainsAndCostsLine, Cents>>;
 
 	realisedGain: WorkingAmount;
@@ -99,6 +105,11 @@ export const deriveGainsAndCosts = ({ document, walk }: GainsAndCostsOptions): G
 		if(line !== undefined) {
 			lineTotals[line] += transaction.amount;
 		}
+	}
+
+	// Added back, a fee being stored positive on a trade and negative on the transaction that paid it
+	for(const trade of document.trades) {
+		lineTotals['bank-fees'] += trade.fees;
 	}
 
 	const realised = sumRealisedGains(tradesOfKind(document.trades, 'sale'), walk.realisedGains);

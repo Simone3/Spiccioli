@@ -26,7 +26,7 @@ import type {
 import type { Preferences } from 'src/types/PreferencesTypes';
 
 /**
- * The sixteen checks of [§9], in the order that document puts them in.
+ * The seventeen checks of [§9], in the order that document puts them in.
  *
  * **Two states only, pass or fail.** There is no warning tier, nothing sorts a failure to the top, and **a check never prevents
  * anything**: it reports what the file holds and the record is written either way.
@@ -50,7 +50,7 @@ import type { Preferences } from 'src/types/PreferencesTypes';
  * the setting that decided it rather than a number the reader has to go and look for.
  */
 
-// The sixteen, in the order of the specification's table. The screen draws them in this order, failing and passing alike.
+// The seventeen, in the order of the specification's table. The screen draws them in this order, failing and passing alike.
 export const CHECK_IDS = [
 	'transfersBalance',
 	'transactionsCategorised',
@@ -67,7 +67,8 @@ export const CHECK_IDS = [
 	'receiptTrackedHaveState',
 	'noOverduePendingReceipt',
 	'dividendsMatch',
-	'accountBalancesMatch'
+	'accountBalancesMatch',
+	'commissionsMatch'
 ] as const;
 
 export type CheckId = typeof CHECK_IDS[number];
@@ -164,7 +165,7 @@ export interface ChecksOptions {
 	document: LedgerDocument;
 	preferences: Preferences;
 
-	// The six pairings, which checks 1, 4, 5, 6, 7 and 15 report the leftovers of
+	// The seven pairings, which checks 1, 4, 5, 6, 7, 15 and 17 report the leftovers of
 	matching: DerivedMatching;
 
 	translator: SpiccioliTranslator;
@@ -178,7 +179,7 @@ export interface ChecksOptions {
 
 /**
  * How a check writes the records it names: the same way the rest of the application writes them — *Institution · Account*, the
- * amount with its sign, the day in the preferred format. Built once per run, because every one of the sixteen reads it.
+ * amount with its sign, the day in the preferred format. Built once per run, because every one of the seventeen reads it.
  */
 interface CheckNaming {
 	accountName: (accountId: LedgerId) => string;
@@ -490,7 +491,7 @@ const tradeWindowRuns = (context: CheckContext): DescriptionRuns => {
 /**
  * What one check's sentence leaves to a placeholder: the thresholds it states, each read out of the preferences and each
  * carrying the way back to the one that set it. **A check that states none hands back nothing**, and its sentence is one run.
- * @param id Which of the sixteen.
+ * @param id Which of the seventeen.
  * @param context What the check reads.
  * @returns The fragments, by the name the sentence calls each one.
  */
@@ -513,6 +514,7 @@ const descriptionFragments = (id: CheckId, context: CheckContext): Record<string
 		case 'purchasesMatch':
 		case 'salesMatch':
 		case 'dividendsMatch':
+		case 'commissionsMatch':
 			return { window: tradeWindowRuns(context) };
 		case 'pensionFundRevalued':
 			return {
@@ -535,7 +537,7 @@ const descriptionFragments = (id: CheckId, context: CheckContext): Record<string
  * **Every threshold a check states is the preference that set it**, so it is written as its own run and is followed to Settings
  * rather than repeated there in prose. A day count is a plural entry and a window of zero days is its own wording, so “1 days”
  * and “up to 0 days” cannot be written.
- * @param id Which of the sixteen.
+ * @param id Which of the seventeen.
  * @param context What the check reads.
  * @returns The sentence, in runs, keyed for the screen that draws it.
  */
@@ -1273,9 +1275,44 @@ const checkAccountBalancesMatch = (context: CheckContext): CheckOutcome => {
 };
 
 /**
- * The sixteen checks over a file.
+ * Check 17. Every trade that was charged a commission, a purchase or a sale, pairs with a transaction in a role `bank fees`
+ * category for exactly that amount.
+ *
+ * **It is asked one way only**: a bank fee no trade claims is a transfer fee or an account charge as readily as a commission, and
+ * nothing in the file says which it is.
+ * @param context What the check reads.
+ * @returns The result.
+ */
+const checkCommissionsMatch = (context: CheckContext): CheckOutcome => {
+	const { matching, translator, formatter } = context;
+	const { tradeEntry, tickerOf, accountName } = context.naming;
+	const { unmatchedTrades, tradeCount } = matching.commissions;
+	const reach = translator.t('checks.reach.commissions', { count: tradeCount });
+
+	if(unmatchedTrades.length === 0) {
+		return { id: 'commissionsMatch', passed: true, reach, sides: [] };
+	}
+
+	return {
+		id: 'commissionsMatch',
+		passed: false,
+		reach,
+		sides: [ buildSide('trades', undefined, unmatchedTrades.map((trade) => {
+			// What is missing is the commission's row, so the entry states what that row carries
+			return tradeEntry(trade, translator.t('checks.entries.tradeCommission', {
+				date: formatter.storedDate(trade.date),
+				ticker: tickerOf(trade.securityId),
+				account: accountName(trade.accountId),
+				amount: formatter.amount(trade.fees)
+			}));
+		})) ]
+	};
+};
+
+/**
+ * The seventeen checks over a file.
  * @param options Everything a check reads.
- * @returns The sixteen results, always all of them and always in the order of the specification's table.
+ * @returns The seventeen results, always all of them and always in the order of the specification's table.
  */
 export const runChecks = (options: ChecksOptions): CheckResult[] => {
 	const accounts = new Map(options.document.accounts.map((account) => {
@@ -1306,16 +1343,17 @@ export const runChecks = (options: ChecksOptions): CheckResult[] => {
 		checkReceiptTrackedHaveState(context),
 		checkNoOverduePendingReceipt(context),
 		checkDividendsMatch(context),
-		checkAccountBalancesMatch(context)
+		checkAccountBalancesMatch(context),
+		checkCommissionsMatch(context)
 	].map((outcome) => {
 		return { ...outcome, description: describeCheck(outcome.id, context) };
 	});
 };
 
 /**
- * How many of the sixteen are failing, which is what the sidebar badge counts.
+ * How many of the seventeen are failing, which is what the sidebar badge counts.
  * **The badge is a count of failing checks** and never of the records they name between them.
- * @param results The sixteen results.
+ * @param results The seventeen results.
  * @returns How many failed.
  */
 export const countFailingChecks = (results: readonly CheckResult[]): number => {

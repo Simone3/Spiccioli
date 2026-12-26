@@ -44,7 +44,7 @@ src/index.tsx                    mounts React, in StrictMode
           └── TranslationProvider  the translator every component reads wording from (§5)
               └── UnsavedDraftProvider  the guard every departure goes through
                   └── LedgerProvider   the open file: the document, its history, the save state
-                      └── ChecksProvider  the sixteen checks and the six pairings
+                      └── ChecksProvider  the seventeen checks and the seven pairings
                           └── UpdateRunProvider  the update in progress, where one is
                               └── HashRouter
                                   └── ScreenMemoryProvider  what each screen is found showing

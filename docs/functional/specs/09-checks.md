@@ -2,7 +2,7 @@
 
 *[Index](../README.md) · [why it is this way](../why/09-checks.md)*
 
-Sixteen checks. Each passes or names the exact records that made it fail. No tabs.
+Seventeen checks. Each passes or names the exact records that made it fail. No tabs.
 
 ---
 
@@ -24,6 +24,7 @@ Sixteen checks. Each passes or names the exact records that made it fail. No tab
 | 14 | No receipt has been pending too long | Every transaction with `receiptState = pending` is dated **within `receiptPendingMonths` of today** — the transaction's own date, not the moment the state was set. | Each overdue transaction, with its age. |
 | 15 | Dividend transactions match dividends | Every transaction in a role `dividends` category pairs with a Dividend record, and vice versa. **`transaction.amount = amount − taxes`** ([§11.6](11-calculations.md#116-derived-matching)). | Unmatched transactions and unmatched dividends, listed separately. |
 | 16 | Actual balances match transactions | For every account but the `Brokerage` ones, **`openingBalance + Σ transaction amounts = actualBalance`** ([§2](02-domain-model.md)), to the cent. **A pension fund is compared before its exit tax**, which is an estimate of [§11.3](11-calculations.md#113-hypothetical-liquidation) that no fund's statement carries. | Account, the actual balance, the balance the transactions give, and the difference between them. |
+| 17 | Trade commissions match bank fees | Every trade, purchase or sale, whose `fees` are **not zero** pairs one-to-one with a transaction in a role `bank fees` category. **`transaction.amount = − fees`** ([§11.6](11-calculations.md#116-derived-matching)). The reverse is not asked. | Each unmatched trade, with date, security and fees. |
 
 - **Two states only**, pass or fail. There is no warning tier.
 - **Check 8 fails wherever 9 names a sale**, a sale with no purchase before it driving the running quantity below zero. A dividend moves no quantity, so 9 names it alone. No other pair of checks implies one another.
@@ -32,7 +33,7 @@ Sixteen checks. Each passes or names the exact records that made it fail. No tab
 - **Each entry names the exact record and links to it.** Check 5's claim-side entries name a period and which of the three figures it is, and link to the payslips of that year.
 - **A threshold quoted in a check's description is a link to the Settings screen**, where the preference behind it is set ([§10](10-settings.md)).
 - **A failing check lists at most five entries and states the whole count** — *showing 5 of 212* — and the five are the first five **in the ascending ordering of the records themselves**, oldest first: `date ASC, insertionSeq ASC, id ASC` for transactions, trades and dividends ([§5.2](05-transactions.md#52-ordering-and-paging), [§7.2](07-investments.md#72-purchases), [§7.8](07-investments.md#78-dividends)), year, then month, then label for payslips, ticker for securities ([§7.4](07-investments.md#74-securities)), and the order of [§4.1](04-accounts.md#41-accounts) for accounts. **There is no “show all”** and no paging inside a check. **A check with two sides shows five of each**, with its own count on each: checks 4, 5, 6, 7 and 15.
-- **The sixteen are always in the order of the table above**, failing and passing alike.
+- **The seventeen are always in the order of the table above**, failing and passing alike.
 - A passing check **states its reach** (“117 payslips”, “41 purchases”).
 - Checks run **when a file is opened and after every change**, the latter **debounced**: a change schedules a run, and a run in flight is superseded by the next. **There is no manual re-run.** Each pairing buckets one side by amount, so a run stays linear in the size of the file.
 - **The sidebar badge counts failing checks**, never records, and is absent when every check passes. Portfolio carries the banner ([§3.1](03-portfolio.md#31-behaviour)).
@@ -43,6 +44,7 @@ Sixteen checks. Each passes or names the exact records that made it fail. No tab
 - **Checks 4 and 5 set aside an expectation the file could not hold yet.** The file reaches as far as its latest transaction, never past today; a payslip or a contribution period whose window closes after that day is not reported, **unless an unmatched transaction of the other side sits inside the window**, which is a mismatch and is named on both sides. The next import moves the file's reach and the expectation falls due again. Both checks state how many they set aside beside their reach: *18 contributions · 3 not yet recorded*.
 - **Check 11 states that nothing derivable is left in the account.** An oversold position yields no holding ([§2](02-domain-model.md)), so check 11 passes on it while 8 and 9 name the trade.
 - **Check 16 compares the balance as it stands now**, the actual balance carrying no date: any transaction recorded after it was typed fails the check until it is typed again, and one nobody has typed yet is compared as the zero it is ([§4.3](04-accounts.md#43-creating-and-editing)). **The difference it states is the actual balance less the derived one**: a positive one is money the transactions are missing, a negative one money they have too much of. The entry links to the account, nothing in the file saying which record is wrong.
+- **Check 17 asks one way only.** A `bank fees` transaction no trade claims is never named: a transfer fee, an account charge or a card fee is one too, and nothing in the file says which it is. **A trade whose `fees` are zero is not a claim**: it expects no transaction and is not counted in the check's reach.
 
 ### Deliberately not implemented
 

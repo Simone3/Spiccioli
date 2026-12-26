@@ -22,14 +22,14 @@ import type {
 import type { Preferences } from 'src/types/PreferencesTypes';
 
 /**
- * The six pairings of [§11.6], and the one walk all of them are made of.
+ * The seven pairings of [§11.6], and the one walk all of them are made of.
  *
  * **Nothing here is stored.** Matching is recomputed from the file every time, and the pairs it produces are what the *Matched*
- * columns name and what checks 1, 4, 5, 6, 7 and 15 report the leftovers of.
+ * columns name and what checks 1, 4, 5, 6, 7, 15 and 17 report the leftovers of.
  *
  * **No matcher compares absolute values.** Each pairing states whether its two figures are equal or exactly opposite and
- * compares them as they stand: opposite for a transfer's two legs and for a purchase against its trade, equal for a sale, a
- * dividend, a salary payment and a pension credit.
+ * compares them as they stand: opposite for a transfer's two legs, for a purchase against its trade and for a commission against
+ * the fees of its trade, equal for a sale, a dividend, a salary payment and a pension credit.
  *
  * **Every one of them is one-to-one and every one of them states its order.** The side being matched *from* is walked in the
  * ascending ordering of its own records — `date ASC, insertionSeq ASC, id ASC` for transactions, trades and dividends, year then month then label
@@ -137,6 +137,20 @@ export interface TradeMatching {
 	unmatchedTransactions: Transaction[];
 }
 
+/**
+ * The trades that were charged a commission, of either kind, against the transactions that carry it.
+ *
+ * **Only the trades left over are held.** A `bank fees` transaction no trade claims is a transfer fee or an account charge as
+ * readily as a commission, and nothing in the file says which, so there is no second side to report.
+ */
+export interface CommissionMatching {
+	tradeByTransaction: Map<LedgerId, LedgerId>;
+	unmatchedTrades: Trade[];
+
+	// How many trades carry a commission at all, which is what the check states it examined
+	tradeCount: number;
+}
+
 /** The dividends against the transactions that credited them. */
 export interface DividendMatching {
 	transactionByDividend: Map<LedgerId, LedgerId>;
@@ -193,11 +207,12 @@ export interface PensionMatching {
 	unmatchedTransactions: Transaction[];
 }
 
-/** Everything the six matchers derived, which is what the checks report on and what the *Matched* columns name. */
+/** Everything the seven matchers derived, which is what the checks report on and what the *Matched* columns name. */
 export interface DerivedMatching {
 	transfers: TransferMatching;
 	purchases: TradeMatching;
 	sales: TradeMatching;
+	commissions: CommissionMatching;
 	dividends: DividendMatching;
 	salaries: SalaryMatching;
 	pension: PensionMatching;
@@ -490,6 +505,31 @@ const transactionsInRole = (document: LedgerDocument, role: Category['role']): T
 };
 
 /**
+ * Builds the question the pairings against a brokerage account ask of a transaction: whether it sits at the same institution.
+ *
+ * **The two sides sit in different accounts by construction**, the record in a brokerage account and the money in a cash one, so
+ * these pairings key off the institution the accounts share. A `Cash` account is the only one that can lack an institution, and it
+ * therefore never pairs.
+ * @param document The ledger.
+ * @returns Whether the account given and the candidate transaction's own share an institution.
+ */
+const institutionSharedBy = (document: LedgerDocument): (accountId: LedgerId, candidate: MatchCandidate) => boolean => {
+	const institutionByAccount = new Map(document.accounts.map((account) => {
+		return [ account.id, account.institutionId ];
+	}));
+	const accountByTransaction = new Map(document.transactions.map((transaction) => {
+		return [ transaction.id, transaction.accountId ];
+	}));
+
+	return (accountId, candidate) => {
+		const institutionId = institutionByAccount.get(accountId) ?? null;
+		const transactionAccountId = accountByTransaction.get(candidate.id);
+
+		return institutionId !== null && transactionAccountId !== undefined && institutionByAccount.get(transactionAccountId) === institutionId;
+	};
+};
+
+/**
  * Pairs the two legs of every internal transfer: exactly opposite amounts, different accounts, and the receiving leg dated
  * inside the window either side of the sending one.
  *
@@ -572,9 +612,7 @@ export const matchInternalTransfers = (document: LedgerDocument, window: Transfe
  * **What is compared is the trade without its commission**, a commission always being its own transaction in a role `bank fees`
  * category and never part of the line the institution prints for the trade itself.
  *
- * **The two sides sit in different accounts by construction**, the trade in a brokerage account and the money in a cash one, so
- * the pairing keys off the institution they share. A `Cash` account is the only one that can lack an institution, and it
- * therefore never pairs.
+ * The two accounts have to share an institution, the trade sitting in a brokerage account and the money in a cash one.
  * @param document The ledger.
  * @param kind Which of the two tables is being paired.
  * @param windowDays How many days after the trade the transaction may be dated. Zero is same day only.
@@ -586,16 +624,7 @@ export const matchTradesToTransactions = (document: LedgerDocument, kind: TradeK
 	}));
 
 	const transactions = transactionsInRole(document, kind === 'purchase' ? 'securities-purchase' : 'securities-sale');
-	const accounts = new Map(document.accounts.map((account) => {
-		return [ account.id, account ];
-	}));
-	const transactionsById = new Map(transactions.map((transaction) => {
-		return [ transaction.id, transaction ];
-	}));
-
-	const institutionOf = (accountId: LedgerId): LedgerId | null => {
-		return accounts.get(accountId)?.institutionId ?? null;
-	};
+	const sharesInstitution = institutionSharedBy(document);
 
 	const { matches, unmatchedClaims, unmatchedCandidateIds } = runOneToOneMatching<Trade>({
 		claims: trades,
@@ -610,10 +639,7 @@ export const matchTradesToTransactions = (document: LedgerDocument, kind: TradeK
 			return { fromDate: trade.date, toDate: addDaysToIsoDate(trade.date, windowDays) };
 		},
 		accepts: (trade, candidate) => {
-			const transaction = transactionsById.get(candidate.id);
-			const institutionId = institutionOf(trade.accountId);
-
-			return institutionId !== null && transaction !== undefined && institutionOf(transaction.accountId) === institutionId;
+			return sharesInstitution(trade.accountId, candidate);
 		}
 	});
 
@@ -634,6 +660,49 @@ export const matchTradesToTransactions = (document: LedgerDocument, kind: TradeK
 };
 
 /**
+ * Pairs the commission of every trade against the `bank fees` transaction that carries it, on the trade pairing's own terms.
+ *
+ * **Purchases and sales are walked together**, both looking among the same transactions: walked apart, a purchase and a sale of
+ * one day charged the same commission would each claim the one row there is. **A trade with no fees is not a claim**, expecting no
+ * transaction, and takes no part in the walk.
+ * @param document The ledger.
+ * @param windowDays How many days after the trade the transaction may be dated. Zero is same day only.
+ * @returns The pairs, and the trades left over.
+ */
+export const matchCommissionsToTransactions = (document: LedgerDocument, windowDays: number): CommissionMatching => {
+	const trades = sortTrades(document.trades.filter((trade) => {
+		return trade.fees !== 0;
+	}));
+
+	const sharesInstitution = institutionSharedBy(document);
+
+	const { matches, unmatchedClaims } = runOneToOneMatching<Trade>({
+		claims: trades,
+		candidates: transactionsInRole(document, 'bank-fees').map(toCandidate),
+		keyOf: (trade) => {
+			return trade.id;
+		},
+		amountOf: (trade) => {
+			return -trade.fees;
+		},
+		windowOf: (trade) => {
+			return { fromDate: trade.date, toDate: addDaysToIsoDate(trade.date, windowDays) };
+		},
+		accepts: (trade, candidate) => {
+			return sharesInstitution(trade.accountId, candidate);
+		}
+	});
+
+	const tradeByTransaction = new Map<LedgerId, LedgerId>();
+
+	for(const [ tradeId, transactionId ] of matches) {
+		tradeByTransaction.set(transactionId, tradeId);
+	}
+
+	return { tradeByTransaction, unmatchedTrades: unmatchedClaims, tradeCount: trades.length };
+};
+
+/**
  * Pairs the dividends against the transactions that credited them: the trade pairing, with a dividend in the trade's place.
  *
  * **The dividend leads**, the broker booking it before the institution credits it, so the window runs forwards from its date by the
@@ -647,16 +716,7 @@ export const matchTradesToTransactions = (document: LedgerDocument, kind: TradeK
 export const matchDividendsToTransactions = (document: LedgerDocument, windowDays: number): DividendMatching => {
 	const dividends = sortDividends(document.dividends);
 	const transactions = transactionsInRole(document, 'dividends');
-	const accounts = new Map(document.accounts.map((account) => {
-		return [ account.id, account ];
-	}));
-	const transactionsById = new Map(transactions.map((transaction) => {
-		return [ transaction.id, transaction ];
-	}));
-
-	const institutionOf = (accountId: LedgerId): LedgerId | null => {
-		return accounts.get(accountId)?.institutionId ?? null;
-	};
+	const sharesInstitution = institutionSharedBy(document);
 
 	const { matches, unmatchedClaims, unmatchedCandidateIds } = runOneToOneMatching<Dividend>({
 		claims: dividends,
@@ -671,10 +731,7 @@ export const matchDividendsToTransactions = (document: LedgerDocument, windowDay
 			return { fromDate: dividend.date, toDate: addDaysToIsoDate(dividend.date, windowDays) };
 		},
 		accepts: (dividend, candidate) => {
-			const transaction = transactionsById.get(candidate.id);
-			const institutionId = institutionOf(dividend.accountId);
-
-			return institutionId !== null && transaction !== undefined && institutionOf(transaction.accountId) === institutionId;
+			return sharesInstitution(dividend.accountId, candidate);
 		}
 	});
 
@@ -931,11 +988,11 @@ export const matchPensionContributions = (document: LedgerDocument, months: numb
 };
 
 /**
- * Runs all six pairings over a file.
+ * Runs all seven pairings over a file.
  * @param options What is being matched.
  * @param options.document The ledger.
  * @param options.preferences The two windows, which are preferences.
- * @returns Everything the six matchers derived.
+ * @returns Everything the seven matchers derived.
  */
 export const deriveMatching = ({ document, preferences }: MatchingOptions): DerivedMatching => {
 	return {
@@ -945,6 +1002,7 @@ export const deriveMatching = ({ document, preferences }: MatchingOptions): Deri
 		}),
 		purchases: matchTradesToTransactions(document, 'purchase', preferences.tradeMatchWindowDays),
 		sales: matchTradesToTransactions(document, 'sale', preferences.tradeMatchWindowDays),
+		commissions: matchCommissionsToTransactions(document, preferences.tradeMatchWindowDays),
 		dividends: matchDividendsToTransactions(document, preferences.tradeMatchWindowDays),
 		salaries: matchPayslipsToSalaries(document),
 		pension: matchPensionContributions(document, preferences.pensionContributionMonths, preferences.pensionContributionDelayMonths)
@@ -961,14 +1019,14 @@ export interface MatchedNamesOptions {
 
 /**
  * What the *Matched* column of [§5.1] names on each transaction, which is the counterpart of **every** kind of pairing there is:
- * the counterpart account for a paired internal transfer, the security for a trade-matched securities transaction and for a
- * dividend-matched one, the payslip
+ * the counterpart account for a paired internal transfer, the security for a trade-matched securities transaction, for the
+ * commission of a trade and for a dividend-matched one, the payslip
  * — its month and its label — for a salary payment, and the contribution period — its months — for a pension credit.
  *
  * A transaction with no entry here is one nothing paired with, and its cell reads an em dash.
  * @param options What was matched, and the wording it is written with.
  * @param options.document The ledger.
- * @param options.matching The six pairings.
+ * @param options.matching The seven pairings.
  * @param options.translator The wording.
  * @returns One entry per paired transaction.
  */
@@ -1001,7 +1059,7 @@ export const describeMatchedTransactions = ({ document, matching, translator }: 
 		}
 	}
 
-	for(const side of [ matching.purchases, matching.sales ]) {
+	for(const side of [ matching.purchases, matching.sales, matching.commissions ]) {
 		for(const [ transactionId, tradeId ] of side.tradeByTransaction) {
 			const trade = trades.get(tradeId);
 			const ticker = trade ? securities.get(trade.securityId) : undefined;
@@ -1034,9 +1092,10 @@ export const describeMatchedTransactions = ({ document, matching, translator }: 
 
 /**
  * The date of the transaction each trade was paired with, which is what the *Matched* column of [§7.2] shows.
- * A trade with no entry here is what checks 6 and 7 report, and its cell reads an em dash.
+ * A trade with no entry here is what checks 6 and 7 report, and its cell reads an em dash. **The commission's own transaction is
+ * never the one named**, being check 17's.
  * @param document The ledger.
- * @param matching The six pairings.
+ * @param matching The seven pairings.
  * @returns One stored day per paired trade.
  */
 export const matchedTradeDates = (document: LedgerDocument, matching: DerivedMatching): Map<LedgerId, IsoDate> => {
@@ -1063,7 +1122,7 @@ export const matchedTradeDates = (document: LedgerDocument, matching: DerivedMat
  * The date of the transaction each dividend was paired with, which is what the *Matched* column of [§7.8] shows.
  * A dividend with no entry here is what check 15 reports, and its cell reads an em dash.
  * @param document The ledger.
- * @param matching The six pairings.
+ * @param matching The seven pairings.
  * @returns One stored day per paired dividend.
  */
 export const matchedDividendDates = (document: LedgerDocument, matching: DerivedMatching): Map<LedgerId, IsoDate> => {

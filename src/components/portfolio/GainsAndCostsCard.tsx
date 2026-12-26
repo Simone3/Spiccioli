@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import { Link } from 'react-router';
+import { HintNote } from 'src/components/common/HintNote';
 import { APP_ROUTES } from 'src/components/shell/AppRoutes';
 import { useFormatter } from 'src/contexts/PreferencesContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
@@ -50,7 +51,10 @@ export const GainsAndCostsCard = ({ gains }: GainsAndCostsCardProps): ReactEleme
 				{GAINS_AND_COSTS_LINES.map((line) => {
 					return (
 						<div key={line} className='portfolio-screen-figure'>
-							<dt>{t(`portfolio.gains.lines.${line}`)}</dt>
+							<dt>
+								{t(`portfolio.gains.lines.${line}`)}
+								{line === 'bank-fees' && <HintNote align='left'>{t('portfolio.gains.bankFeesNote')}</HintNote>}
+							</dt>
 							<dd>{signedAmount(gains.lineTotals[line])}</dd>
 						</div>
 					);

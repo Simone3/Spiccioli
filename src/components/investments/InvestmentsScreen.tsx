@@ -139,7 +139,7 @@ export const InvestmentsScreen = (): ReactElement => {
 	const { preferences } = usePreferences();
 	const { document, updateDocument } = useLedger();
 
-	// The six pairings, derived by the checks run, of which this screen reads the three that name a trade's or a dividend's transaction
+	// The seven pairings, derived by the checks run, of which this screen reads the three that name a trade's or a dividend's transaction
 	const { matching: pairings } = useChecks();
 
 	// The tab, the three filter sets, the five sorts and the two selections are what the screen is found showing when it is come back to ([§12.2])

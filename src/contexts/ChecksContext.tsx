@@ -9,7 +9,7 @@ import { deriveMatching, type DerivedMatching } from 'src/logic/checks/Matching'
 import type { LedgerDocument } from 'src/types/LedgerTypes';
 
 /**
- * The one place the sixteen checks are run, and the one place the six pairings are derived.
+ * The one place the seventeen checks are run, and the one place the seven pairings are derived.
  *
  * **They run at startup and after every change, debounced**: a change schedules a run rather than performing one, and a run
  * already scheduled is superseded by the next. Typing in a cell produces one run when the typing stops, not one per keystroke.
@@ -25,13 +25,13 @@ import type { LedgerDocument } from 'src/types/LedgerTypes';
 
 export interface ChecksContextValue {
 
-	// The sixteen, always all of them and always in the order of the specification's table. Undefined before the first run.
+	// The seventeen, always all of them and always in the order of the specification's table. Undefined before the first run.
 	results: readonly CheckResult[] | undefined;
 
 	// A count of failing checks, never of the records they name between them. Zero until the first run has landed.
 	failingCount: number;
 
-	// The six pairings, which the four *Matched* columns read. Undefined before the first run and while no file is open.
+	// The seven pairings, which the four *Matched* columns read. Undefined before the first run and while no file is open.
 	matching: DerivedMatching | undefined;
 
 	// The file the results above describe, which is behind the open one until the run a change scheduled has landed
@@ -121,7 +121,7 @@ export const ChecksProvider = ({ children }: { children: ReactNode }): ReactElem
 
 /**
  * Reads the checks.
- * @returns The sixteen results, how many are failing, and the pairings they were computed from.
+ * @returns The seventeen results, how many are failing, and the pairings they were computed from.
  */
 export const useChecks = (): ChecksContextValue => {
 	const value = useContext(ChecksContext);

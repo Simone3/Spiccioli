@@ -25,7 +25,7 @@ import type { UpdateProgress } from 'src/logic/update/UpdateSteps';
 
 export interface SidebarProps {
 
-	// How many of the sixteen checks are failing, never how many records they name between them. Nothing at all is shown when
+	// How many of the seventeen checks are failing, never how many records they name between them. Nothing at all is shown when
 	// every check passes.
 	failingCheckCount: number;
 

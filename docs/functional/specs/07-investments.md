@@ -28,7 +28,7 @@ Five tabs: Holdings, Securities, Purchases, Sales, Dividends. Holdings is entire
 - **Account** is the brokerage account the security sits in, written *Institution · Account* ([§4](04-accounts.md)). The cash moved through a different account, and pairing the two is [§11.6](11-calculations.md#116-derived-matching).
 - **Taxes** is the tax charged on the purchase itself, entered from the trade confirmation and zero on most purchases ([§2](02-domain-model.md)).
 - **Total cost** is `qty × price + taxes + fees`: what the position cost, and what the cost basis is built on ([§11.1](11-calculations.md#111-weighted-average-cost)). **It is not the figure check 6 pairs**, which is `qty × price + taxes`, the commission being a `bank fees` transaction of its own ([§11.6](11-calculations.md#116-derived-matching)).
-- **Matched** shows the date of the transaction the application paired the trade with ([§11.6](11-calculations.md#116-derived-matching)). A dash is what check 6 reports.
+- **Matched** shows the date of the transaction the application paired the trade with ([§11.6](11-calculations.md#116-derived-matching)). A dash is what check 6 reports. **It is the transaction that settled the trade and never the commission's**, which check 17 answers for.
 - Recording a trade **does not** create a transaction.
 - **Trades may also arrive from a broker's export**, through *Import from broker…* in this tab's heading ([§7.7](#77-importing-from-a-broker)).
 - **Ordering is the transactions list's** ([§5.2](05-transactions.md#52-ordering-and-paging)): newest first on `date`, `insertionSeq`, `id`, sortable by any column, each tab keeping its own sort, and read ascending by everything else. No paging.
@@ -186,7 +186,7 @@ Five tabs: Holdings, Securities, Purchases, Sales, Dividends. Holdings is entire
 
 - **Trades are written in date order, and in the order the file has them within a day**, taking consecutive `insertionSeq` values ([§2](02-domain-model.md)); **dividends the same way, on their own count**.
 - **The screen lands on the tab the import was opened from**, which is Purchases when a step of an update opened it ([§17.2](17-update.md#a-brokerage-account)), filtered to the account imported into and to the days of the records written, and to nothing else — the tab's filters are replaced rather than added to ([§12.2](12-storage.md#122-the-menu-bar-and-which-file-is-open)).
-- **Checks 6, 7 and 15 name the new records until the cash side is imported** ([§9](09-checks.md)).
+- **Checks 6, 7, 15 and 17 name the new records until the cash side is imported** ([§9](09-checks.md)).
 - **The file is read and not kept.** Its path is written to the log and its contents never are ([§12](12-storage.md)), and a record that arrived this way is indistinguishable from one typed on the form. Nothing about the import is remembered but the folder its file chooser opens in, on the rule of [§5.7](05-transactions.md#57-bulk-import); each of the three imports keeps a folder of its own.
 
 ## 7.8 Dividends

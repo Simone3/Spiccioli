@@ -301,6 +301,28 @@ describe('gains and costs', () => {
 		expect(cents(gains.total)).toBe(5550);
 	});
 
+	test('leaves the commissions of the trades out of the bank fees, whichever kind of trade they were charged on', () => {
+		const document = portfolioDocument({
+			accounts: [ currentAccount(), brokerageAccount() ],
+			trades: [
+				makeTrade({ id: 'bought', securityId: 'swda', accountId: 'dossier', date: '2026-01-05', quantity: 10 * QUANTITY_UNITS, unitPrice: 1000 * UNITS, fees: 500 }),
+				makeTrade({ id: 'sold', kind: 'sale', securityId: 'swda', accountId: 'dossier', date: '2026-02-05', quantity: 10 * QUANTITY_UNITS, unitPrice: 1100 * UNITS, fees: 700, insertionSeq: 2 })
+			],
+			transactions: [
+				makeTransaction({ id: 'buying', accountId: 'current', categoryId: 'bank-fees', amount: -500 }),
+				makeTransaction({ id: 'selling', accountId: 'current', categoryId: 'bank-fees', amount: -700 }),
+				makeTransaction({ id: 'transfer', accountId: 'current', categoryId: 'bank-fees', amount: -100 })
+			]
+		});
+
+		const gains = deriveGainsAndCosts({ document, walk: walkPositions(document.trades) });
+
+		// 1.000,00 of price movement less the 12,00 of commissions, which are taken here and nowhere else
+		expect(gains.lineTotals['bank-fees']).toBe(-100);
+		expect(cents(gains.realisedGain)).toBe(98800);
+		expect(cents(gains.total)).toBe(98700);
+	});
+
 	test('leaves an oversold sale out of the realised gain and out of the total, and says how many', () => {
 		const document = portfolioDocument({
 			accounts: [ brokerageAccount() ],

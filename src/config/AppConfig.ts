@@ -172,7 +172,7 @@ export const PORTFOLIO_CONFIG = {
 	minimumRowsPerTypeListColumn: 3
 } as const;
 
-// The sixteen checks: how often a change is allowed to start a run, and how many records one failing check names before it
+// The seventeen checks: how often a change is allowed to start a run, and how many records one failing check names before it
 // states the whole count instead, which is the five of [§9]. The functional analysis does not fix the first.
 export const CHECKS_CONFIG = {
 	debounceMs: 400,

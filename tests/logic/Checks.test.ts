@@ -20,8 +20,8 @@ import type { LedgerDocument } from 'src/types/LedgerTypes';
 import type { Preferences } from 'src/types/PreferencesTypes';
 
 /**
- * The sixteen checks. A check is exercised through the whole run rather than on its own, because what the specification fixes is
- * as much about the other fifteen staying quiet as about the one that fires.
+ * The seventeen checks. A check is exercised through the whole run rather than on its own, because what the specification fixes is
+ * as much about the other sixteen staying quiet as about the one that fires.
  *
  * **Today is passed in**, so every age here is a fact about the file rather than about the day the suite runs.
  */
@@ -69,7 +69,7 @@ const failingIds = (results: readonly CheckResult[]): CheckId[] => {
 };
 
 describe('the run as a whole', () => {
-	it('returns all sixteen, in the order of the specification, on a file with nothing in it', () => {
+	it('returns all seventeen, in the order of the specification, on a file with nothing in it', () => {
 		const results = run({});
 
 		expect(results.map((result) => {
@@ -604,6 +604,40 @@ describe('check 16 — actual balances match transactions', () => {
 
 		expect(result.reach).toBe('1 balance');
 		expect(result.sides[0].total).toBe(1);
+	});
+});
+
+describe('check 17 — trade commissions match bank fees', () => {
+	const records = {
+		institutions: [ makeInstitution() ],
+		accounts: [ makeAccount(), makeAccount({ id: 'account-2', name: 'Titoli', type: 'brokerage', openingBalance: 0 }) ],
+		securities: [ makeSecurity() ],
+		trades: [ makeTrade() ]
+	};
+
+	const commission = makeTransaction({ id: 'commission', date: '2026-08-08', amount: -295, categoryId: 'bank-fees' });
+
+	it('passes where the commission is a bank fee of its own, and never names a bank fee no trade claims', () => {
+		const transferFee = makeTransaction({ id: 'transfer-fee', date: '2026-08-08', amount: -100, categoryId: 'bank-fees', insertionSeq: 2 });
+		const result = check(run({ ...records, transactions: [ commission, transferFee ] }), 'commissionsMatch');
+
+		expect(result.passed).toBe(true);
+		expect(result.reach).toBe('1 commission');
+	});
+
+	it('names the trade whose commission was never recorded, with the figure that is missing, and links to it', () => {
+		const result = check(run(records), 'commissionsMatch');
+
+		expect(result.passed).toBe(false);
+		expect(result.sides).toHaveLength(1);
+		expect(result.sides[0].entries[0].text).toContain('€ 2,95 commission');
+		expect(result.sides[0].entries[0].link).toEqual({
+			screen: 'trades',
+			kind: 'purchase',
+			securityId: 'security-1',
+			accountId: 'account-2',
+			date: '2026-08-08'
+		});
 	});
 });
 

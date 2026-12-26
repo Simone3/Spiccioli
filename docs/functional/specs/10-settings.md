@@ -19,7 +19,7 @@ Preferences, and nothing else. Reference data lives on the screen that consumes 
 | receiptPendingMonths | integer ≥ 1 | 3 | Check 14 |
 | transferMatchWindowDays | integer 0 – 31 | 5 | [§11.6](11-calculations.md#116-derived-matching), check 1. How far **after** the sending leg the receiving one may be dated |
 | transferMatchBackwardDays | integer 0 – 31 | 3 | [§11.6](11-calculations.md#116-derived-matching), check 1. How far **before** it the receiving leg may be dated, two banks dating one movement differently; **0 is the forward-only rule** |
-| tradeMatchWindowDays | integer 0 – 31 | 5 | [§11.6](11-calculations.md#116-derived-matching), checks 6, 7 and 15. How far after the trade or dividend the transaction may be dated |
+| tradeMatchWindowDays | integer 0 – 31 | 5 | [§11.6](11-calculations.md#116-derived-matching), checks 6, 7, 15 and 17. How far after the trade or dividend the transaction may be dated |
 | pensionContributionMonths | 1 · 2 · 3 · 4 · 6 · 12 | 1 | [§11.6](11-calculations.md#116-derived-matching), check 5. **How many months of payslips one credit into the fund covers.** 1 is a fund crediting every month, 3 one crediting every quarter — against January + February + March added together. The values are the divisors of 12, so a period never straddles a year end |
 | pensionContributionDelayMonths | integer 1 – 12 | 1 | [§11.6](11-calculations.md#116-derived-matching), check 5. **How many months after a contribution period ends its credit may still be dated.** 1 is the month after the period and no later, so a quarter of July to September is expected by 31 October; 2 gives it until 30 November |
 | backupCount | integer 1 – 100 | 10 | [§12](12-storage.md) |

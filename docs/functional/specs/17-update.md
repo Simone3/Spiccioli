@@ -58,7 +58,7 @@ Two sub-steps, numbered, both on screen for as long as the step is open. **Neith
 | Payslips | How many salary transactions check 4 could pair with no payslip | *Import payslip*, on the contract the Salaries screen opens on by itself ([§8.1](08-salaries.md#81-payslips)) | There are none |
 | Categories | How many transactions have no category | Transactions, filtered to *Uncategorised* ([§5.3](05-transactions.md#53-filters)) | Check 2 passes |
 | Receipts | How many transactions check 13 names | Transactions, filtered to *N/A (missing)* ([§5.3](05-transactions.md#53-filters)) | Check 13 passes |
-| Checks | How many checks fail | Checks ([§9](09-checks.md)) | All sixteen pass |
+| Checks | How many checks fail | Checks ([§9](09-checks.md)) | All seventeen pass |
 
 - **Payslips, Categories, Receipts and Checks are never done before every cash account has been dealt with** — a balance saved in this update, matching or not, or the step skipped. Until then Categories and Receipts say that nothing has arrived yet in place of a count of zero. Prices depends on no account and can be done from the start.
 - **The counts are over the whole file**, not over what the update brought in: they are the checks' own.

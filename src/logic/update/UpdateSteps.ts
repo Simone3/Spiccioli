@@ -280,7 +280,7 @@ const holdsAnySecurity = (document: LedgerDocument): boolean => {
  * @param options What they are read from.
  * @param options.run The update.
  * @param options.document The ledger as it stands.
- * @param options.results The sixteen checks over it.
+ * @param options.results The seventeen checks over it.
  * @param options.matching The pairings the checks were computed from.
  * @returns One step per open account, then the ones that follow.
  */
