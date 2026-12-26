@@ -20,6 +20,21 @@ module.exports = {
 		// is unambiguously ours.
 		appBundleId: 'io.github.simone3.spiccioli',
 		appCategoryType: 'public.app-category.finance',
+
+		// Electron arrives signed ad hoc, and the packager breaks that signature by renaming the application and its helpers and rewriting
+		// their "Info.plist". This signs the finished bundle again, still ad hoc ("-"): there is no certificate to look up, hence no
+		// validation of the identity, and macOS still blocks a download of it. Only a macOS build reads this.
+		//
+		// **The hardened runtime has to stay off.** It is on by default, and with an ad hoc signature it refuses to load Electron's own
+		// framework, so the application would crash at launch.
+		osxSign: {
+			identity: '-',
+			identityValidation: false,
+			optionsForFile: () => {
+				return { hardenedRuntime: false };
+			}
+		},
+
 		ignore: [
 			// **What goes in is named, and everything else stays out**, so that a file added to the repository is not shipped by being
 			// forgotten here: the two bundles, the manifest that says which one to start, and the license. The icons are read from the
