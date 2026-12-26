@@ -1,0 +1,91 @@
+src/logic/update/UpdateSteps.ts
+  s_e666a4b833bccf::t_bb6d77c28c5bab 283
+tests/logic/Matching.test.ts
+  s_e666a4b833bccf::t_bb6d77c28c5bab 36
+  s_e666a4b833bccf::t_d4572ea44ec513 17,428-483,909-916,927,929-930
+docs/functional/specs/10-settings.md
+  s_e666a4b833bccf::t_abdaeb2f8bac20 22
+tests/logic/Returns.test.ts
+  s_e666a4b833bccf::t_d4572ea44ec513 2-3,5-6,545-583
+  s_e666a4b833bccf::t_bec2624c85a288 584-585
+docs/technical/01-architecture.md
+  s_e666a4b833bccf::t_bb6d77c28c5bab 47
+src/config/AppConfig.ts
+  s_e666a4b833bccf::t_bb6d77c28c5bab 175
+src/i18n/lang/en.ts
+  s_e666a4b833bccf::t_bb6d77c28c5bab 184,189,2526,2545,2611-2614,2646,2732-2735,2771-2772
+  s_e666a4b833bccf::t_76af1df20834c0 2773
+src/logic/checks/Matching.ts
+  s_e666a4b833bccf::t_7033475dde71da 516
+  s_e666a4b833bccf::t_bb6d77c28c5bab 25,28,31-32,140-153,210,215,507-515,517-531,615,627,642,662-704,719,734,991,995,1005,1022-1023,1029,1062,1095-1096,1098,1125
+docs/functional/specs/07-investments.md
+  s_e666a4b833bccf::t_abdaeb2f8bac20 31,189
+docs/functional/why/11-calculations.md
+  s_e666a4b833bccf::t_abdaeb2f8bac20 45
+tests/components/ChecksScreen.test.tsx
+  s_e666a4b833bccf::t_bb6d77c28c5bab 29,32,49
+docs/functional/specs/11-calculations.md
+  s_e666a4b833bccf::t_abdaeb2f8bac20 141,165-166
+docs/functional/specs/15-out-of-scope.md
+  s_e666a4b833bccf::t_abdaeb2f8bac20 37
+src/components/transactions/TransactionsScreen.tsx
+  s_e666a4b833bccf::t_bb6d77c28c5bab 78
+docs/functional/why/09-checks.md
+  s_e666a4b833bccf::t_abdaeb2f8bac20 14-15
+  s_e666a4b833bccf::t_8adf9f8340c0f7 21
+docs/functional/why/03-portfolio.md
+  s_e666a4b833bccf::t_abdaeb2f8bac20 24-25
+src/components/shell/Sidebar.tsx
+  s_e666a4b833bccf::t_bb6d77c28c5bab 28
+docs/functional/specs/17-update.md
+  s_e666a4b833bccf::t_abdaeb2f8bac20 61
+tests/logic/NetWorth.test.ts
+  s_e666a4b833bccf::t_d4572ea44ec513 304-325
+docs/functional/specs/03-portfolio.md
+  s_e666a4b833bccf::t_abdaeb2f8bac20 27-28,30,33
+src/contexts/ChecksContext.tsx
+  s_e666a4b833bccf::t_bb6d77c28c5bab 12,28,34,124
+src/components/investments/InvestmentsScreen.tsx
+  s_e666a4b833bccf::t_bb6d77c28c5bab 142
+src/logic/portfolio/GainsAndCosts.ts
+  s_e666a4b833bccf::t_bb6d77c28c5bab 17-21,51-52,110-112
+  s_e666a4b833bccf::t_a6f11e2538063a 113-114
+tests/logic/Checks.test.ts
+  s_e666a4b833bccf::t_d4572ea44ec513 610-643
+  s_e666a4b833bccf::t_bb6d77c28c5bab 23-24,72
+docs/technical/02-repository-map.md
+  s_e666a4b833bccf::t_bb6d77c28c5bab 127-128
+src/logic/checks/Checks.ts
+  s_e666a4b833bccf::t_bb6d77c28c5bab 29,53,70-71,168,182,494,517,540,1278-1313,1315,1346-1347,1354,1356
+src/components/checks/ChecksScreen.tsx
+  s_e666a4b833bccf::t_bb6d77c28c5bab 10
+src/components/portfolio/GainsAndCostsCard.tsx
+  s_e666a4b833bccf::t_18b9a83cc3ceb6 3
+  s_e666a4b833bccf::t_bb6d77c28c5bab 54-57
+docs/functional/specs/05-transactions.md
+  s_e666a4b833bccf::t_abdaeb2f8bac20 13
+docs/functional/specs/09-checks.md
+  s_e666a4b833bccf::t_8adf9f8340c0f7 47
+  s_e666a4b833bccf::t_abdaeb2f8bac20 5,27,36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "c9d312c29b87423eff419ad6c4ed2fd3df8f6bff",
+  "prompts": {},
+  "humans": {
+    "h_08e8a5184a38af": {
+      "author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_e666a4b833bccf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c7b7612a-6306-4b01-a544-a978f07d8d0a",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Simone Graziussi <simone.graziussi@gmail.com>"
+    }
+  }
+}
