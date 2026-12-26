@@ -268,6 +268,7 @@ export const AccountForm = ({ account, onSave, onCancel }: AccountFormProps): Re
 					value={notes}
 					label={t('accounts.form.notes')}
 					placeholder={t('form.optional')}
+					multiline
 					onChange={setNotes}/>
 			</FormField>
 		</FormDialog>

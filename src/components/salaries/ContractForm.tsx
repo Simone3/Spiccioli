@@ -239,6 +239,7 @@ export const ContractForm = ({ contract, onSave, onCancel }: ContractFormProps):
 					value={notes}
 					label={t('contracts.form.notes')}
 					placeholder={t('form.optional')}
+					multiline
 					onChange={setNotes}/>
 			</FormField>
 		</FormDialog>

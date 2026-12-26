@@ -1,5 +1,5 @@
 import 'src/components/common/TextField.css';
-import { useId, type ReactElement } from 'react';
+import { useId, type ChangeEvent, type ReactElement } from 'react';
 
 /**
  * The one text field: a name, a description, a note.
@@ -12,6 +12,9 @@ import { useId, type ReactElement } from 'react';
  * caller's**, this being the field whose emptiness only the form can judge — what a name being taken means, what a description
  * trimming to nothing means. `onBlur` is what the form marks a required field as left on, so that it states what it needs on
  * the one rule every required field in the application states it on.
+ *
+ * **A note is the one text with lines in it**, so its field takes `multiline`: Enter breaks the line, and the field grows with
+ * what is written until it is tall enough to scroll instead.
  */
 
 export interface TextFieldProps {
@@ -22,6 +25,9 @@ export interface TextFieldProps {
 	label: string;
 	placeholder?: string;
 	disabled?: boolean;
+
+	// Whether the text can hold line breaks, which only a note does
+	multiline?: boolean;
 
 	// Set by the caller when the value in the field is one the form cannot save
 	refusal?: string;
@@ -38,29 +44,34 @@ export interface TextFieldProps {
  * @param props.label What the control is called.
  * @param props.placeholder What it shows while it is empty.
  * @param props.disabled Whether it can be typed into.
+ * @param props.multiline Whether the text can hold line breaks.
  * @param props.refusal Why what it holds cannot be saved, where it cannot.
  * @param props.onBlur What leaving the field does, where the form marks it.
  * @returns The field.
  */
-export const TextField = ({ value, onChange, label, placeholder, disabled = false, refusal, onBlur }: TextFieldProps): ReactElement => {
+export const TextField = ({ value, onChange, label, placeholder, disabled = false, multiline = false, refusal, onBlur }: TextFieldProps): ReactElement => {
 	const refusalId = useId();
+
+	const attributes = {
+		autoComplete: 'off',
+		value,
+		placeholder,
+		disabled,
+		'aria-label': label,
+		'aria-invalid': refusal ? true : undefined,
+		'aria-describedby': refusal ? refusalId : undefined,
+		onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
+			onChange(event.target.value);
+		},
+		onBlur
+	};
+	const className = `text-field-input${refusal ? ' text-field-input-invalid' : ''}`;
 
 	return (
 		<div className='text-field'>
-			<input
-				type='text'
-				autoComplete='off'
-				className={`text-field-input${refusal ? ' text-field-input-invalid' : ''}`}
-				value={value}
-				placeholder={placeholder}
-				disabled={disabled}
-				aria-label={label}
-				aria-invalid={refusal ? true : undefined}
-				aria-describedby={refusal ? refusalId : undefined}
-				onChange={(event) => {
-					onChange(event.target.value);
-				}}
-				onBlur={onBlur}/>
+			{multiline ?
+				<textarea {...attributes} className={`${className} text-field-input-multiline`}/> :
+				<input {...attributes} type='text' className={className}/>}
 			{refusal && <p className='text-field-refusal' id={refusalId}>{refusal}</p>}
 		</div>
 	);

@@ -17,6 +17,18 @@
 	min-width: 0;
 }
 
+/* As tall as what is written in it, between two lines and eight: past that it scrolls, so that a form keeps its buttons in reach */
+.text-field-input-multiline {
+	field-sizing: content;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: calc(2lh + 14px);
+	max-height: calc(8lh + 14px);
+	resize: none;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+
 .text-field-input::placeholder {
 	color: var(--colors-disabled);
 }

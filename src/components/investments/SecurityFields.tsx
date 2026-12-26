@@ -202,6 +202,7 @@ export const SecurityFields = ({ values, onChange, isinRefusal, withNotes = fals
 						value={values.notes}
 						label={t('securities.form.notes')}
 						placeholder={t('form.optional')}
+						multiline
 						onChange={(notes) => {
 							change({ notes });
 						}}/>

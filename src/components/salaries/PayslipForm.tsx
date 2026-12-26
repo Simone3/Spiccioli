@@ -271,6 +271,7 @@ export const PayslipForm = ({ contract, years, initialYear, payslip, prefill, no
 					value={notes}
 					label={t('payslips.form.notes')}
 					placeholder={t('form.optional')}
+					multiline
 					onChange={setNotes}/>
 			</FormField>
 

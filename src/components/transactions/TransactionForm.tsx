@@ -195,6 +195,7 @@ export const TransactionForm = ({ transaction, initialAccountId, onSave, onCance
 					value={notes}
 					label={t('transactions.form.notes')}
 					placeholder={t('form.optional')}
+					multiline
 					onChange={setNotes}/>
 			</FormField>
 		</FormDialog>

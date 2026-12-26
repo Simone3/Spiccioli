@@ -70,7 +70,7 @@ One `.tsx` per control, with its `.css`. Look here before writing a control.
 | Control | What it is |
 | --- | --- |
 | `AppButton` | The button, and the link that looks like one |
-| `TextField` `SelectField` `DateField` | The plain fields. `DateField` is the one importer of `react-datepicker` |
+| `TextField` `SelectField` `DateField` | The plain fields. `TextField` is `multiline` for a note, the one text that holds line breaks. `DateField` is the one importer of `react-datepicker` |
 | `DecimalField` `NumericFields` | The numeric field, and the ones each kind of figure uses |
 | `FormDialog` `ConfirmDialog` | A form in a dialog, with its `FormField` rows and `FormSection` headings; a confirmation |
 | `DataTable` | The table, with totals under their own column and headings that sort where it is given a `sorting` |

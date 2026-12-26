@@ -102,6 +102,7 @@ export const InstitutionForm = ({ institution, onSave, onCancel }: InstitutionFo
 					value={notes}
 					label={t('institutions.form.notes')}
 					placeholder={t('form.optional')}
+					multiline
 					onChange={setNotes}/>
 			</FormField>
 		</FormDialog>

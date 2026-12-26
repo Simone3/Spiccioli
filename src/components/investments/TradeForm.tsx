@@ -233,7 +233,7 @@ export const TradeForm = ({ kind, trade, onSave, onCancel }: TradeFormProps): Re
 			</FormField>
 
 			<FormField label={t('trades.form.notes')}>
-				<TextField value={notes} label={t('trades.form.notes')} placeholder={t('form.optional')} onChange={setNotes}/>
+				<TextField value={notes} label={t('trades.form.notes')} placeholder={t('form.optional')} multiline onChange={setNotes}/>
 			</FormField>
 
 			<FormField label={isSale ? t('trades.form.netProceeds') : t('trades.form.totalCost')}>

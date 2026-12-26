@@ -132,7 +132,7 @@ describe('the notes of an account', () => {
 		await startUpdate(ledger({
 			accounts: [
 				{ ...current, notes: 'Movements, then Export: https://bank.example/export' },
-				{ ...dossier, notes: 'Pick the CSV and not the PDF' },
+				{ ...dossier, notes: 'Pick the CSV\nand not the PDF' },
 				wallet
 			]
 		}));
@@ -147,7 +147,7 @@ describe('the notes of an account', () => {
 
 		await userEvent.click(heading(/Dossier titoli/));
 
-		expect(screen.getByText('Pick the CSV and not the PDF')).toBeInTheDocument();
+		expect(screen.getByText(/^Pick the CSV/).textContent).toBe('Pick the CSV\nand not the PDF');
 		expect(screen.queryByText(/bank\.example/)).not.toBeInTheDocument();
 
 		await userEvent.click(heading(/Portafoglio/));

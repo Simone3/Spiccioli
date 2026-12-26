@@ -105,6 +105,22 @@ describe('the Accounts screen', () => {
 		expect(screen.getByRole('textbox', { name: 'Actual balance' })).toHaveValue('0,00');
 	});
 
+	test('keeps the lines of a note, where Enter breaks the line and saves nothing', async() => {
+		await openAccounts(withRecords({ institutions: [ makeInstitution() ], accounts: [ makeAccount() ] }));
+		await userEvent.click(screen.getByRole('button', { name: 'What can be done to Conto Corrente' }));
+		await userEvent.click(screen.getByRole('menuitem', { name: 'Edit' }));
+		await userEvent.type(screen.getByRole('textbox', { name: 'Notes' }), 'Movements, then Export{Enter}Pick the CSV{Enter}');
+
+		expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+		await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+		await userEvent.click(screen.getByRole('button', { name: 'What can be done to Conto Corrente' }));
+		await userEvent.click(screen.getByRole('menuitem', { name: 'Edit' }));
+
+		// The break inside the text stays, and the one after it is trimmed like any other space at an end
+		expect(screen.getByRole('textbox', { name: 'Notes' })).toHaveValue('Movements, then Export\nPick the CSV');
+	});
+
 	test('starts the actual balance at zero and records the one typed', async() => {
 		await openAccounts(withRecords({ institutions: [ makeInstitution() ], accounts: [ makeAccount({ openingBalance: 100000, actualBalance: 0 }) ] }));
 		await userEvent.click(screen.getByRole('button', { name: 'What can be done to Conto Corrente' }));

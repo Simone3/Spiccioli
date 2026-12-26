@@ -5,7 +5,9 @@
 	z-index: 100;
 	background-color: var(--colors-modal-overlay);
 	display: flex;
-	align-items: center;
+
+	/* A form taller than the window starts at its top: centred, what is above the window's edge could not be scrolled to */
+	align-items: safe center;
 	justify-content: center;
 	padding: 24px;
 	box-sizing: border-box;

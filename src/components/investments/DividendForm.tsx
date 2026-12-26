@@ -128,7 +128,7 @@ export const DividendForm = ({ dividend, onSave, onCancel }: DividendFormProps):
 			</FormField>
 
 			<FormField label={t('dividends.form.notes')}>
-				<TextField value={notes} label={t('dividends.form.notes')} placeholder={t('form.optional')} onChange={setNotes}/>
+				<TextField value={notes} label={t('dividends.form.notes')} placeholder={t('form.optional')} multiline onChange={setNotes}/>
 			</FormField>
 
 			<FormField label={t('dividends.form.net')}>
