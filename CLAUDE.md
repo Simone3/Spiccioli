@@ -45,7 +45,7 @@ npm test -- tests/main/SomeFile.test.ts
 - Do NOT edit `docs/functional/` unless the change was discussed and approved first.
 - Do NOT edit `TODO.md`.
 - Leave ignored files and `.gitignore` patterns alone.
-- `README.md` is the landing page a user reads: what Spiccioli is and how to install it, and nothing else. Every technical detail belongs in `docs/technical/`, which it links to.
+- `README.md` is the landing page a user reads: what Spiccioli is, how to install it, and a concise list of the npm commands. Every other technical detail belongs in `docs/technical/`, which it links to.
 - Keep `CLAUDE.md` and `docs/technical/` from going stale: fix either one when it contradicts the state of the project. A decision is recorded in `docs/technical/`; add a rule here only when it would change what gets written *before* the relevant section would be read. Anything scoped to a single area belongs in that section alone.
 
 ### Dependencies

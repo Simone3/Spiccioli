@@ -17,7 +17,7 @@ Where every file is and what it owns, in a line. **What a module does in detail,
 | `forge.config.js` | Electron Forge: the application identity, the makers, the fuses, and what is left out of the package ([§3.6](03-build-and-run.md#36-packaging)) |
 | `index.html` | The renderer's HTML shell and its strict Content-Security-Policy |
 | `CLAUDE.md` | The rules and commands for Claude Code |
-| `README.md` | The landing page a user reads |
+| `README.md` | The landing page a user reads, with a concise list of the npm commands |
 
 ## 2.2 `src/main` — the Electron main process
 

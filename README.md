@@ -59,6 +59,45 @@ sudo apt install ./spiccioli_*_amd64.deb
 sudo dnf install ./spiccioli-*.x86_64.rpm
 ```
 
+## Development
+
+Requires Node 26 or later. Run `npm install` once, then:
+
+### Run a development build
+
+```bash
+npm start
+```
+
+This is all it takes, with no `npm run build` first: it builds everything itself, hot-reloads the interface and relaunches the application when the main process changes. Quit an installed Spiccioli before running it, because only one can be open at a time.
+
+### Build and install the packaged application
+
+```bash
+npm run make
+```
+
+This builds the same installer a release carries, for the operating system it runs on, under `out/make/`. On macOS, quit Spiccioli, unzip `out/make/zip/darwin/arm64/Spiccioli-darwin-arm64-*.zip` and move `Spiccioli.app` into `Applications`, as in [Install](#macos). The `xattr` step is not needed, because only a downloaded file is quarantined.
+
+The result replaces an installed release and uses its real preferences and recent files, while a development build keeps its own.
+
+### Other commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run lint` | Checks the code with ESLint |
+| `npm run typecheck` | Checks the types with TypeScript |
+| `npm test` | Runs the tests |
+| `npm run build` | Builds the interface and the main process, without starting anything |
+| `npm run start-packaged` | Builds once and starts the application the way a packaged one starts, without hot reload |
+| `npm run package` | Builds the application under `out/`, without an installer |
+| `npm run build-icons` | Regenerates the application icons from `assets/icon.svg` (needs macOS) |
+| `npm run write-sample-ledger` | Writes a sample ledger file under `dist/` |
+| `npm run write-sample-imports` | Writes sample account and broker exports under `dist/` |
+| `npm run write-sample-payslips` | Writes sample payslips under `dist/` |
+
+[Build and run](docs/technical/03-build-and-run.md) has the details, packaging and releasing included.
+
 ## Documentation
 
 - [`docs/functional/`](docs/functional/README.md) — the functional analysis: every screen, every form, every calculation and every check, with the reasoning behind each decision.
