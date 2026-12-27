@@ -107,6 +107,8 @@ Two consequences:
 - **A local `npm run make` never produces a whole release.** The Squirrel installer needs Windows and the deb and rpm packages need a Linux distribution's packaging tools, so no one machine can build all three.
 - **The version is raised in the commit the tag is put on**, because `package.json`'s `version` is what the installers and the About item carry.
 
+**The Linux installers are built on `ubuntu-24.04` and not on `ubuntu-latest`.** The rpm 6 of Ubuntu 26.04 builds each package in a folder of its own, where `electron-installer-redhat` 4.0.0 does not put the application's files, so the RPM maker fails there. The pin can go once a version of that package supports rpm 6.
+
 The workflow can also be run by hand, which builds the installers and uploads them as workflow artifacts without creating a release. That is how it is tested without cutting a tag.
 
 ---

@@ -34,7 +34,9 @@ jobs:
             label: macOS (arm64)
           - os: windows-latest
             label: Windows (x64)
-          - os: ubuntu-latest
+          # Not "ubuntu-latest", which is Ubuntu 26.04: its rpm 6 builds each package in a folder of its own, where
+          # "electron-installer-redhat" 4.0.0 does not put the application's files, so the RPM maker fails
+          - os: ubuntu-24.04
             label: Linux (x64)
 
     steps:
