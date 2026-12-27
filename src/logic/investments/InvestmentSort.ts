@@ -1,5 +1,6 @@
 import type { SpiccioliTranslator } from 'src/i18n/Translations';
 import { formatAccountName } from 'src/logic/accounts/Accounts';
+import type { MeasuredReturn } from 'src/logic/investments/AnnualisedReturn';
 import { dividendNet } from 'src/logic/investments/Dividends';
 import { positionKey, type Holding, type SecurityPosition } from 'src/logic/investments/Holdings';
 import type { SecurityUsage } from 'src/logic/investments/Securities';
@@ -13,7 +14,6 @@ import type {
 	LedgerId,
 	Price,
 	Security,
-	TenThousandths,
 	Trade
 } from 'src/types/LedgerTypes';
 
@@ -48,8 +48,8 @@ export interface DividendSortSources extends PositionSortSources {
 
 export interface HoldingSortSources extends PositionSortSources {
 
-	// What each position has earned per year, by position key, with no figure where there is none to state
-	returns: ReadonlyMap<string, TenThousandths | undefined>;
+	// What each position has earned, by position key, with no rate where there is none to state
+	returns: ReadonlyMap<string, MeasuredReturn>;
 }
 
 export interface SecuritySortSources {
@@ -244,7 +244,7 @@ export const holdingSortKeys = (sources: HoldingSortSources): SortKeys<Holding> 
 		annualisedReturn: {
 			kind: 'figure',
 			valueOf: (holding) => {
-				return sources.returns.get(positionKey(holding.securityId, holding.accountId));
+				return sources.returns.get(positionKey(holding.securityId, holding.accountId))?.rate;
 			}
 		}
 	};

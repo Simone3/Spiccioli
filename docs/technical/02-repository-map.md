@@ -130,7 +130,7 @@ No React, no Electron, no filesystem. `menu/DrawnMenu.ts` is the exception, read
 | `portfolio/GainsAndCosts.ts` `TypeBreakdown.ts` | The two other cards of Portfolio |
 | `portfolio/Returns.ts` | Returns on the whole portfolio ([§11.9](../functional/specs/11-calculations.md#119-returns-on-the-whole-portfolio)) |
 | `investments/Holdings.ts` | The weighted-average-cost walk, realised gains and hypothetical liquidation ([§11.1](../functional/specs/11-calculations.md#111-weighted-average-cost) to [§11.3](../functional/specs/11-calculations.md#113-hypothetical-liquidation)) |
-| `investments/AnnualisedReturn.ts` | The money-weighted return ([§11.8](../functional/specs/11-calculations.md#118-annualised-return)) |
+| `investments/AnnualisedReturn.ts` | The money-weighted return, and the period rate it gives way to under a year of history ([§11.8](../functional/specs/11-calculations.md#118-annualised-return)); `portfolio/Returns.ts` measures its years and its windows with the same functions |
 | `investments/Trades.ts` `Dividends.ts` `InvestmentSort.ts` | The trade and dividend tables, and what the five tables sort by |
 | `investments/Securities.ts` `PriceUpdate.ts` | Securities and their price history; what a price pass asks for and would write |
 | `investments/TradeImport.ts` | A broker's export turned into recap rows, securities matched or left to create |

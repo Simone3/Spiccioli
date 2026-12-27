@@ -19,4 +19,11 @@ describe('a rate', () => {
 
 		expect(screen.getByText('0,0%')).not.toHaveClass('returns-screen-negative');
 	});
+
+	test('says from when it is measured where the figures around it start earlier', () => {
+		renderWithTranslations(<ReturnRate rate={500} measure='period' since='2026-10-01'/>);
+
+		expect(screen.getByText('5,0%')).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: /^Measured from 01\/10\/2026/u })).toBeInTheDocument();
+	});
 });

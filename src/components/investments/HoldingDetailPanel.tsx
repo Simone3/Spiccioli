@@ -1,13 +1,15 @@
 import type { ReactElement, ReactNode } from 'react';
 import { AppButton } from 'src/components/common/AppButton';
+import { HoldingReturn } from 'src/components/investments/HoldingReturn';
 import { useFormatter, usePreferences } from 'src/contexts/PreferencesContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
 import { formatAccountName } from 'src/logic/accounts/Accounts';
+import type { MeasuredReturn } from 'src/logic/investments/AnnualisedReturn';
 import { dividendNet, type PositionDividends } from 'src/logic/investments/Dividends';
 import type { Holding } from 'src/logic/investments/Holdings';
 import { isPriceStale } from 'src/logic/investments/Securities';
 import { MONEY_SCALES, narrowFromWorkingScale } from 'src/logic/money/Money';
-import type { Account, Institution, LedgerId, Security, TenThousandths } from 'src/types/LedgerTypes';
+import type { Account, Institution, LedgerId, Security } from 'src/types/LedgerTypes';
 
 /**
  * What one holding is made of, and what selling it today would produce.
@@ -42,8 +44,8 @@ export interface HoldingDetailPanelProps {
 	account: Account | undefined;
 	institutions: ReadonlyMap<LedgerId, Institution>;
 
-	// The annualised return of this position, or undefined where there is none to state
-	annualisedReturn: TenThousandths | undefined;
+	// What the money in this position has earned: per year, or since its first purchase while that is under a year ago
+	annualisedReturn: MeasuredReturn | undefined;
 
 	// What the position was paid, or undefined where it was paid nothing
 	dividends: PositionDividends | undefined;
@@ -74,7 +76,7 @@ const DetailFigure = ({ label, children }: { label: string; children: ReactNode 
  * @param props.security Its security.
  * @param props.account The brokerage account it sits in.
  * @param props.institutions The institutions, by id.
- * @param props.annualisedReturn What the money in this position has earned per year.
+ * @param props.annualisedReturn What the money in this position has earned.
  * @param props.dividends What the position was paid in dividends.
  * @param props.onClose What closing the panel does.
  * @returns The panel.
@@ -118,6 +120,9 @@ export const HoldingDetailPanel = ({
 	const institution = account?.institutionId === null || account?.institutionId === undefined ?
 		undefined :
 		institutions.get(account.institutionId);
+
+	// Under a year from the first purchase the figure is not a yearly rate, and both its label and its explanation say so
+	const isAnnualised = annualisedReturn?.annualised !== false;
 
 	// The fees and the taxes are amortised into the average, so only a position nothing has been sold out of still holds all of them
 	const purchaseChargesLabel = holding.soldQuantity === 0 ?
@@ -167,16 +172,12 @@ export const HoldingDetailPanel = ({
 						<span className='investments-screen-quiet'>{t('holdings.detail.dividendsNone')}</span> :
 						formatter.amount(dividendNet(dividends))}
 				</DetailFigure>
-				<DetailFigure label={t('holdings.detail.annualisedReturn')}>
-					{annualisedReturn === undefined ?
-						<span className='investments-screen-quiet'>{t('table.undefined')}</span> :
-						<span className={annualisedReturn < 0 ? 'investments-screen-negative' : 'investments-screen-positive'}>
-							{formatter.percentage(annualisedReturn)}
-						</span>}
+				<DetailFigure label={isAnnualised ? t('holdings.detail.annualisedReturn') : t('holdings.detail.returnNotAnnualised')}>
+					<HoldingReturn figure={annualisedReturn}/>
 				</DetailFigure>
 			</dl>
 
-			<p className='investments-screen-note'>{t('holdings.detail.returnExplanation')}</p>
+			<p className='investments-screen-note'>{isAnnualised ? t('holdings.detail.returnExplanation') : t('holdings.detail.returnExplanationShort')}</p>
 
 			<h3 className='investments-screen-subhead'>{t('holdings.detail.ifSoldToday')}</h3>
 

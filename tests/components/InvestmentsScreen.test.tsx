@@ -135,6 +135,31 @@ describe('the Investments screen', () => {
 		expect(rates[1]).toHaveTextContent(rates[0]?.textContent ?? '');
 	});
 
+	test('states what a position under a year old has earned so far, and marks it as not a yearly rate', async() => {
+		const bought = new Date();
+
+		bought.setDate(bought.getDate() - 10);
+
+		const date = `${bought.getFullYear()}-${String(bought.getMonth() + 1).padStart(2, '0')}-${String(bought.getDate()).padStart(2, '0')}`;
+
+		await openInvestments(withRecords({
+			trades: [ purchase({ id: 'one', date, quantity: 10 * QUANTITY_UNITS, unitPrice: 50 * UNITS }) ],
+			prices: [ makePrice({ securityId: 'swda', date, value: 51 * UNITS }) ]
+		}));
+
+		const table = screen.getByRole('table', { name: 'Holdings' });
+
+		expect(within(table).getAllByText('2,0%')).toHaveLength(2);
+		expect(within(table).getAllByRole('button', { name: /not a yearly rate/u })).toHaveLength(2);
+
+		await userEvent.click(screen.getByRole('button', { name: 'Show the detail of SWDA' }));
+
+		const panel = screen.getByRole('complementary', { name: 'Holdings' });
+
+		expect(within(panel).getByText('Return, not annualised')).toBeInTheDocument();
+		expect(within(panel).getByText(/not a yearly rate/u)).toBeInTheDocument();
+	});
+
 	test('leaves an unpriced position out of the annualised return whole, and says so under the table', async() => {
 		await openInvestments(withRecords({
 			trades: [ purchase({ id: 'one', date: '2021-08-08', quantity: 10 * QUANTITY_UNITS, unitPrice: 50 * UNITS }) ]

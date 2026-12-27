@@ -29,7 +29,7 @@ import { useTranslator } from 'src/i18n/TranslationContext';
 import { DateUtils } from 'src/framework/utils/DateUtils';
 import { indexInstitutions, isCashAccountType } from 'src/logic/accounts/Accounts';
 import { matchedDividendDates, matchedTradeDates } from 'src/logic/checks/Matching';
-import { holdingAnnualisedReturn, portfolioAnnualisedReturn, type PortfolioReturn } from 'src/logic/investments/AnnualisedReturn';
+import { holdingAnnualisedReturn, portfolioAnnualisedReturn, type MeasuredReturn, type PortfolioReturn } from 'src/logic/investments/AnnualisedReturn';
 import {
 	countedDividendsByPosition,
 	dividendNet,
@@ -82,7 +82,7 @@ import { importedTradePeriod, type TradeImportWrite } from 'src/logic/investment
 import { createLedgerId, nextInsertionSeq } from 'src/logic/ledger/LedgerDocument';
 import { MONEY_SCALES, narrowFromWorkingScale } from 'src/logic/money/Money';
 import { sortTableRows, type TableSort } from 'src/logic/sorting/TableSort';
-import type { Account, Dividend, IsoDate, LedgerId, Price, Security, TenThousandths, Trade, TradeKind } from 'src/types/LedgerTypes';
+import type { Account, Dividend, IsoDate, LedgerId, Price, Security, Trade, TradeKind } from 'src/types/LedgerTypes';
 
 /**
  * Investments: five tabs, of which Holdings is entirely derived from the last three and Securities, beside it, is what all four point at.
@@ -247,7 +247,7 @@ export const InvestmentsScreen = (): ReactElement => {
 	}, [ document, translator, walk ]);
 
 	// One rate per position, the column stating each and the panel repeating the one it is open on
-	const holdingReturns = useMemo((): ReadonlyMap<string, TenThousandths | undefined> => {
+	const holdingReturns = useMemo((): ReadonlyMap<string, MeasuredReturn> => {
 		return new Map(holdings.map((holding) => {
 			const key = positionKey(holding.securityId, holding.accountId);
 
@@ -257,7 +257,7 @@ export const InvestmentsScreen = (): ReactElement => {
 
 	// The one total that is not a sum of the column above it: every trade in the file, and the positions it cannot cover
 	const portfolioReturn = useMemo((): PortfolioReturn => {
-		return document ? portfolioAnnualisedReturn(document, walk, today) : { rate: undefined, omitted: 0 };
+		return document ? portfolioAnnualisedReturn(document, walk, today) : { rate: undefined, annualised: true, omitted: 0 };
 	}, [ document, today, walk ]);
 
 	const securities = useMemo(() => {
@@ -844,7 +844,7 @@ export const InvestmentsScreen = (): ReactElement => {
 					institutions={institutions}
 					returns={holdingReturns}
 					totals={totalHoldings(holdings)}
-					portfolioReturn={portfolioReturn.rate}
+					portfolioReturn={portfolioReturn}
 					selected={selectedHolding}
 					footer={holdingsFooter(portfolioReturn.omitted)}
 					sorting={{ sort: holdingSort, keys, onChange: setHoldingSort }}

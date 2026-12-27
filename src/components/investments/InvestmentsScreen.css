@@ -121,6 +121,13 @@
 	color: var(--colors-warn);
 }
 
+/* A return with the note saying it is not a yearly one beside it */
+.investments-screen-marked {
+	display: inline-flex;
+	gap: 6px;
+	align-items: baseline;
+}
+
 /* The date is the thing that has gone wrong, so the date is what is marked */
 .investments-screen-stale {
 	padding: 1px 5px;

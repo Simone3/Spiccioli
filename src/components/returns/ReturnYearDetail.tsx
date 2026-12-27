@@ -90,7 +90,7 @@ export const ReturnYearDetail = ({ year, kinds }: ReturnYearDetailProps): ReactE
 			case 'gain':
 				return amount(figures.gain, true);
 			case 'rate':
-				return <ReturnRate rate={figures.rate} measure='period'/>;
+				return <ReturnRate rate={figures.rate} measure='period' since={figures.rateSince}/>;
 			case 'contribution':
 				return fraction(figures.contribution);
 			default:

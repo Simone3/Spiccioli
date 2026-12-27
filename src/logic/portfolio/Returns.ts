@@ -1,7 +1,7 @@
 import { indexInstitutions } from 'src/logic/accounts/Accounts';
 import { categoryIdsWithRole } from 'src/logic/categories/Categories';
-import { addMonthsToIsoDate, daysBetweenIsoDates } from 'src/logic/checks/CheckDates';
-import { annualisedReturn, type CashFlow } from 'src/logic/investments/AnnualisedReturn';
+import { addDaysToIsoDate, addMonthsToIsoDate, daysBetweenIsoDates } from 'src/logic/checks/CheckDates';
+import { averageCapitalOver, firstFlowDay, measuredReturn, periodRate, type CashFlow, type MeasuredReturn } from 'src/logic/investments/AnnualisedReturn';
 import { positionKey, valueHolding, walkPositions, type PositionWalk } from 'src/logic/investments/Holdings';
 import { indexLatestPrices, indexPriceHistories, indexSecurities, priceOnOrBefore, sortSecurities } from 'src/logic/investments/Securities';
 import { tradeGrossWorking, type WorkingAmount } from 'src/logic/investments/Trades';
@@ -11,7 +11,6 @@ import {
 	multiplyWorkingScaleByQuantityScale,
 	multiplyWorkingScaleByRateScale,
 	narrowFromWorkingScale,
-	roundHalfAwayFromZero,
 	widenToWorkingScale
 } from 'src/logic/money/Money';
 import { isPensionFund, netPensionFund } from 'src/logic/portfolio/NetWorth';
@@ -36,7 +35,9 @@ import type { Account, AccountType, CategoryRole, IsoDate, LedgerDocument, Ledge
  * **A year is Modified Dietz, the lifetime is money-weighted.** A year's gain over its average capital adds up across the kinds —
  * each kind's contribution in points sums to the total rate — which is the reason for the method; over a decade only the
  * money-weighted rate of [§11.8] is exact, and it is reused here unchanged. **Under a year of history the lifetime is a period
- * of its own, measured the way a year is and not annualised**, an annual rate on a few months being an extrapolation. **A window
+ * of its own, measured the way a year is and not annualised**, an annual rate on a few months being an extrapolation. **A year's
+ * rate starts where the money did**: a kind that held nothing when the year began is measured from the day its first money arrived,
+ * the months before it having had nothing to earn on. **A window
  * of the last years is the lifetime's own method started later**, what was held on its first day being money paid in that day.
  *
  * **Every money figure is at the working scale** and is narrowed to the cent at display, like every other figure on Portfolio.
@@ -95,14 +96,6 @@ const WINDOW_MONTHS: Readonly<Record<Exclude<ReturnWindow, 'all'>, number>> = {
 	'5-years': 60
 };
 
-const MILLISECONDS_PER_DAY = 86400000;
-
-// Under this many days from a figure's first flow to today, its rate over a window is a period's and not an annual one
-const DAYS_BEFORE_ANNUALISED = 365;
-
-// A rate is withheld where the average capital is under this fraction of the larger end value: money there for too little of the period
-const LEAST_CAPITAL_DIVISOR = 10;
-
 /** One kind of money, or all four together, over one period. */
 export interface ReturnFigures {
 	startValue: WorkingAmount;
@@ -122,6 +115,9 @@ export interface ReturnFigures {
 	rate: TenThousandths | undefined;
 	share: TenThousandths | undefined;
 	contribution: TenThousandths | undefined;
+
+	// The day a kind's rate is measured from, where that is later than what the average capital beside it is taken over
+	rateSince: IsoDate | undefined;
 
 	// Nothing held at either end and no money moved: a kind with nothing to measure that year, which is an em dash and not a rate
 	empty: boolean;
@@ -159,16 +155,12 @@ export interface ReturnYear {
 }
 
 /** One kind of money, or all four, over one window. */
-export interface WindowReturn {
+export interface WindowReturn extends MeasuredReturn {
 
 	// What it is worth today, whatever the window
 	value: WorkingAmount;
 
 	gain: WorkingAmount;
-	rate: TenThousandths | undefined;
-
-	// False where fewer than a year's days separate the first flow from today, the rate being then what those months earned
-	annualised: boolean;
 
 	// Nothing held at either end and no money moved, which is an em dash and not a rate
 	empty: boolean;
@@ -260,11 +252,6 @@ export const returnKindOf = (account: Account): ReturnKind => {
 	return KIND_OF_TYPE[account.type];
 };
 
-// A day as a whole number, which is all the weights need: an actual count, no month arithmetic and no leap-year rule
-const dayNumber = (date: IsoDate): number => {
-	return Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10))) / MILLISECONDS_PER_DAY;
-};
-
 const yearOf = (date: IsoDate): number => {
 	return Number(date.slice(0, 4));
 };
@@ -288,23 +275,6 @@ const zeroBySource = (): Record<ReturnSource, WorkingAmount> => {
 // A ratio as the fraction every other percentage in the application is stored as, or undefined where the base is not positive
 const ratio = (numerator: WorkingAmount, denominator: WorkingAmount): TenThousandths | undefined => {
 	return denominator > 0 ? narrowFromWorkingScale(divideAtWorkingScale(numerator, denominator), MONEY_SCALES.rate) : undefined;
-};
-
-/**
- * A period's rate, withheld where the money was hardly there: a gain booked after the money left, or a few weeks of movement on
- * money that arrived at the end, divides by an average capital of almost nothing.
- * @param gain The period's gain.
- * @param averageCapital Its average capital.
- * @param startValue What was held at its start.
- * @param endValue What was held at its end.
- * @returns The rate, or undefined where the average capital is not positive or is under a tenth of the larger end value.
- */
-const periodRate = (gain: WorkingAmount, averageCapital: WorkingAmount, startValue: WorkingAmount, endValue: WorkingAmount): TenThousandths | undefined => {
-	if(averageCapital * LEAST_CAPITAL_DIVISOR < Math.max(startValue, endValue)) {
-		return undefined;
-	}
-
-	return ratio(gain, averageCapital);
 };
 
 /**
@@ -550,8 +520,32 @@ const valuesAt = (
 	});
 };
 
+// A flow the way the rates read it, money going into the kind being negative
+const toCashFlow = (flow: Flow): CashFlow => {
+	return { date: flow.date, amount: -flow.amount };
+};
+
+/**
+ * Where a period's rate starts: at the end of the day before it, or of the day the first money arrived where nothing was held yet.
+ * The months before that had nothing in them to earn anything, and counting them would divide the gain by money that was not there.
+ * @param startValues What was held at the start, by each of the kinds being measured.
+ * @param flows Their flows inside the period.
+ * @param firstDay The period's first day.
+ * @returns The day the rate is measured from the end of.
+ */
+const rateStartOf = (startValues: readonly WorkingAmount[], flows: readonly CashFlow[], firstDay: IsoDate): IsoDate => {
+	const heldNothing = startValues.every((value) => {
+		return value === 0;
+	});
+
+	return (heldNothing ? firstFlowDay(flows) : undefined) ?? addDaysToIsoDate(firstDay, -1);
+};
+
 /**
  * One period's figures for one kind, before its share and contribution are known.
+ *
+ * **It takes two averages**: the one it states is over the days every kind shares, so that the kinds add up to the total; the one its
+ * own rate divides by is over the days it had any money.
  * @param options What the figures are made from.
  * @param options.startValue What the kind held at the end of the day before the period.
  * @param options.endValue What it held at the end of the period's last day.
@@ -559,30 +553,26 @@ const valuesAt = (
  * @param options.sources The recorded part of its gain inside the period, by source.
  * @param options.latent The tax still to come and the sell fees at the two ends, whose change the sources accrue.
  * @param options.firstDay The period's first day.
- * @param options.dayCount How many days the period runs.
+ * @param options.lastDay The period's last day.
+ * @param options.sharedStart The day the capital of every kind is averaged from the end of.
  * @returns The figures.
  */
-const periodFigures = ({ startValue, endValue, flows, sources, latent, firstDay, dayCount }: {
+const periodFigures = ({ startValue, endValue, flows, sources, latent, firstDay, lastDay, sharedStart }: {
 	startValue: WorkingAmount;
 	endValue: WorkingAmount;
 	flows: readonly Flow[];
 	sources: Record<ReturnSource, WorkingAmount>;
 	latent: PeriodLatent;
-	firstDay: number;
-	dayCount: number;
+	firstDay: IsoDate;
+	lastDay: IsoDate;
+	sharedStart: IsoDate;
 }): ReturnFigures => {
-	let flowTotal = 0;
-	let weighted = 0;
-
-	for(const flow of flows) {
-		// A flow counts from the end of its day: one on the last day weighs nothing, one on the first nearly everything
-		const day = dayNumber(flow.date) - firstDay + 1;
-
-		flowTotal += flow.amount;
-		weighted += flow.amount * (dayCount - day) / dayCount;
-	}
-
-	const averageCapital = roundHalfAwayFromZero(startValue + weighted);
+	const cashFlows = flows.map(toCashFlow);
+	const flowTotal = flows.reduce((running, flow) => {
+		return running + flow.amount;
+	}, 0);
+	const averageCapital = averageCapitalOver({ startValue, flows: cashFlows, from: sharedStart, to: lastDay });
+	const rateStart = rateStartOf([ startValue ], cashFlows, firstDay);
 	const gain = endValue - startValue - flowTotal;
 
 	// The tax and the sell fees still to come are accrued: each period is charged what its change in them was
@@ -604,9 +594,15 @@ const periodFigures = ({ startValue, endValue, flows, sources, latent, firstDay,
 		averageCapital,
 		gain,
 		sources: { ...accrued, 'price-movement': gain - recorded },
-		rate: periodRate(gain, averageCapital, startValue, endValue),
+		rate: periodRate({
+			gain,
+			averageCapital: averageCapitalOver({ startValue, flows: cashFlows, from: rateStart, to: lastDay }),
+			startValue,
+			endValue
+		}),
 		share: undefined,
 		contribution: undefined,
+		rateSince: rateStart > sharedStart && rateStart > firstDay ? rateStart : undefined,
 		empty: startValue === 0 && endValue === 0 && flows.length === 0
 	};
 };
@@ -639,11 +635,14 @@ const sumFigures = (kinds: readonly ReturnFigures[]): ReturnFigures => {
 		averageCapital,
 		gain,
 		sources,
-		rate: periodRate(gain, averageCapital, startValue, endValue),
+		rate: periodRate({ gain, averageCapital, startValue, endValue }),
 		share: averageCapital > 0 ? 10 ** MONEY_SCALES.rate : undefined,
 
 		// Stated even where the rate is withheld, so the kinds' contributions still have a whole to add to
 		contribution: ratio(gain, averageCapital),
+
+		// The total's rate is always over the days its average capital is
+		rateSince: undefined,
 		empty: kinds.every((figures) => {
 			return figures.empty;
 		})
@@ -665,39 +664,22 @@ const sumFigures = (kinds: readonly ReturnFigures[]): ReturnFigures => {
 const windowReturnOf = (flows: readonly Flow[], value: WorkingAmount, today: IsoDate): WindowReturn => {
 	const byDay = new Map<IsoDate, WorkingAmount>();
 	let flowTotal = 0;
-	let earliest: IsoDate | undefined;
 
 	for(const flow of flows) {
 		byDay.set(flow.date, (byDay.get(flow.date) ?? 0) - flow.amount);
 		flowTotal += flow.amount;
-		earliest = earliest === undefined || flow.date < earliest ? flow.date : earliest;
 	}
 
-	const gain = value - flowTotal;
-	const empty = value === 0 && flows.length === 0;
-
-	if(earliest !== undefined && dayNumber(today) - dayNumber(earliest) < DAYS_BEFORE_ANNUALISED) {
-		const firstDay = dayNumber(earliest);
-		const dayCount = dayNumber(today) - firstDay + 1;
-
-		const weighted = flows.reduce((running, flow) => {
-			return running + flow.amount * (dayCount - (dayNumber(flow.date) - firstDay + 1)) / dayCount;
-		}, 0);
-
-		return { value, gain, rate: periodRate(gain, roundHalfAwayFromZero(weighted), 0, value), annualised: false, empty };
-	}
-
-	const cashFlows: CashFlow[] = [ ...byDay.entries() ].filter(([ , amount ]) => {
-		return amount !== 0;
-	}).map(([ date, amount ]) => {
+	const cashFlows = [ ...byDay.entries() ].map(([ date, amount ]): CashFlow => {
 		return { date, amount };
 	});
 
-	if(value !== 0) {
-		cashFlows.push({ date: today, amount: value });
-	}
-
-	return { value, gain, rate: annualisedReturn(cashFlows), annualised: true, empty };
+	return {
+		...measuredReturn(cashFlows, value, today),
+		value,
+		gain: value - flowTotal,
+		empty: value === 0 && flows.length === 0
+	};
 };
 
 /**
@@ -841,12 +823,16 @@ export const derivePortfolioReturns = ({ document, walk, today, priceStalenessDa
 	const nothing: KindValues = { values: zeroByKind(), taxes: zeroByKind(), fees: zeroByKind() };
 
 	const years = periods.map((period, index): ReturnYear => {
-		const firstDay = dayNumber(period.firstDay);
-		const dayCount = dayNumber(period.lastDay) - firstDay + 1;
+		const { firstDay, lastDay } = period;
 		const yearFlows = flowsByYear.get(period.year) ?? [];
 		const yearSources = sourcesByYear.get(period.year) ?? [];
 		const before = index === 0 ? nothing : ends[index - 1];
 		const after = ends[index];
+
+		// Every kind's capital is averaged over the same days, which is what lets the kinds add up to the total
+		const sharedStart = rateStartOf(RETURN_KINDS.map((kind) => {
+			return before.values[kind];
+		}), yearFlows.map(toCashFlow), firstDay);
 
 		const perKind = RETURN_KINDS.map((kind) => {
 			const kindSources = zeroBySource();
@@ -871,7 +857,8 @@ export const derivePortfolioReturns = ({ document, walk, today, priceStalenessDa
 					endFees: after.fees[kind]
 				},
 				firstDay,
-				dayCount
+				lastDay,
+				sharedStart
 			});
 		});
 

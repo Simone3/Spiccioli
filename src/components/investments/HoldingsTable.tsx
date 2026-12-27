@@ -1,9 +1,11 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Chip } from 'src/components/common/Chip';
 import { DataTable, type DataTableColumn } from 'src/components/common/DataTable';
+import { HoldingReturn } from 'src/components/investments/HoldingReturn';
 import { useFormatter } from 'src/contexts/PreferencesContext';
 import { useTranslator } from 'src/i18n/TranslationContext';
 import { formatAccountName } from 'src/logic/accounts/Accounts';
+import type { MeasuredReturn } from 'src/logic/investments/AnnualisedReturn';
 import { positionKey, type Holding, type HoldingsTotals } from 'src/logic/investments/Holdings';
 import { MONEY_SCALES, narrowFromWorkingScale } from 'src/logic/money/Money';
 import type { TableSorting } from 'src/logic/sorting/TableSort';
@@ -38,13 +40,13 @@ export interface HoldingsTableProps {
 	accounts: ReadonlyMap<LedgerId, Account>;
 	institutions: ReadonlyMap<LedgerId, Institution>;
 
-	// What each position has earned per year, by position key, with no entry where there is none to state
-	returns: ReadonlyMap<string, TenThousandths | undefined>;
+	// What each position has earned, by position key: per year, or since its first purchase while that is under a year ago
+	returns: ReadonlyMap<string, MeasuredReturn>;
 
 	totals: HoldingsTotals;
 
-	// What the money in every trade in the file has earned per year, which is the one total that is not a sum
-	portfolioReturn: TenThousandths | undefined;
+	// What the money in every trade in the file has earned, on the same rule, which is the one total that is not a sum
+	portfolioReturn: MeasuredReturn;
 
 	// Which holding's detail panel is open beside the table
 	selected: Holding | undefined;
@@ -101,18 +103,6 @@ export const HoldingsTable = ({
 			t('holdings.gainWithPercentage', { gain: formatter.amount(cents, true), percentage: formatter.percentage(percentage) });
 
 		return <span className={cents < 0 ? 'investments-screen-negative' : 'investments-screen-positive'}>{figure}</span>;
-	};
-
-	const returnCell = (rate: TenThousandths | undefined): ReactNode => {
-		if(rate === undefined) {
-			return <span className='investments-screen-quiet'>{t('table.undefined')}</span>;
-		}
-
-		return (
-			<span className={rate < 0 ? 'investments-screen-negative' : 'investments-screen-positive'}>
-				{formatter.percentage(rate)}
-			</span>
-		);
 	};
 
 	const columns: readonly DataTableColumn<Holding>[] = [
@@ -180,9 +170,9 @@ export const HoldingsTable = ({
 			key: 'annualisedReturn',
 			header: t('holdings.columns.annualisedReturn'),
 			numeric: true,
-			total: returnCell(portfolioReturn),
+			total: <HoldingReturn figure={portfolioReturn} marked={true}/>,
 			render: (holding) => {
-				return returnCell(returns.get(positionKey(holding.securityId, holding.accountId)));
+				return <HoldingReturn figure={returns.get(positionKey(holding.securityId, holding.accountId))} marked={true}/>;
 			}
 		}
 	];

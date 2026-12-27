@@ -55,7 +55,7 @@ export const ReturnYearsTable = ({ years, kinds, selectedYear, pointedYear, pric
 			return <span className='returns-screen-quiet'>{t('table.notApplicable')}</span>;
 		}
 
-		return <ReturnRate rate={figures.rate} measure='period'/>;
+		return <ReturnRate rate={figures.rate} measure='period' since={figures.rateSince}/>;
 	};
 
 	const columns: DataTableColumn<ReturnYear>[] = [

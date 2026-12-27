@@ -48,7 +48,7 @@ Each of these was raised and deliberately declined. They are listed so they are 
 | A time-weighted return | The annualised return is money-weighted ([§11.8](11-calculations.md#118-annualised-return)). Chaining the years of Returns into one figure is not offered either. |
 | **A benchmark** — an index, a reference rate, the opportunity cost of idle cash | Returns compares the kinds of money with each other and with nothing else ([§16](16-returns.md)). |
 | **Returns per account** | Measured per kind of money, fixed by account type ([§11.9](11-calculations.md#the-four-kinds-of-money)). |
-| **Annualising a partial year** | The first year and the current one state what they earned over the months they cover ([§16](16-returns.md)). |
+| **Annualising a partial year** | The first year and the current one state what they earned over the months they cover ([§16](16-returns.md)), and a position under a year old what it has earned since its first purchase ([§11.8](11-calculations.md#under-a-year-of-history)). |
 | TFR left accruing with the employer | `severanceContribution` is the TFR that reached the **fund**. Severance left with the employer has no account, no field and no place in net worth, and nothing warns that it is missing. |
 | **A net-to-gross ratio**, on a payslip or on a year | Nothing divides a net figure by a gross one ([§11.7](11-calculations.md#117-salary-figures)). |
 | Recording what a payslip's gross line contains | `gross` is the *totale lordo* line copied as printed ([§11.7](11-calculations.md#what-gross-is)). |

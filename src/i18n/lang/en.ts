@@ -282,6 +282,9 @@ export const EN_TRANSLATIONS = {
 			annualised: 'Not meaningful: these movements cannot be turned into a yearly rate — they all fell on one day, money only went in or only came out, or the rate would be a loss of nearly everything or a gain of more than ten times over in a year.'
 		},
 
+		// Beside the rate of a kind that held nothing when the year began, the figures around it being over the whole year
+		rateSince: 'Measured from {date}, when the first of this money arrived: before that there was nothing here to earn anything. The average capital, the share and the contribution are over the whole period, like every other kind’s.',
+
 		// The four kinds of money, in the order the specification fixes, and what each is made of
 		kinds: {
 			'idle-cash': 'Idle cash',
@@ -1028,6 +1031,7 @@ export const EN_TRANSLATIONS = {
 			gain: 'Gain',
 			annualisedReturn: 'Ann. return'
 		},
+		notAnnualised: 'Less than a year since the first purchase: what this money has earned in that time, not a yearly rate.',
 		noPrice: 'none',
 		gainWithPercentage: '{gain} · {percentage}',
 
@@ -1058,7 +1062,9 @@ export const EN_TRANSLATIONS = {
 			latestPrice: 'Latest price',
 			lastPriced: 'Last priced',
 			annualisedReturn: 'Annualised return',
+			returnNotAnnualised: 'Return, not annualised',
 			returnExplanation: 'What the money in this position has earned per year, counting when each purchase was made and not just how much went in, and counting every dividend it paid — which the gain does not. Before tax.',
+			returnExplanationShort: 'What the money in this position has earned since the first purchase — not a yearly rate, there being less than a year to measure — counting when each purchase was made and not just how much went in, and counting every dividend it paid, which the gain does not. Before tax.',
 
 			// What reached the account, the gross and the tax being on the Dividends tab row by row
 			dividends: 'Dividends received, net',

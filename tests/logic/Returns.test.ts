@@ -387,6 +387,52 @@ describe('the tax on gains', () => {
 	});
 });
 
+describe('a kind that held nothing when the year began', () => {
+	const deposit = makeAccount({ id: 'deposit', name: 'Deposito', institutionId: 'fineco', type: 'deposit-account', openingBalance: 0, openingDate: '2024-12-31' });
+
+	const arriving = (date: string, interest: number, openingBalance = 0): PortfolioReturns => {
+		return returnsOf(returnsDocument({
+			accounts: [ current, { ...deposit, openingBalance } ],
+			transactions: [
+				makeTransaction({ id: 'out', accountId: 'current', categoryId: 'internal-transfer', date, amount: -1000000 }),
+				makeTransaction({ id: 'in', accountId: 'deposit', categoryId: 'internal-transfer', date, amount: 1000000 }),
+				makeTransaction({ id: 'interest', accountId: 'deposit', categoryId: 'interest', date: '2025-12-31', amount: interest })
+			]
+		}));
+	};
+
+	test('is rated from the day its first money arrived, as the kinds table rates it', () => {
+		const returns = arriving('2025-10-01', 50000);
+		const { deposits } = yearOf(returns, 2025).kinds;
+
+		// € 500,00 on € 10.000,00 is 5%, and not the 20% it would be of what was there over the whole year
+		expect(deposits.rate).toBe(500);
+		expect(deposits.rateSince).toBe('2025-10-01');
+		expect(returns.windows.all.kinds.deposits.rate).toBe(500);
+	});
+
+	test('keeps its capital, its share and its contribution over the whole year, so the kinds still add up', () => {
+		const { kinds, total } = yearOf(arriving('2025-10-01', 50000), 2025);
+
+		// € 10.000,00 for the last 91 of 365 days
+		expect(cents(kinds.deposits.averageCapital)).toBe(249315);
+		expect(cents(kinds.deposits.averageCapital) + cents(kinds['idle-cash'].averageCapital)).toBe(cents(total.averageCapital));
+		expect((kinds.deposits.contribution ?? 0) + (kinds['idle-cash'].contribution ?? 0)).toBe(total.rate);
+		expect(total.rateSince).toBeUndefined();
+	});
+
+	test('is rated even where its money arrived in the last weeks, which is all the time there is to measure', () => {
+		expect(yearOf(arriving('2025-12-20', 1000), 2025).kinds.deposits.rate).toBe(10);
+	});
+
+	test('is not what a kind that held anything at all is, there being no day its money arrived on', () => {
+		const { deposits } = yearOf(arriving('2025-10-01', 50000, 100000), 2025).kinds;
+
+		expect(deposits.rateSince).toBeUndefined();
+		expect(deposits.rate).toBe(1431);
+	});
+});
+
 describe('a rate withheld', () => {
 	test('where the money left before the last of its gain was booked, though the gain and the contribution are stated', () => {
 		const returns = returnsOf(returnsDocument({
@@ -431,7 +477,10 @@ describe('the lifetime', () => {
 
 		// One per cent over two months, stated as one per cent rather than raised to a year
 		expect(returns.windows.all.total.annualised).toBe(false);
-		expect(returns.windows.all.total.rate).toBe(102);
+		expect(returns.windows.all.total.rate).toBe(100);
+
+		// The file starts from nothing, so its one year is the same measurement over the same days
+		expect(yearOf(returns, 2025).total.rate).toBe(100);
 		expect(cents(returns.windows.all.total.gain)).toBe(10000);
 	});
 
