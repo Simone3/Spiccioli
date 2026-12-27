@@ -6,7 +6,7 @@ Instructions for Claude Code when working in this repository.
 
 Spiccioli is an Electron + React desktop ledger for macOS, Windows and Linux: one person's accounts, transactions, investments and salaries, kept in one file they choose. Standalone browser mode is not a supported runtime.
 
-**The application is feature complete and released (v1.1)**, so there is no phase to be in: a change is an ordinary change to a finished application, made against [`docs/functional/specs`](docs/functional/README.md) and the section of `docs/technical/` that covers the area.
+**The application is feature complete and released (v1.2)**, so there is no phase to be in: a change is an ordinary change to a finished application, made against [`docs/functional/specs`](docs/functional/README.md) and the section of `docs/technical/` that covers the area.
 
 ## Documentation
 
